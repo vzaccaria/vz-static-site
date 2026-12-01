@@ -67,6 +67,7 @@ export type CourseManifest = {
     locale: string;
     timezone: string;
     summary: string;
+    draft?: boolean;
   };
   course: {
     academic_year: string;

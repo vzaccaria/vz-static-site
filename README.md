@@ -85,8 +85,13 @@ defined in `src/data/content-model.ts`.
 
 ## Course Manifests
 
-The canonical AOS manifests and JSON Schema live in
-`../materiale-corsi/aos/`. Synchronize validated, build-local snapshots with:
+The canonical course manifests live in `../materiale-corsi/<course>/courses/<year>/website.yaml`
+(courses `aos` and `pac`, listed in `scripts/sync-course-manifests.ts`); the JSON
+Schema lives in `../materiale-corsi/aos/website/schema/`. Each edition is served at
+`/courses/<course>/<year>/`, with page labels chosen from `site.locale` (`en`, `it`).
+Manifests with `site.draft: true` are validated but not synced; set
+`COURSES_INCLUDE_DRAFTS=1` for a local preview only. Synchronize validated,
+build-local snapshots with:
 
 ```bash
 npm run courses:sync

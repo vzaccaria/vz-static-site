@@ -1,3 +1,4 @@
+import { courseLabels } from "./course-labels";
 import type { CourseEvent, CourseManifest } from "./course-manifests";
 
 export type CourseMaterial = {
@@ -51,19 +52,13 @@ const STATUS_ORDER: CourseEvent["status"][] = [
   "tentative",
   "cancelled",
 ];
-const KIND_LABELS: Record<CourseEvent["kind"], string> = {
-  lecture: "Lecture",
-  laboratory: "Lab",
-  seminar: "Seminar",
-  deadline: "Deadline",
-};
 // Per-event quick materials are recognised by id prefix, in this display order;
 // any other event reference stays a titled link.
 const MATERIAL_KINDS = [
-  { prefix: "slides-", label: "Slides" },
-  { prefix: "notes-", label: "Notes" },
-  { prefix: "recording-", label: "Video" },
-];
+  { prefix: "slides-", kind: "slides" },
+  { prefix: "notes-", kind: "notes" },
+  { prefix: "recording-", kind: "recording" },
+] as const;
 
 export function driveDownloadHref(href: string) {
   const fileId = new URL(href).pathname.match(/^\/file\/d\/([^/]+)\/view$/)?.[1];
@@ -74,6 +69,7 @@ export function driveDownloadHref(href: string) {
 
 export function buildCourseSchedule(manifest: CourseManifest): CourseSchedule {
   const { locale, timezone: timeZone } = manifest.site;
+  const labels = courseLabels(locale);
   const weekdayName = new Intl.DateTimeFormat(locale, { weekday: "short", timeZone });
   const weekdayKey = new Intl.DateTimeFormat("en-US", { weekday: "short", timeZone });
   const dayNumber = new Intl.DateTimeFormat(locale, { day: "2-digit", timeZone });
@@ -161,7 +157,8 @@ export function buildCourseSchedule(manifest: CourseManifest): CourseSchedule {
         return { id, title: link.title, href: link.href, materialHref: link.href, download: false };
       }),
     ];
-    const materials = MATERIAL_KINDS.flatMap(({ prefix, label }) => {
+    const materials = MATERIAL_KINDS.flatMap(({ prefix, kind }) => {
+      const label = labels.materials[kind];
       const matches = items.filter(({ id }) => id.startsWith(prefix));
       return matches.map((item, index) => ({
         label: matches.length > 1 ? `${label} ${index + 1}` : label,
@@ -177,7 +174,7 @@ export function buildCourseSchedule(manifest: CourseManifest): CourseSchedule {
       date: shortDate.format(start),
       time,
       regularTime: slots.get(key)!.count >= REGULAR_SLOT_MIN_EVENTS,
-      kind: KIND_LABELS[event.kind],
+      kind: labels.kinds[event.kind],
       staff:
         event.people.length === 1 && event.people[0] === lead
           ? []

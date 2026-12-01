@@ -27,9 +27,9 @@ The model currently validates:
 
 ## Course Manifest Snapshots
 
-`data/course-manifests/` contains committed snapshots of the public AOS
-`website.yaml` files and their canonical JSON Schema from
-`../materiale-corsi/aos/`. Run `npm run courses:sync` to refresh them; do not
+`data/course-manifests/<course>/` contains committed snapshots of the public
+(non-draft) `website.yaml` files of each course (AOS, PAC) and their canonical
+JSON Schema from `../materiale-corsi/aos/website/schema/`. Run `npm run courses:sync` to refresh them; do not
 edit the snapshots directly.
 
 `src/data/course-manifests.ts` validates schema v1 plus cross-reference,

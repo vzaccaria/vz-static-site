@@ -6,6 +6,7 @@ import {
   resolveCourseResourceGroups,
   type CourseManifestRecord,
 } from "../../../data/course-manifests";
+import { courseLabels, courseRoleLabel } from "../../../data/course-labels";
 import { buildCourseSchedule } from "../../../data/course-schedule";
 import { withBasePath } from "../../../data/site";
 
@@ -17,22 +18,22 @@ type Props = {
 };
 
 export const getStaticPaths = (async () => {
-  const records = (await loadCourseManifests()).filter(
-    (record) => record.courseSlug === "aos",
-  );
-  const editions = records.map(({ academicYear, href }) => ({
-    academicYear,
-    href,
-  }));
+  const records = await loadCourseManifests();
 
   return records.map((record) => ({
-    params: { academicYear: record.academicYear },
-    props: { editions, record },
+    params: { course: record.courseSlug, academicYear: record.academicYear },
+    props: {
+      editions: records
+        .filter(({ courseSlug }) => courseSlug === record.courseSlug)
+        .map(({ academicYear, href }) => ({ academicYear, href })),
+      record,
+    },
   }));
 }) satisfies GetStaticPaths;
 
 const { editions, record } = Astro.props as Props;
 const { manifest } = record;
+const t = courseLabels(manifest.site.locale);
 const peopleById = new Map(manifest.people.map((person) => [person.id, person]));
 const artifactsById = new Map(
   manifest.artifacts.map((artifact) => [artifact.id, artifact]),
@@ -62,10 +63,10 @@ const announcementDate = new Intl.DateTimeFormat(manifest.site.locale, {
   title={`${manifest.site.short_title} ${manifest.course.academic_year}`}
   description={manifest.site.summary}
 >
-  <main class="page-shell course-edition">
+  <main class="page-shell course-edition" lang={manifest.site.locale}>
     <section class="page-hero course-edition__hero">
       <p class="eyebrow">
-        Teaching · {manifest.site.short_title} · {manifest.course.academic_year}
+        {t.teaching} · {manifest.site.short_title} · {manifest.course.academic_year}
       </p>
       <h1>
         <span class="section-marker" aria-hidden="true">§1</span>{manifest.site.title}
@@ -73,9 +74,9 @@ const announcementDate = new Intl.DateTimeFormat(manifest.site.locale, {
       <p class="lede">{manifest.site.summary}</p>
       <dl class="course-facts">
         <div>
-          <dt>Edition</dt>
+          <dt>{t.edition}</dt>
           <dd>
-            <nav class="course-edition-nav" aria-label="AOS course editions">
+            <nav class="course-edition-nav" aria-label={t.editionsNav(manifest.site.short_title)}>
               {
                 editions.map((edition) => (
                   <a
@@ -92,17 +93,17 @@ const announcementDate = new Intl.DateTimeFormat(manifest.site.locale, {
           </dd>
         </div>
         <div>
-          <dt>Institution</dt>
+          <dt>{t.institution}</dt>
           <dd>{manifest.course.institution}</dd>
         </div>
         <div>
-          <dt>Staff</dt>
+          <dt>{t.staff}</dt>
           <dd>
             {
               staff.map(({ person, role }) => (
                 <span>
                   <a href={`mailto:${person.email}`}>{person.name}</a>
-                  <small>{role.replaceAll("-", " ")}</small>
+                  <small>{courseRoleLabel(t, role)}</small>
                 </span>
               ))
             }
@@ -111,12 +112,12 @@ const announcementDate = new Intl.DateTimeFormat(manifest.site.locale, {
         {
           schedule.slots.length > 0 && (
             <div>
-              <dt>Weekly classes</dt>
+              <dt>{t.weeklyClasses}</dt>
               <dd>
                 {schedule.slots.map((slot) => (
                   <span>
                     {slot.weekday} {slot.time}
-                    {slot.location && <small>Room {slot.location}</small>}
+                    {slot.location && <small>{t.room} {slot.location}</small>}
                   </span>
                 ))}
               </dd>
@@ -126,7 +127,7 @@ const announcementDate = new Intl.DateTimeFormat(manifest.site.locale, {
         {
           schedule.next && (
             <div class="course-facts__next">
-              <dt>Next class</dt>
+              <dt>{t.nextClass}</dt>
               <dd>
                 <a href={`#${schedule.next.event.id}`}>
                   {schedule.next.date} · {schedule.next.time} · {schedule.next.event.location}
@@ -147,7 +148,7 @@ const announcementDate = new Intl.DateTimeFormat(manifest.site.locale, {
             aria-labelledby="course-announcements"
           >
             <h2 class="course-panel__title" id="course-announcements">
-              Announcements
+              {t.announcements}
             </h2>
             <div class="course-announcements">
               {announcements.map((announcement, index) => (
@@ -185,15 +186,15 @@ const announcementDate = new Intl.DateTimeFormat(manifest.site.locale, {
       >
         <div class="course-panel__header">
           <h2 class="course-panel__title" id="course-schedule">
-            <span class="section-marker" aria-hidden="true">§2</span>Schedule
+            <span class="section-marker" aria-hidden="true">§2</span>{t.schedule}
           </h2>
           {
             schedule.statusCounts.length > 0 && (
-              <ul class="course-status-counts" aria-label="Classes by status">
+              <ul class="course-status-counts" aria-label={t.classesByStatus}>
                 {schedule.statusCounts.map(({ status, count }) => (
                   <li>
                     <span class={`status-dot status-dot--${status}`} aria-hidden="true" />
-                    {count} {status}
+                    {count} {t.status[status]}
                   </li>
                 ))}
               </ul>
@@ -205,15 +206,15 @@ const announcementDate = new Intl.DateTimeFormat(manifest.site.locale, {
           schedule.months.length > 0 ? (
             <table class="course-timetable">
               <caption class="visually-hidden">
-                {manifest.site.short_title} {manifest.course.academic_year} schedule
+                {t.scheduleCaption(manifest.site.short_title, manifest.course.academic_year)}
               </caption>
               <thead>
                 <tr>
-                  <th scope="col">Date</th>
-                  <th scope="col">Type</th>
-                  <th scope="col">Topic</th>
-                  <th scope="col">Room</th>
-                  <th scope="col">Materials</th>
+                  <th scope="col">{t.columns.date}</th>
+                  <th scope="col">{t.columns.type}</th>
+                  <th scope="col">{t.columns.topic}</th>
+                  <th scope="col">{t.columns.room}</th>
+                  <th scope="col">{t.columns.materials}</th>
                 </tr>
               </thead>
               {schedule.months.map((month) => (
@@ -239,17 +240,17 @@ const announcementDate = new Intl.DateTimeFormat(manifest.site.locale, {
                         <td class="course-row__date">
                           <span
                             class={`status-dot status-dot--${event.status}`}
-                            title={event.status}
+                            title={t.status[event.status]}
                             aria-hidden="true"
                           />
                           <time datetime={event.start}>
                             {row.weekday} <strong>{row.day}</strong>
                           </time>
-                          <span class="visually-hidden">, {event.status}</span>
+                          <span class="visually-hidden">, {t.status[event.status]}</span>
                         </td>
                         <td class="course-row__kind">{row.kind}</td>
                         <td class="course-row__topic">
-                          {row.next && <span class="course-badge">Next</span>}
+                          {row.next && <span class="course-badge">{t.next}</span>}
                           {event.topic}
                           {(meta.length > 0 || row.links.length > 0) && (
                             <span class="course-row__meta">
@@ -270,7 +271,7 @@ const announcementDate = new Intl.DateTimeFormat(manifest.site.locale, {
                               href={material.href}
                               download={material.download}
                               title={material.title}
-                              aria-label={`${material.download ? "Download" : "Open"} ${material.title}`}
+                              aria-label={`${material.download ? t.download : t.open} ${material.title}`}
                             >
                               {material.label}
                             </a>
@@ -283,7 +284,7 @@ const announcementDate = new Intl.DateTimeFormat(manifest.site.locale, {
               ))}
             </table>
           ) : (
-            <p class="course-empty">The detailed schedule has not been published yet.</p>
+            <p class="course-empty">{t.scheduleEmpty}</p>
           )
         }
       </section>
@@ -294,7 +295,7 @@ const announcementDate = new Intl.DateTimeFormat(manifest.site.locale, {
       >
         <div class="course-panel__header">
           <h2 class="course-panel__title" id="course-resources">
-            <span class="section-marker" aria-hidden="true">§3</span>Resources
+            <span class="section-marker" aria-hidden="true">§3</span>{t.resources}
           </h2>
         </div>
         <div class="course-resource-groups">
@@ -308,10 +309,10 @@ const announcementDate = new Intl.DateTimeFormat(manifest.site.locale, {
                       <a href={artifact.href}>{artifact.title}</a>
                       <span>
                         {artifact.kind === "collection"
-                          ? "Folder"
+                          ? t.folder
                           : artifact.media_type === "application/pdf"
-                            ? "PDF"
-                            : "File"}
+                            ? t.pdf
+                            : t.file}
                       </span>
                     </li>
                   ))}
