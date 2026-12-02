@@ -49,12 +49,6 @@ artifacts:
     title: Archivio dei temi d'esame senza soluzioni
     href: https://drive.google.com/drive/folders/1KYqu6wOg2KPj5_FJcROunbyK7aXCDzk_?usp=sharing
 
-  - id: notes-book
-    kind: file
-    media_type: application/pdf
-    title: Dispense complete del corso
-    href: https://drive.google.com/file/d/1esLagCGqoqKA7WaiM3t2llWRMTE7vVyR/view?usp=sharing
-
   - id: notes-appendix
     kind: file
     media_type: application/pdf
@@ -223,76 +217,37 @@ artifacts:
     title: Dispense — pipeline
     href: https://drive.google.com/file/d/1h4Uk5cYiiC5tpWQ2CilaUgSh-8P-AIL2/view?usp=sharing
 
-  - id: notes-rl-fc-exe
-    kind: file
-    media_type: application/pdf
-    title: Dispense esercizi — reti logiche combinatorie
-    href: https://drive.google.com/file/d/1GnmMa-hJsT_8Rwq9MOgMXZ6f5eyzl8Ke/view?usp=sharing
-
-  - id: notes-rl-seq-exe
-    kind: file
-    media_type: application/pdf
-    title: Dispense esercizi — reti logiche sequenziali
-    href: https://drive.google.com/file/d/1Ya2B-4FXwzTocqIOeIr30XkHJrnOMgap/view?usp=sharing
-
-  - id: notes-isa-block-exe
-    kind: file
-    media_type: application/pdf
-    title: Dispense esercizi — traduzione di blocchi di controllo
-    href: https://drive.google.com/file/d/1K385_SfuDaMRgp4AR0wmNQHq8kZfGjWB/view?usp=sharing
-
-  - id: notes-isa-fun-exe
-    kind: file
-    media_type: application/pdf
-    title: Dispense esercizi — traduzione di funzioni
-    href: https://drive.google.com/file/d/12LHXSpNEOmekf7gdFjrkVs2908IaA1WR/view?usp=sharing
-
-  - id: notes-arch-mem-exe
-    kind: file
-    media_type: application/pdf
-    title: Dispense esercizi — sottosistema di memoria
-    href: https://drive.google.com/file/d/1fDYYGKPA-JK6G2FPZKWPKnByHqlxojPb/view?usp=sharing
-
-  - id: notes-arch-os-exe
-    kind: file
-    media_type: application/pdf
-    title: Dispense esercizi — supporto al sistema operativo
-    href: https://drive.google.com/file/d/1FeGk7VbsTANIgOqKHRowiwgU92Jp24oP/view?usp=sharing
-
-  - id: notes-arch-pipe-exe
-    kind: file
-    media_type: application/pdf
-    title: Dispense esercizi — pipeline
-    href: https://drive.google.com/file/d/1-9cyFqEe0OInvQC77XCUWAeB3U75AI18/view?usp=sharing
-
 resource_groups:
   - id: course-information
     title: Informazioni sul corso
     artifacts: [syllabus]
 
-  - id: teaching-material
-    title: Materiale didattico
+  - id: teaching-slides
+    title: Slide
     artifacts:
-      - notes-book
       - slides-intro
-      - notes-intro
       - slides-rl-fc
-      - notes-rl-fc
       - slides-rl-seq
-      - notes-rl-seq
       - slides-isa-intro
-      - notes-isa-intro
       - slides-isa-block
-      - notes-isa-block
       - slides-isa-fun
+      - slides-arch-pipe
+      - slides-arch-mem
+      - slides-arch-os
+
+  - id: teaching-notes
+    title: Dispense
+    artifacts:
+      - notes-intro
+      - notes-rl-fc
+      - notes-rl-seq
+      - notes-isa-intro
+      - notes-isa-block
       - notes-isa-fun
       - notes-isa-extra
       - notes-arch-intro
-      - slides-arch-pipe
       - notes-arch-pipe
-      - slides-arch-mem
       - notes-arch-mem
-      - slides-arch-os
       - notes-arch-os
       - notes-appendix
 
@@ -300,19 +255,12 @@ resource_groups:
     title: Esercizi
     artifacts:
       - slides-rl-fc-exe
-      - notes-rl-fc-exe
       - slides-rl-seq-exe
-      - notes-rl-seq-exe
       - slides-isa-block-exe
-      - notes-isa-block-exe
       - slides-isa-fun-exe
-      - notes-isa-fun-exe
       - slides-arch-pipe-exe
-      - notes-arch-pipe-exe
       - slides-arch-mem-exe
-      - notes-arch-mem-exe
       - slides-arch-os-exe
-      - notes-arch-os-exe
 
   - id: exam-preparation
     title: Preparazione all'esame
@@ -384,7 +332,7 @@ schedule:
       location: Da definire
       topic: Esercizi su mappe di Karnaugh
       people: [andrea-motta]
-      artifacts: [slides-rl-fc-exe, notes-rl-fc-exe]
+      artifacts: [slides-rl-fc-exe]
       external_links: []
 
     - id: event-2027-03-08
@@ -418,7 +366,7 @@ schedule:
       location: Da definire
       topic: Esercizi di simulazione di circuiti sequenziali e diagrammi temporali
       people: [andrea-motta]
-      artifacts: [slides-rl-seq-exe, notes-rl-seq-exe]
+      artifacts: [slides-rl-seq-exe]
       external_links: []
 
     - id: event-2027-03-19
@@ -474,7 +422,7 @@ schedule:
       location: Da definire
       topic: Esercizi su traduzione e interpretazione di codice assembly
       people: [andrea-motta]
-      artifacts: [slides-isa-block-exe, notes-isa-block-exe]
+      artifacts: [slides-isa-block-exe]
       external_links: []
 
     - id: event-2027-04-05
@@ -530,7 +478,7 @@ schedule:
       location: Da definire
       topic: Esercizi di traduzione di funzioni C in assembly
       people: [andrea-motta]
-      artifacts: [slides-isa-fun-exe, notes-isa-fun-exe]
+      artifacts: [slides-isa-fun-exe]
       external_links: []
 
     - id: event-2027-04-23
@@ -575,7 +523,7 @@ schedule:
       location: Da definire
       topic: Esercizi sul pipelining (stalli, calcolo del CPI)
       people: [andrea-motta]
-      artifacts: [slides-arch-pipe-exe, notes-arch-pipe-exe]
+      artifacts: [slides-arch-pipe-exe]
       external_links: []
 
     - id: event-2027-05-07
@@ -598,7 +546,7 @@ schedule:
       location: Da definire
       topic: Esercizi sulle cache da temi d'esame
       people: [andrea-motta]
-      artifacts: [slides-arch-mem-exe, notes-arch-mem-exe]
+      artifacts: [slides-arch-mem-exe]
       external_links: []
 
     - id: event-2027-05-14
@@ -631,7 +579,7 @@ schedule:
       location: Da definire
       topic: Esercizi sullo scheduling
       people: [andrea-motta]
-      artifacts: [slides-arch-os-exe, notes-arch-os-exe]
+      artifacts: [slides-arch-os-exe]
       external_links: []
 
     - id: event-2027-05-24
