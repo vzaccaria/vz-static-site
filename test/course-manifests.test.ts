@@ -11,13 +11,14 @@ import {
 
 const manifestRoot = path.join(process.cwd(), "data/course-manifests");
 
-test("loads every committed AOS edition", async () => {
+test("loads every committed course edition", async () => {
   const records = await loadCourseManifests(manifestRoot);
 
   assert.deepEqual(
     records.map(({ academicYear, courseSlug }) => ({ academicYear, courseSlug })),
     [
       { academicYear: "2026-2027", courseSlug: "aos" },
+      { academicYear: "2026-2027", courseSlug: "pac" },
       { academicYear: "2025-2026", courseSlug: "aos" },
     ],
   );
@@ -33,7 +34,7 @@ test("rejects unresolved event references", async () => {
   const validate = createCourseManifestValidator(schema);
   const records = await loadCourseManifests(manifestRoot);
   const archived = structuredClone(
-    records.find(({ academicYear }) => academicYear === "2025-2026")!.manifest,
+    records.find(({ academicYear, courseSlug }) => courseSlug === "aos" && academicYear === "2025-2026")!.manifest,
   );
   archived.schedule.events[0].artifacts = ["missing-artifact"];
 
@@ -50,7 +51,7 @@ test("rejects unresolved event references", async () => {
 
 test("resource groups preserve explicit membership regardless of events and URLs", async () => {
   const records = await loadCourseManifests(manifestRoot);
-  const manifest = structuredClone(records[0].manifest);
+  const manifest = structuredClone(records.find(({ courseSlug }) => courseSlug === "aos")!.manifest);
   const groups = resolveCourseResourceGroups(manifest);
   assert.deepEqual(groups.map((g) => g.id), manifest.resource_groups.map((g) => g.id));
   assert.ok(groups.some((g) => g.id === "teaching-material"));
@@ -72,7 +73,7 @@ test("rejects unresolved group links and empty groups", async () => {
   const validate = createCourseManifestValidator(schema);
   const records = await loadCourseManifests(manifestRoot);
   for (const external_links of [["missing"], ["slides-projects"], []]) {
-    const manifest = structuredClone(records[0].manifest);
+    const manifest = structuredClone(records.find(({ courseSlug }) => courseSlug === "aos")!.manifest);
     manifest.resource_groups[0].artifacts = [];
     manifest.resource_groups[0].external_links = external_links;
     assert.throws(() => validate(manifest, "bad group", "2026-2027"), CourseManifestValidationError);
