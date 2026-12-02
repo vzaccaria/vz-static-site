@@ -1,0 +1,680 @@
+# Check: `make site-validate`; local preview: `make site-preview`.
+schema_version: 1
+
+site:
+  title: Principi di Architetture dei Calcolatori
+  short_title: PAC
+  locale: it
+  timezone: Europe/Rome
+  summary: >-
+    Il corso introduce le reti logiche combinatorie e sequenziali,
+    l'instruction set architecture del processore RISC-V, la sua
+    microarchitettura e il supporto al sistema operativo.
+
+course:
+  academic_year: "2026-2027"
+  institution: Politecnico di Milano
+  staff:
+    - person: vittorio-zaccaria
+      role: course-instructor
+    - person: andrea-motta
+      role: teaching-assistant
+
+people:
+  - id: vittorio-zaccaria
+    name: Vittorio Zaccaria
+    email: vittorio.zaccaria@polimi.it
+  - id: andrea-motta
+    name: Andrea Motta
+    email: andrea.motta@polimi.it
+
+publication:
+  artifact_provider: google-drive
+  root_href: https://drive.google.com/drive/folders/1BoOmcX8PwoObo2Bdo4ZP7JPCrqECkYkq?usp=sharing
+
+artifacts:
+  - id: syllabus
+    kind: file
+    media_type: application/pdf
+    title: Descrizione del corso
+    href: https://drive.google.com/file/d/1OQCiycOYEB71ZQUekgjQNJgRPmm6uNKW/view?usp=sharing
+
+  - id: exam-archive
+    kind: collection
+    title: Archivio dei temi d'esame con soluzioni
+    href: https://drive.google.com/drive/folders/18TdMK3QsafoJ-WGZj7yQLiI-uu5QvzMB?usp=sharing
+
+  - id: exam-archive-copy
+    kind: collection
+    title: Archivio dei temi d'esame senza soluzioni
+    href: https://drive.google.com/drive/folders/1KYqu6wOg2KPj5_FJcROunbyK7aXCDzk_?usp=sharing
+
+  - id: notes-book
+    kind: file
+    media_type: application/pdf
+    title: Dispense complete del corso
+    href: https://drive.google.com/file/d/1esLagCGqoqKA7WaiM3t2llWRMTE7vVyR/view?usp=sharing
+
+  - id: notes-appendix
+    kind: file
+    media_type: application/pdf
+    title: Dispense — appendice
+    href: https://drive.google.com/file/d/1NTvx69eoXnOXsL87267qUymmnbibP07r/view?usp=sharing
+
+  - id: slides-intro
+    kind: file
+    media_type: application/pdf
+    title: Slide — introduzione al corso
+    href: https://drive.google.com/file/d/1KGrGXfNR9qF-VdmGH-FpiNGSmvE6w91o/view?usp=sharing
+
+  - id: slides-rl-fc
+    kind: file
+    media_type: application/pdf
+    title: Slide — reti logiche combinatorie
+    href: https://drive.google.com/file/d/1WZqJ5_H9SCu4Z2jHQW3pq_xDGRDgr3hJ/view?usp=sharing
+
+  - id: slides-rl-seq
+    kind: file
+    media_type: application/pdf
+    title: Slide — reti logiche sequenziali
+    href: https://drive.google.com/file/d/10SRgY5msDC4BxUeVbAHH2kuwK-uNIi8O/view?usp=sharing
+
+  - id: slides-isa-block
+    kind: file
+    media_type: application/pdf
+    title: Slide — traduzione di blocchi di controllo
+    href: https://drive.google.com/file/d/15i4eWM93er8P75fO-YdwundyCtxnjc-B/view?usp=sharing
+
+  - id: slides-isa-fun
+    kind: file
+    media_type: application/pdf
+    title: Slide — traduzione di funzioni
+    href: https://drive.google.com/file/d/1M-_VygPtVS1RkaWV9XfstZqJbgiJzjNu/view?usp=sharing
+
+  - id: slides-isa-intro
+    kind: file
+    media_type: application/pdf
+    title: Slide — introduzione all'ISA RISC-V
+    href: https://drive.google.com/file/d/1C8qlw1NZKuF21MIWXc7cokZORPL7v1c4/view?usp=sharing
+
+  - id: slides-arch-mem
+    kind: file
+    media_type: application/pdf
+    title: Slide — sottosistema di memoria
+    href: https://drive.google.com/file/d/1b0gf7BGDrGw-YJ-H3YjrXu2GUK7Z9Bem/view?usp=sharing
+
+  - id: slides-arch-os
+    kind: file
+    media_type: application/pdf
+    title: Slide — supporto al sistema operativo
+    href: https://drive.google.com/file/d/1vyjkqCi89jFDMPDy_dZtFxoL5lC4HRBQ/view?usp=sharing
+
+  - id: slides-arch-pipe
+    kind: file
+    media_type: application/pdf
+    title: Slide — pipeline
+    href: https://drive.google.com/file/d/1JiRP8AalG0eg_Jlt7NfW54xKsvnYPHHv/view?usp=sharing
+
+  - id: slides-rl-fc-exe
+    kind: file
+    media_type: application/pdf
+    title: Slide esercizi — reti logiche combinatorie
+    href: https://drive.google.com/file/d/1_rz-1ilMB--cosRV_49cqe3ZsSu93xJl/view?usp=sharing
+
+  - id: slides-rl-seq-exe
+    kind: file
+    media_type: application/pdf
+    title: Slide esercizi — reti logiche sequenziali
+    href: https://drive.google.com/file/d/1IA5zJwZ9hQ_vCzaApuTfOBey1_Sj3mTU/view?usp=sharing
+
+  - id: slides-isa-block-exe
+    kind: file
+    media_type: application/pdf
+    title: Slide esercizi — traduzione di blocchi di controllo
+    href: https://drive.google.com/file/d/1CFUcwLZrgkMBtdaKxYCctY1ZADVSC_lR/view?usp=sharing
+
+  - id: slides-isa-fun-exe
+    kind: file
+    media_type: application/pdf
+    title: Slide esercizi — traduzione di funzioni
+    href: https://drive.google.com/file/d/1A2dewmWS1HC2flDjiL5TK19UnXq42SnK/view?usp=sharing
+
+  - id: slides-arch-mem-exe
+    kind: file
+    media_type: application/pdf
+    title: Slide esercizi — sottosistema di memoria
+    href: https://drive.google.com/file/d/1OkIAHZOW7NaCv8Turb4qwkLd-k3-u6Jq/view?usp=sharing
+
+  - id: slides-arch-os-exe
+    kind: file
+    media_type: application/pdf
+    title: Slide esercizi — supporto al sistema operativo
+    href: https://drive.google.com/file/d/1ACiJHuh97adugntaINCDehuwNeubhhvy/view?usp=sharing
+
+  - id: slides-arch-pipe-exe
+    kind: file
+    media_type: application/pdf
+    title: Slide esercizi — pipeline
+    href: https://drive.google.com/file/d/1_5-oPjDYUm34TT40UgJjBS6VTgQmYm_p/view?usp=sharing
+
+  - id: notes-intro
+    kind: file
+    media_type: application/pdf
+    title: Dispense — introduzione al corso
+    href: https://drive.google.com/file/d/1XFmhKAvrUiQ9cWwl5_wI6J0u2jGBd3_Q/view?usp=sharing
+
+  - id: notes-rl-fc
+    kind: file
+    media_type: application/pdf
+    title: Dispense — reti logiche combinatorie
+    href: https://drive.google.com/file/d/10nEXjIgSWNVcfJZu--phOxZA_LBR8Npb/view?usp=sharing
+
+  - id: notes-rl-seq
+    kind: file
+    media_type: application/pdf
+    title: Dispense — reti logiche sequenziali
+    href: https://drive.google.com/file/d/1S1RgvySfgQfXgHS_BorCgssOk_YZNJbl/view?usp=sharing
+
+  - id: notes-isa-block
+    kind: file
+    media_type: application/pdf
+    title: Dispense — traduzione di blocchi di controllo
+    href: https://drive.google.com/file/d/1I6FmailriHuYx0Av_GKjc3V_4d-A-HH-/view?usp=sharing
+
+  - id: notes-isa-extra
+    kind: file
+    media_type: application/pdf
+    title: Dispense — ISA RISC-V, approfondimenti
+    href: https://drive.google.com/file/d/1E9TfXC_Oy39Xh5iZwjhEjWYhFwXew9WJ/view?usp=sharing
+
+  - id: notes-isa-fun
+    kind: file
+    media_type: application/pdf
+    title: Dispense — traduzione di funzioni
+    href: https://drive.google.com/file/d/1az66PP3sAa6BcQYxE6_NFThR-1Stq9BE/view?usp=sharing
+
+  - id: notes-isa-intro
+    kind: file
+    media_type: application/pdf
+    title: Dispense — introduzione all'ISA RISC-V
+    href: https://drive.google.com/file/d/1-YOHf-Qzu2isET8GZpQ41uFOCbym8Ltg/view?usp=sharing
+
+  - id: notes-arch-intro
+    kind: file
+    media_type: application/pdf
+    title: Dispense — architettura del processore RISC-V
+    href: https://drive.google.com/file/d/1vwniDHaQXYmOKSGpWbIeEiM26cBWugO5/view?usp=sharing
+
+  - id: notes-arch-mem
+    kind: file
+    media_type: application/pdf
+    title: Dispense — sottosistema di memoria
+    href: https://drive.google.com/file/d/18YsSnoTPbtDOSr-t1kWclt_E6G0vVO_6/view?usp=sharing
+
+  - id: notes-arch-os
+    kind: file
+    media_type: application/pdf
+    title: Dispense — supporto al sistema operativo
+    href: https://drive.google.com/file/d/1SpM0iqYJPODVm5ZxsrcUsZ41bEQ9GgZQ/view?usp=sharing
+
+  - id: notes-arch-pipe
+    kind: file
+    media_type: application/pdf
+    title: Dispense — pipeline
+    href: https://drive.google.com/file/d/1h4Uk5cYiiC5tpWQ2CilaUgSh-8P-AIL2/view?usp=sharing
+
+  - id: notes-rl-fc-exe
+    kind: file
+    media_type: application/pdf
+    title: Dispense esercizi — reti logiche combinatorie
+    href: https://drive.google.com/file/d/1GnmMa-hJsT_8Rwq9MOgMXZ6f5eyzl8Ke/view?usp=sharing
+
+  - id: notes-rl-seq-exe
+    kind: file
+    media_type: application/pdf
+    title: Dispense esercizi — reti logiche sequenziali
+    href: https://drive.google.com/file/d/1Ya2B-4FXwzTocqIOeIr30XkHJrnOMgap/view?usp=sharing
+
+  - id: notes-isa-block-exe
+    kind: file
+    media_type: application/pdf
+    title: Dispense esercizi — traduzione di blocchi di controllo
+    href: https://drive.google.com/file/d/1K385_SfuDaMRgp4AR0wmNQHq8kZfGjWB/view?usp=sharing
+
+  - id: notes-isa-fun-exe
+    kind: file
+    media_type: application/pdf
+    title: Dispense esercizi — traduzione di funzioni
+    href: https://drive.google.com/file/d/12LHXSpNEOmekf7gdFjrkVs2908IaA1WR/view?usp=sharing
+
+  - id: notes-arch-mem-exe
+    kind: file
+    media_type: application/pdf
+    title: Dispense esercizi — sottosistema di memoria
+    href: https://drive.google.com/file/d/1fDYYGKPA-JK6G2FPZKWPKnByHqlxojPb/view?usp=sharing
+
+  - id: notes-arch-os-exe
+    kind: file
+    media_type: application/pdf
+    title: Dispense esercizi — supporto al sistema operativo
+    href: https://drive.google.com/file/d/1FeGk7VbsTANIgOqKHRowiwgU92Jp24oP/view?usp=sharing
+
+  - id: notes-arch-pipe-exe
+    kind: file
+    media_type: application/pdf
+    title: Dispense esercizi — pipeline
+    href: https://drive.google.com/file/d/1-9cyFqEe0OInvQC77XCUWAeB3U75AI18/view?usp=sharing
+
+resource_groups:
+  - id: course-information
+    title: Informazioni sul corso
+    artifacts: [syllabus]
+
+  - id: teaching-material
+    title: Materiale didattico
+    artifacts:
+      - notes-book
+      - slides-intro
+      - notes-intro
+      - slides-rl-fc
+      - notes-rl-fc
+      - slides-rl-seq
+      - notes-rl-seq
+      - slides-isa-intro
+      - notes-isa-intro
+      - slides-isa-block
+      - notes-isa-block
+      - slides-isa-fun
+      - notes-isa-fun
+      - notes-isa-extra
+      - notes-arch-intro
+      - slides-arch-pipe
+      - notes-arch-pipe
+      - slides-arch-mem
+      - notes-arch-mem
+      - slides-arch-os
+      - notes-arch-os
+      - notes-appendix
+
+  - id: exercises
+    title: Esercizi
+    artifacts:
+      - slides-rl-fc-exe
+      - notes-rl-fc-exe
+      - slides-rl-seq-exe
+      - notes-rl-seq-exe
+      - slides-isa-block-exe
+      - notes-isa-block-exe
+      - slides-isa-fun-exe
+      - notes-isa-fun-exe
+      - slides-arch-pipe-exe
+      - notes-arch-pipe-exe
+      - slides-arch-mem-exe
+      - notes-arch-mem-exe
+      - slides-arch-os-exe
+      - notes-arch-os-exe
+
+  - id: exam-preparation
+    title: Preparazione all'esame
+    artifacts: [exam-archive, exam-archive-copy]
+
+  - id: course-links
+    title: Link utili
+    artifacts: []
+    external_links: [webex-room, textbook]
+
+external_links:
+  - id: webex-room
+    title: Stanza Webex del docente
+    href: https://politecnicomilano.webex.com/meet/vittorio.zaccaria
+
+  - id: textbook
+    title: >-
+      Patterson, Hennessy — Struttura e progetto dei calcolatori. Progettare
+      con RISC-V
+    href: https://www.zanichelli.it/ricerca/prodotti/struttura-e-progetto-dei-calcolatori-edizione-risc
+
+announcements: []
+
+schedule:
+  notice: >-
+    Il calendario è indicativo: gli argomenti possono essere anticipati o
+    posticipati in base all'avanzamento delle lezioni. Orario: lunedì
+    8:15–10:15, venerdì 10:15–12:15; le aule saranno comunicate appena
+    disponibili. Vale il quarto d'ora accademico.
+  events:
+    - id: event-2027-02-22
+      start: "2027-02-22T08:15:00+01:00"
+      end: "2027-02-22T10:15:00+01:00"
+      kind: lecture
+      status: scheduled
+      location: Da definire
+      topic: Introduzione al corso
+      people: [vittorio-zaccaria]
+      artifacts: [slides-intro, notes-intro]
+      external_links: []
+
+    - id: event-2027-02-26
+      start: "2027-02-26T10:15:00+01:00"
+      end: "2027-02-26T12:15:00+01:00"
+      kind: lecture
+      status: scheduled
+      location: Da definire
+      topic: Algebra booleana, rappresentazione di funzioni logiche (tabellare, funzionale, algebrica, rete logica)
+      people: [vittorio-zaccaria]
+      artifacts: [slides-rl-fc, notes-rl-fc]
+      external_links: []
+
+    - id: event-2027-03-01
+      start: "2027-03-01T08:15:00+01:00"
+      end: "2027-03-01T10:15:00+01:00"
+      kind: lecture
+      status: scheduled
+      location: Da definire
+      topic: Costo e prestazioni di una rete logica, percorso critico, forme POS e SOP, mappe di Karnaugh
+      people: [vittorio-zaccaria]
+      artifacts: [slides-rl-fc, notes-rl-fc]
+      external_links: []
+
+    - id: event-2027-03-05
+      start: "2027-03-05T10:15:00+01:00"
+      end: "2027-03-05T12:15:00+01:00"
+      kind: laboratory
+      status: scheduled
+      location: Da definire
+      topic: Esercizi su mappe di Karnaugh
+      people: [andrea-motta]
+      artifacts: [slides-rl-fc-exe, notes-rl-fc-exe]
+      external_links: []
+
+    - id: event-2027-03-08
+      start: "2027-03-08T08:15:00+01:00"
+      end: "2027-03-08T10:15:00+01:00"
+      kind: lecture
+      status: scheduled
+      location: Da definire
+      topic: Funzioni combinatorie comuni (mux, demux, decoder, ALU)
+      people: [vittorio-zaccaria]
+      artifacts: [slides-rl-fc, notes-rl-fc]
+      external_links: []
+
+    - id: event-2027-03-12
+      start: "2027-03-12T10:15:00+01:00"
+      end: "2027-03-12T12:15:00+01:00"
+      kind: lecture
+      status: scheduled
+      location: Da definire
+      topic: >-
+        Circuiti sequenziali: latch SR, hazard e sincronizzazione, bistabile D, flip-flop master-slave, banco di registri, diagrammi temporali
+      people: [vittorio-zaccaria]
+      artifacts: [slides-rl-seq, notes-rl-seq]
+      external_links: []
+
+    - id: event-2027-03-15
+      start: "2027-03-15T08:15:00+01:00"
+      end: "2027-03-15T10:15:00+01:00"
+      kind: laboratory
+      status: scheduled
+      location: Da definire
+      topic: Esercizi di simulazione di circuiti sequenziali e diagrammi temporali
+      people: [andrea-motta]
+      artifacts: [slides-rl-seq-exe, notes-rl-seq-exe]
+      external_links: []
+
+    - id: event-2027-03-19
+      start: "2027-03-19T10:15:00+01:00"
+      end: "2027-03-19T12:15:00+01:00"
+      kind: lecture
+      status: scheduled
+      location: Da definire
+      topic: Introduzione al processore RISC-V, modello di memoria, banco di registri
+      people: [vittorio-zaccaria]
+      artifacts: [slides-isa-intro, notes-isa-intro]
+      external_links: []
+
+    - id: event-2027-03-22
+      start: "2027-03-22T08:15:00+01:00"
+      end: "2027-03-22T10:15:00+01:00"
+      kind: lecture
+      status: scheduled
+      location: Da definire
+      topic: >-
+        Traduzione di programmi C in assembly: variabili globali, assegnamenti, costrutti di controllo
+      people: [vittorio-zaccaria]
+      artifacts: [slides-isa-block, notes-isa-block]
+      external_links: []
+
+    - id: event-2027-03-26
+      start: "2027-03-26T10:15:00+01:00"
+      end: "2027-03-26T12:15:00+01:00"
+      kind: lecture
+      status: cancelled
+      location: Non applicabile
+      topic: Lezione sospesa — vacanze pasquali
+      people: []
+      artifacts: []
+      external_links: []
+
+    - id: event-2027-03-29
+      start: "2027-03-29T08:15:00+02:00"
+      end: "2027-03-29T10:15:00+02:00"
+      kind: lecture
+      status: cancelled
+      location: Non applicabile
+      topic: Lezione sospesa — Lunedì dell'Angelo
+      people: []
+      artifacts: []
+      external_links: []
+
+    - id: event-2027-04-02
+      start: "2027-04-02T10:15:00+02:00"
+      end: "2027-04-02T12:15:00+02:00"
+      kind: laboratory
+      status: scheduled
+      location: Da definire
+      topic: Esercizi su traduzione e interpretazione di codice assembly
+      people: [andrea-motta]
+      artifacts: [slides-isa-block-exe, notes-isa-block-exe]
+      external_links: []
+
+    - id: event-2027-04-05
+      start: "2027-04-05T08:15:00+02:00"
+      end: "2027-04-05T10:15:00+02:00"
+      kind: lecture
+      status: scheduled
+      location: Da definire
+      topic: Modello di chiamata a funzione (prologo, epilogo, registri callee-saved)
+      people: [vittorio-zaccaria]
+      artifacts: [slides-isa-fun, notes-isa-fun]
+      external_links: []
+
+    - id: event-2027-04-09
+      start: "2027-04-09T10:15:00+02:00"
+      end: "2027-04-09T12:15:00+02:00"
+      kind: lecture
+      status: cancelled
+      location: Non applicabile
+      topic: Lezione sospesa — prove in itinere
+      people: []
+      artifacts: []
+      external_links: []
+
+    - id: event-2027-04-12
+      start: "2027-04-12T08:15:00+02:00"
+      end: "2027-04-12T10:15:00+02:00"
+      kind: lecture
+      status: cancelled
+      location: Non applicabile
+      topic: Lezione sospesa — prove in itinere
+      people: []
+      artifacts: []
+      external_links: []
+
+    - id: event-2027-04-16
+      start: "2027-04-16T10:15:00+02:00"
+      end: "2027-04-16T12:15:00+02:00"
+      kind: lecture
+      status: scheduled
+      location: Da definire
+      topic: >-
+        Architettura del processore RISC-V: fasi di esecuzione, datapath, controllore, temporizzazione
+      people: [vittorio-zaccaria]
+      artifacts: [notes-arch-intro]
+      external_links: []
+
+    - id: event-2027-04-19
+      start: "2027-04-19T08:15:00+02:00"
+      end: "2027-04-19T10:15:00+02:00"
+      kind: laboratory
+      status: scheduled
+      location: Da definire
+      topic: Esercizi di traduzione di funzioni C in assembly
+      people: [andrea-motta]
+      artifacts: [slides-isa-fun-exe, notes-isa-fun-exe]
+      external_links: []
+
+    - id: event-2027-04-23
+      start: "2027-04-23T10:15:00+02:00"
+      end: "2027-04-23T12:15:00+02:00"
+      kind: laboratory
+      status: scheduled
+      location: Da definire
+      topic: Esercizi riepilogativi da temi d'esame
+      people: [andrea-motta]
+      artifacts: []
+      external_links: []
+
+    - id: event-2027-04-26
+      start: "2027-04-26T08:15:00+02:00"
+      end: "2027-04-26T10:15:00+02:00"
+      kind: lecture
+      status: scheduled
+      location: Da definire
+      topic: >-
+        Introduzione al pipelining: uso di risorse, conflitti sui dati e sul controllo
+      people: [vittorio-zaccaria]
+      artifacts: [slides-arch-pipe, notes-arch-pipe]
+      external_links: []
+
+    - id: event-2027-04-30
+      start: "2027-04-30T10:15:00+02:00"
+      end: "2027-04-30T12:15:00+02:00"
+      kind: lecture
+      status: scheduled
+      location: Da definire
+      topic: Identificazione e soluzione dei conflitti sui dati e sul controllo in RISC-V
+      people: [vittorio-zaccaria]
+      artifacts: [slides-arch-pipe, notes-arch-pipe]
+      external_links: []
+
+    - id: event-2027-05-03
+      start: "2027-05-03T08:15:00+02:00"
+      end: "2027-05-03T10:15:00+02:00"
+      kind: laboratory
+      status: scheduled
+      location: Da definire
+      topic: Esercizi sul pipelining (stalli, calcolo del CPI)
+      people: [andrea-motta]
+      artifacts: [slides-arch-pipe-exe, notes-arch-pipe-exe]
+      external_links: []
+
+    - id: event-2027-05-07
+      start: "2027-05-07T10:15:00+02:00"
+      end: "2027-05-07T12:15:00+02:00"
+      kind: lecture
+      status: scheduled
+      location: Da definire
+      topic: >-
+        Sottosistema di memoria: DRAM e memoria cache
+      people: [vittorio-zaccaria]
+      artifacts: [slides-arch-mem, notes-arch-mem]
+      external_links: []
+
+    - id: event-2027-05-10
+      start: "2027-05-10T08:15:00+02:00"
+      end: "2027-05-10T10:15:00+02:00"
+      kind: laboratory
+      status: scheduled
+      location: Da definire
+      topic: Esercizi sulle cache da temi d'esame
+      people: [andrea-motta]
+      artifacts: [slides-arch-mem-exe, notes-arch-mem-exe]
+      external_links: []
+
+    - id: event-2027-05-14
+      start: "2027-05-14T10:15:00+02:00"
+      end: "2027-05-14T12:15:00+02:00"
+      kind: lecture
+      status: scheduled
+      location: Da definire
+      topic: Introduzione al supporto al sistema operativo
+      people: [vittorio-zaccaria]
+      artifacts: [slides-arch-os, notes-arch-os]
+      external_links: []
+
+    - id: event-2027-05-17
+      start: "2027-05-17T08:15:00+02:00"
+      end: "2027-05-17T10:15:00+02:00"
+      kind: lecture
+      status: scheduled
+      location: Da definire
+      topic: Introduzione allo scheduling nel sistema operativo
+      people: [vittorio-zaccaria]
+      artifacts: [slides-arch-os, notes-arch-os]
+      external_links: []
+
+    - id: event-2027-05-21
+      start: "2027-05-21T10:15:00+02:00"
+      end: "2027-05-21T12:15:00+02:00"
+      kind: laboratory
+      status: scheduled
+      location: Da definire
+      topic: Esercizi sullo scheduling
+      people: [andrea-motta]
+      artifacts: [slides-arch-os-exe, notes-arch-os-exe]
+      external_links: []
+
+    - id: event-2027-05-24
+      start: "2027-05-24T08:15:00+02:00"
+      end: "2027-05-24T10:15:00+02:00"
+      kind: lecture
+      status: scheduled
+      location: Da definire
+      topic: Supporto alla memoria virtuale e alle periferiche
+      people: [vittorio-zaccaria]
+      artifacts: [slides-arch-os, notes-arch-os]
+      external_links: []
+
+    - id: event-2027-05-28
+      start: "2027-05-28T10:15:00+02:00"
+      end: "2027-05-28T12:15:00+02:00"
+      kind: laboratory
+      status: scheduled
+      location: Da definire
+      topic: Esercizi riassuntivi da temi d'esame
+      people: [andrea-motta]
+      artifacts: []
+      external_links: []
+
+    - id: event-2027-05-31
+      start: "2027-05-31T08:15:00+02:00"
+      end: "2027-05-31T10:15:00+02:00"
+      kind: laboratory
+      status: scheduled
+      location: Da definire
+      topic: Esercizi riassuntivi da temi d'esame
+      people: [andrea-motta]
+      artifacts: []
+      external_links: []
+
+    - id: event-2027-06-04
+      start: "2027-06-04T10:15:00+02:00"
+      end: "2027-06-04T12:15:00+02:00"
+      kind: lecture
+      status: scheduled
+      location: Da definire
+      topic: >-
+        Lezione di riserva: recupero o approfondimento
+      people: [vittorio-zaccaria]
+      artifacts: []
+      external_links: []
