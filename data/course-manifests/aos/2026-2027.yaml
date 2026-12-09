@@ -365,19 +365,22 @@ external_links:
     href: https://elixir.bootlin.com/linux/v5.16-rc1/source/kernel
 
   - id: aos-tutor-github
-    title: AOS Tutor (experimental study skill for Claude Code and Codex CLI)
+    title: AOS Tutor (experimental study skill for command-line coding agents)
     href: https://github.com/polimi-aos-lab/aos-tutor
 
 announcements:
   - id: aos-tutor-experimental-2026-12-09
     published_at: "2026-12-09T19:50:00+01:00"
-    title: "Experimental: AOS Tutor for Claude Code and Codex CLI"
+    title: "Experimental: AOS Tutor, a study skill for coding agents"
     body: >-
-      For those who want to try it, AOS Tutor is a study skill for the
-      command-line tools Claude Code and Codex CLI. It works on the published
-      course material (slides, lab handouts, past exam papers, example code)
-      and lets you practise with questions, exercises and explanations. The
-      repository README has the prompt to paste for installation. Disclaimer:
+      For those who want to try it, AOS Tutor is a study skill for command-line
+      coding agents: Claude Code, Codex CLI and equivalent harnesses that
+      support skills (such as Pi or oh-my-pi), with any model they let you use.
+      It has been tried only with Claude Code and Codex CLI. It works on the
+      published course material (slides, lab handouts, past exam papers,
+      example code) and lets you practise with questions, exercises and
+      explanations. The repository README has the prompt to paste for
+      installation. Disclaimer:
       the tutor is experimental, unofficial and unsupported, and may change or
       disappear at any time. Its answers come from a language model and may be
       wrong; the slides, readings and lectures are the reference, and the
