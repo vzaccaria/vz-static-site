@@ -364,7 +364,29 @@ external_links:
     title: Linux kernel source used in class
     href: https://elixir.bootlin.com/linux/v5.16-rc1/source/kernel
 
+  - id: aos-tutor-github
+    title: AOS Tutor (experimental study skill for Claude Code and Codex CLI)
+    href: https://github.com/polimi-aos-lab/aos-tutor
+
 announcements:
+  - id: aos-tutor-experimental-2026-12-09
+    published_at: "2026-12-09T19:50:00+01:00"
+    title: "Experimental: AOS Tutor for Claude Code and Codex CLI"
+    body: >-
+      For those who want to try it, AOS Tutor is a study skill for the
+      command-line tools Claude Code and Codex CLI. It works on the published
+      course material (slides, lab handouts, past exam papers, example code)
+      and lets you practise with questions, exercises and explanations. The
+      repository README has the prompt to paste for installation. Disclaimer:
+      the tutor is experimental, unofficial and unsupported, and may change or
+      disappear at any time. Its answers come from a language model and may be
+      wrong; the slides, readings and lectures are the reference, and the
+      syllabus defines the exam. The exercises it proposes do not reflect the
+      structure or content of the exam. Feedback is welcome by email to the
+      instructor.
+    artifacts: []
+    external_links: [aos-tutor-github]
+
   - id: project-form-open-2026-11-11
     published_at: "2026-11-11T17:10:00+01:00"
     title: Project proposal form is open
