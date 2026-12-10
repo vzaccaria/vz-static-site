@@ -495,6 +495,7 @@ h4 {
 
 .profile-figure figcaption {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.25rem;
   padding: 1.95rem 0.85rem;
   font-size: 0.82rem;
@@ -506,6 +507,7 @@ h4 {
   font-size: var(--ds-sizes-print-xs);
   letter-spacing: var(--ds-tracking-label);
   padding: 0.15rem 0rem;
+  overflow-wrap: anywhere;
   text-transform: uppercase;
   color: var(--ds-colors-fg2);
 }

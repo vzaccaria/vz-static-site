@@ -17,6 +17,7 @@ const latestCourse = currentCourses[0];
 const topTheses = sortedTheses.slice(0, 3);
 const recentOutput = latestPublications.slice(0, 5);
 const officeLine = `${publicCv.basics.office.department} · ${publicCv.basics.office.address} · ${publicCv.basics.office.postalCode} ${publicCv.basics.office.city}`;
+const [emailLocal, emailDomain] = publicCv.basics.email.split("@");
 const affiliationLine = `${publicCv.work.current.company}`;
 const profileImageSrc = withBasePath(profileImagePath);
 const formatPublicationDate = (publication: (typeof latestPublications)[number]) =>
@@ -72,7 +73,7 @@ const publicationMeta = (publication: (typeof latestPublications)[number]) =>
           <strong>{publicCv.work.current.position}</strong>
           <span>{publicCv.work.current.company}</span>
           <span>{officeLine}</span>
-          <span>{publicCv.basics.email}</span>
+          <span>{emailLocal}@<wbr />{emailDomain}</span>
         </figcaption>
       </figure>
     </section>
