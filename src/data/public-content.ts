@@ -71,7 +71,7 @@ export const renderMarkdownExcerpt = (value: string, maxLength = 260) => {
   const ratio = plainIndex / Math.max(plainText.length, 1);
   const mdCut = Math.floor(value.length * ratio);
   const trimmedMd = value.slice(0, mdCut).replace(/\s+\S*$/, "");
-  return `${marked.parse(trimmedMd, { async: false }) as string}`;
+  return marked.parse(`${trimmedMd}…`, { async: false }) as string;
 };
 
 export const renderInlineMarkdown = (text: string) =>

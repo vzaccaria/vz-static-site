@@ -39,7 +39,7 @@ const introParagraphs = toParagraphs(thesisIntro);
                 {thesis.level} · {thesis.topic} · {thesis.subtopic} · {thesis.maturity}
               </p>
               <h3>{thesis.title}</h3>
-              <p><Fragment set:html={renderMarkdownExcerpt(thesis.__content, 200)} /></p>
+              <div class="thesis-summary" set:html={renderMarkdownExcerpt(thesis.__content, 200)} />
               <dl>
                 <div>
                   <dt>Institution</dt>
