@@ -220,6 +220,10 @@ resource_groups:
       - slides-embedded-exercises
 
 external_links:
+  - id: recording-2026-12-14
+    title: Laboratory recording — 14 December 2026
+    href: https://politecnicomilano.webex.com/politecnicomilano/ldr.php?RCID=19b9b960a92607916a2c1059c350040e
+
   - id: recording-2026-12-11
     title: Laboratory recording — 11 December 2026
     href: https://politecnicomilano.webex.com/politecnicomilano/ldr.php?RCID=3609f303c12331f948c123bb3f4bb4c4
@@ -754,12 +758,12 @@ schedule:
       start: "2026-12-14T12:15:00+01:00"
       end: "2026-12-14T14:15:00+01:00"
       kind: laboratory
-      status: scheduled
+      status: completed
       location: 7.1.3
       topic: Microcontroller OS programming — embedded systems and RTOS
       people: [federico-terraneo]
       artifacts: [slides-embedded-rtos]
-      external_links: []
+      external_links: [recording-2026-12-14]
 
     - id: event-2026-12-18
       start: "2026-12-18T12:15:00+01:00"
