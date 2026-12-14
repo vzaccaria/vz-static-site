@@ -220,6 +220,10 @@ resource_groups:
       - slides-embedded-exercises
 
 external_links:
+  - id: recording-2026-12-11
+    title: Laboratory recording — 11 December 2026
+    href: https://politecnicomilano.webex.com/politecnicomilano/ldr.php?RCID=3609f303c12331f948c123bb3f4bb4c4
+
   - id: recording-2026-12-04
     title: Laboratory recording — 4 December 2026
     href: https://politecnicomilano.webex.com/politecnicomilano/ldr.php?RCID=ef6625bb28aba2ef3322ab0bd5d01072
@@ -739,12 +743,12 @@ schedule:
       start: "2026-12-11T12:15:00+01:00"
       end: "2026-12-11T14:15:00+01:00"
       kind: laboratory
-      status: scheduled
+      status: completed
       location: 3.1.8
       topic: Microcontroller OS programming — threads
       people: [federico-terraneo]
       artifacts: [slides-cpp-threads]
-      external_links: []
+      external_links: [recording-2026-12-11]
 
     - id: event-2026-12-14
       start: "2026-12-14T12:15:00+01:00"
