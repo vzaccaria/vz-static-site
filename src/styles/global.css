@@ -964,7 +964,7 @@ dd {
 
 .courses-registry {
   display: grid;
-  gap: clamp(3rem, 6vw, 5rem);
+  gap: clamp(1.8rem, 3.5vw, 2.8rem);
 }
 
 .courses-registry__group {
@@ -973,7 +973,7 @@ dd {
 
 .courses-registry .table-heading {
   border-bottom: 0;
-  padding-bottom: clamp(1.8rem, 4vw, 3.2rem);
+  padding-bottom: 0.8rem;
 }
 
 .courses-registry .table-heading p {
@@ -1018,8 +1018,8 @@ dd {
 
 .registry-table__head {
   border-bottom: var(--ds-border_width-bw1) solid var(--ds-colors-fg);
-  padding: 0.95rem 1.2rem;
-  font-size: 0.8rem;
+  padding: 0.6rem 0.9rem;
+  font-size: 0.75rem;
   font-weight: var(--ds-weight-bold);
   letter-spacing: var(--ds-tracking-label);
   line-height: 1;
@@ -1028,8 +1028,8 @@ dd {
 
 .registry-row {
   border-bottom: var(--ds-border_width-bw1) solid var(--ds-colors-border_soft);
-  padding: 0.9rem 1.2rem;
-  font-size: clamp(0.52rem, 1vw, 1.02rem);
+  padding: 0.42rem 0.9rem;
+  font-size: 0.85rem;
   line-height: 1.25;
 }
 
@@ -1043,13 +1043,62 @@ dd {
 
 .registry-row__course {
   color: var(--ds-colors-fg);
-  font-size: clamp(0.78rem, 1.1vw, 1.08rem);
+  font-size: 0.9rem;
   line-height: 1.2;
 }
 
 .registry-row__web {
   color: var(--ds-colors-accent);
   font-weight: var(--ds-weight-regular);
+}
+
+.bio-timeline article {
+  grid-template-columns: 8rem minmax(0, 1fr);
+  padding: 0.8rem 0;
+}
+
+.bio-timeline article > div {
+  gap: 0.3rem;
+}
+
+.bio-timeline h3 {
+  font-size: 1rem;
+}
+
+.bio-timeline p {
+  margin: 0;
+  color: var(--ds-colors-fg2);
+  font-size: 0.88rem;
+}
+
+.bio-timeline ul {
+  gap: 0.2rem;
+  margin-top: 0.2rem;
+  font-size: 0.88rem;
+  line-height: 1.45;
+}
+
+.bio-degrees article {
+  display: grid;
+  grid-template-columns: 8rem minmax(0, 1fr);
+  gap: 1rem;
+  border-bottom: var(--ds-border_width-bw1) solid var(--ds-colors-border_soft);
+  padding: 0.8rem 0;
+}
+
+.bio-degrees article > div {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.bio-degrees h3 {
+  font-size: 1rem;
+}
+
+.bio-degrees p {
+  margin: 0;
+  color: var(--ds-colors-fg2);
+  font-size: 0.88rem;
 }
 
 .course-edition__hero {
@@ -2453,6 +2502,8 @@ dd {
   .publication-list article,
   .compact-list article,
   .list-row,
+  .bio-timeline article,
+  .bio-degrees article,
   .publication-index__year,
   .publication-index li {
     grid-template-columns: 1fr;

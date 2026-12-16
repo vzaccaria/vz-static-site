@@ -31,12 +31,12 @@ const appointments = [...publicCv.work.previous].sort(
       </div>
     </section>
 
-    <section class="content-band">
+    <section class="content-band content-band--compact">
       <div class="section-heading">
         <p class="section-kicker">Appointments</p>
         <h2><span class="section-marker" aria-hidden="true">§2</span>Academic and industrial path</h2>
       </div>
-      <div class="timeline">
+      <div class="timeline bio-timeline">
         {
           appointments.map((appointment) => (
             <article>
@@ -57,19 +57,20 @@ const appointments = [...publicCv.work.previous].sort(
       </div>
     </section>
 
-    <section class="content-band">
+    <section class="content-band content-band--compact">
       <div class="section-heading">
         <p class="section-kicker">Education</p>
         <h2><span class="section-marker" aria-hidden="true">§3</span>Degrees</h2>
       </div>
-      <div class="item-grid item-grid--two">
+      <div class="timeline bio-degrees">
         {
           education.map((item) => (
-            <article class="detail-card">
-              <p class="meta">{yearOf(item.startDate)}-{yearOf(item.endDate)}</p>
-              <h3>{item.studyType} in {item.area}</h3>
-              <p>{item.institution}</p>
-              <p>{item.topic}</p>
+            <article>
+              <span class="timeline-date">{yearOf(item.startDate)}-{yearOf(item.endDate)}</span>
+              <div>
+                <h3>{item.studyType} in {item.area}</h3>
+                <p>{item.institution} · {item.topic}</p>
+              </div>
             </article>
           ))
         }
