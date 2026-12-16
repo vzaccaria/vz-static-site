@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated": "2026-12-01",
+  "updated": "2026-12-16",
   "categories": [
     {
       "id": "os",
@@ -4014,24 +4014,16 @@
             },
             {
               "track": "papers",
-              "deadline": "2027-01-15",
-              "notification": "2027-03-15",
-              "url": "https://ches.iacr.org/2027/",
+              "deadline": "2027-02-15",
+              "notification": "2027-05-15",
+              "url": "https://ches.iacr.org/2027/temporarymeasures.php",
               "round": "Issue 3",
-              "note": "TCHES Volume 2027 Issue 3"
-            },
-            {
-              "track": "papers",
-              "deadline": "2027-04-15",
-              "notification": "2027-06-15",
-              "url": "https://ches.iacr.org/2027/",
-              "round": "Issue 4",
-              "note": "TCHES Volume 2027 Issue 4"
+              "note": "TCHES Volume 2027 Issue 3, last regular issue of 2027 (moved from 15 Jan by the temporary measures of 7 Dec 2026): pre-screening 16-25 Feb, rebuttal 17-24 Apr, camera ready 15 June; at most 5 submissions per author; review slots by random selection if over capacity"
             }
           ],
-          "checked": "2026-10-22",
-          "source": "https://ches.iacr.org/2027/",
-          "note": "Schedule marked tentative"
+          "checked": "2026-12-16",
+          "source": "https://ches.iacr.org/2027/temporarymeasures.php",
+          "note": "Issue 4 (15 Apr 2027) cancelled by the temporary measures of 7 Dec 2026"
         }
       ],
       "note": "Papers published in IACR Transactions on Cryptographic Hardware and Embedded Systems (TCHES)"
