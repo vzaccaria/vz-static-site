@@ -1,15 +1,12 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import {
-  highlightedGrants,
-  latestPublications,
+  publicationMeta,
+  publicationsByYear,
   publicationStats,
   publicCv,
   renderInlineMarkdown,
-  researchAreas,
-  selectedProjects,
-  toParagraphs,
-  yearOf
+  toParagraphs
 } from "../../data/public-content";
 
 const goalParagraphs = toParagraphs(publicCv.research.currentGoals.short);
@@ -19,27 +16,22 @@ const metrics = [
   { label: "Conference papers", value: publicationStats.conferences },
   { label: "Patents", value: publicationStats.patents }
 ];
-const formatPublicationDate = (publication: (typeof latestPublications)[number]) =>
-  new Date(publication.timestamp * 1000).toISOString().slice(0, 7);
-const publicationVenue = (publication: (typeof latestPublications)[number]) =>
-  publication.journal?.name ??
-  publication.booktitle ??
-  publication.publisher ??
-  publication.institution ??
-  publication.type;
-const publicationMeta = (publication: (typeof latestPublications)[number]) =>
-  [
-    publication.authors.join(", "),
-    publicationVenue(publication),
-    publication.pages ? `pp ${publication.pages}` : undefined
-  ]
-    .filter(Boolean)
-    .join(" · ");
+const publicationTypeLabels: Record<string, string> = {
+  book: "Book",
+  bookchapter: "Chapter",
+  conference: "Conf",
+  journal: "Journal",
+  patent: "Patent",
+  talk: "Talk",
+  techreport: "Report",
+  thesis: "Thesis",
+  workshop: "Workshop"
+};
 ---
 
 <BaseLayout
   title="Research"
-  description="Research interests, projects, grants, and selected publications by Vittorio Zaccaria."
+  description="Research interests and publications by Vittorio Zaccaria."
 >
   <main class="page-shell">
     <section class="page-hero">
@@ -52,7 +44,7 @@ const publicationMeta = (publication: (typeof latestPublications)[number]) =>
       }
     </section>
 
-    <section class="metric-strip" aria-label="Research output summary">
+    <section class="metric-strip metric-strip--compact" aria-label="Research output summary">
       {
         metrics.map((metric) => (
           <div>
@@ -63,94 +55,36 @@ const publicationMeta = (publication: (typeof latestPublications)[number]) =>
       }
     </section>
 
-    <section class="content-band">
-      <div class="section-heading">
-        <p class="section-kicker">Directions</p>
-        <h2><span class="section-marker" aria-hidden="true">§2</span>Current research areas</h2>
-      </div>
-      <div class="item-grid item-grid--three">
-        {
-          researchAreas.map((area) => (
-            <article class="detail-card">
-              <h3>{area.area}</h3>
-              <ul class="tag-list tag-list--light">
-                {area.keywords.map((keyword) => <li>{keyword}</li>)}
-              </ul>
-            </article>
-          ))
-        }
-      </div>
-    </section>
-
-    <section class="content-band">
+    <section class="content-band content-band--compact">
       <div class="table-heading">
-        <p>Table 1 - Recent publications</p>
-        <h2 class="visually-hidden">Recent publications</h2>
+        <p>Table 1 - Publications</p>
+        <h2 class="visually-hidden">Publications</h2>
       </div>
-      <div class="publication-list publication-list--datasheet">
+      <div class="publication-index">
         {
-          latestPublications.map((publication) => (
-            <article>
-              <p class="meta">{formatPublicationDate(publication)}</p>
-              <div>
-                <h3>
-                  {
-                    publication.url ? (
-                      <a href={publication.url}>{publication.title}</a>
-                    ) : (
-                      publication.title
-                    )
-                  }
-                </h3>
-                <p>{publicationMeta(publication)}</p>
-              </div>
-            </article>
-          ))
-        }
-      </div>
-    </section>
-
-    <section class="content-band">
-      <div class="section-heading">
-        <p class="section-kicker">Projects</p>
-        <h2><span class="section-marker" aria-hidden="true">§4</span>Research software and collaborations</h2>
-      </div>
-      <div class="item-grid item-grid--two">
-        {
-          selectedProjects.slice(0, 6).map((project) => (
-            <article class="detail-card">
-              <p class="meta">{project.timeframe} · {project.type}</p>
-              <h3>
-                {
-                  project.link ? (
-                    <a href={project.link}>{project.name}</a>
-                  ) : (
-                    project.name
-                  )
-                }
-              </h3>
-              <p>{project.description}</p>
-            </article>
-          ))
-        }
-      </div>
-    </section>
-
-    <section class="content-band">
-      <div class="section-heading">
-        <p class="section-kicker">Grants</p>
-        <h2><span class="section-marker" aria-hidden="true">§5</span>Highlighted funding</h2>
-      </div>
-      <div class="compact-list">
-        {
-          highlightedGrants.map((grant) => (
-            <article>
-              <span>{yearOf(grant.from)}-{yearOf(grant.to)}</span>
-              <div>
-                <h3>{grant.project}</h3>
-                <p>{grant.type}, {grant.institution}</p>
-              </div>
-            </article>
+          publicationsByYear.map(({ year, publications }) => (
+            <section class="publication-index__year">
+              <h3>{year}</h3>
+              <ol>
+                {publications.map((publication) => (
+                  <li>
+                    <span class="publication-index__type">
+                      {publicationTypeLabels[publication.type] ?? publication.type}
+                    </span>
+                    <div>
+                      <p class="publication-index__title">
+                        {publication.url ? (
+                          <a href={publication.url}>{publication.title}</a>
+                        ) : (
+                          publication.title
+                        )}
+                      </p>
+                      <p>{publicationMeta(publication)}</p>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            </section>
           ))
         }
       </div>

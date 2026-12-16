@@ -139,22 +139,39 @@ export const publicationStats = {
   books: bibliography.records.filter((record) => record.type === "book").length,
 };
 
-export const latestPublications = [...bibliography.records]
-  .sort((left, right) => right.timestamp - left.timestamp)
-  .slice(0, 8);
+export const sortedPublications = [...bibliography.records].sort(
+  (left, right) => right.timestamp - left.timestamp,
+);
 
-export const researchAreas = publicCv.research.currentGoals.itemized;
+type Publication = (typeof sortedPublications)[number];
 
-export const highlightedGrants = [...publicCv.research.grants]
-  .sort((left, right) => {
-    const highlightDelta =
-      Number(right.highlight ?? false) - Number(left.highlight ?? false);
-    if (highlightDelta !== 0) return highlightDelta;
-    return Number(yearOf(right.from)) - Number(yearOf(left.from));
-  })
-  .slice(0, 6);
+export const publicationsByYear = sortedPublications.reduce<
+  Array<{ year: string; publications: Publication[] }>
+>((groups, publication) => {
+  const last = groups.at(-1);
+  if (last?.year === publication.year) {
+    last.publications.push(publication);
+  } else {
+    groups.push({ year: publication.year, publications: [publication] });
+  }
+  return groups;
+}, []);
 
-export const selectedProjects = publicCv.work.other.projects;
+export const formatPublicationDate = (publication: Publication) =>
+  new Date(publication.timestamp * 1000).toISOString().slice(0, 7);
+
+export const publicationMeta = (publication: Publication) =>
+  [
+    publication.authors.join(", "),
+    publication.journal?.name ??
+      publication.booktitle ??
+      publication.publisher ??
+      publication.institution ??
+      publication.type,
+    publication.pages ? `pp ${publication.pages}` : undefined,
+  ]
+    .filter(Boolean)
+    .join(" · ");
 
 export const sortedTheses = [...thesisCatalog.theses].sort(
   (left, right) =>

@@ -2,10 +2,12 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import {
   currentCourses,
+  formatPublicationDate,
   groupStatement,
-  latestPublications,
   profileImagePath,
+  publicationMeta,
   publicCv,
+  sortedPublications,
   renderInlineMarkdown,
   sortedTheses,
   toParagraphs
@@ -15,27 +17,11 @@ import { withBasePath } from "../data/site";
 const summaryParagraphs = toParagraphs(publicCv.basics.websiteSummary);
 const latestCourse = currentCourses[0];
 const topTheses = sortedTheses.slice(0, 3);
-const recentOutput = latestPublications.slice(0, 5);
+const recentOutput = sortedPublications.slice(0, 5);
 const officeLine = `${publicCv.basics.office.department} · ${publicCv.basics.office.address} · ${publicCv.basics.office.postalCode} ${publicCv.basics.office.city}`;
 const [emailLocal, emailDomain] = publicCv.basics.email.split("@");
 const affiliationLine = `${publicCv.work.current.company}`;
 const profileImageSrc = withBasePath(profileImagePath);
-const formatPublicationDate = (publication: (typeof latestPublications)[number]) =>
-  new Date(publication.timestamp * 1000).toISOString().slice(0, 7);
-const publicationVenue = (publication: (typeof latestPublications)[number]) =>
-  publication.journal?.name ??
-  publication.booktitle ??
-  publication.publisher ??
-  publication.institution ??
-  publication.type;
-const publicationMeta = (publication: (typeof latestPublications)[number]) =>
-  [
-    publication.authors.join(", "),
-    publicationVenue(publication),
-    publication.pages ? `pp ${publication.pages}` : undefined
-  ]
-    .filter(Boolean)
-    .join(" · ");
 ---
 
 <BaseLayout>
