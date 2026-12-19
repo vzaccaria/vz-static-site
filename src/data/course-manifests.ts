@@ -87,6 +87,10 @@ export type CourseManifest = {
     notice: string;
     events: CourseEvent[];
   };
+  book?: {
+    title: string;
+    chapters: string[];
+  };
 };
 
 export type CourseManifestRecord = {

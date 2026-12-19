@@ -30,7 +30,9 @@ The model currently validates:
 `data/course-manifests/<course>/` contains committed snapshots of the public
 (non-draft) `website.yaml` files of each course (AOS, PAC) and their canonical
 JSON Schema from `../materiale-corsi/aos/website/schema/`. Run `npm run courses:sync` to refresh them; do not
-edit the snapshots directly.
+edit the snapshots directly. `<year>.book/` beside a manifest with a `book`
+section holds its online notes (`book.json`, one HTML fragment and heading list
+per chapter, optimised figures), read by `src/data/course-books.ts`.
 
 `src/data/course-manifests.ts` validates schema v1 plus cross-reference,
 Google Drive URL, timezone, academic-year, and event-time invariants. It then

@@ -20,6 +20,7 @@ export type CourseLabels = {
   open: string;
   scheduleEmpty: string;
   resources: string;
+  onlineNotes: string;
   folder: string;
   pdf: string;
   file: string;
@@ -53,6 +54,7 @@ const en: CourseLabels = {
   open: "Open",
   scheduleEmpty: "The detailed schedule has not been published yet.",
   resources: "Resources",
+  onlineNotes: "Online",
   folder: "Folder",
   pdf: "PDF",
   file: "File",
@@ -86,6 +88,7 @@ const it: CourseLabels = {
   open: "Apri",
   scheduleEmpty: "Il calendario dettagliato non è ancora stato pubblicato.",
   resources: "Materiale",
+  onlineNotes: "Online",
   folder: "Cartella",
   pdf: "PDF",
   file: "File",

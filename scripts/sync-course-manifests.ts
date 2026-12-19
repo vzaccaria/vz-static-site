@@ -1,8 +1,10 @@
 #!/usr/bin/env tsx
 
-import { mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
+import { copyFile, mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import process from "node:process";
+import sharp from "sharp";
+import { optimize } from "svgo";
 import { parse as parseYaml } from "yaml";
 import {
   createCourseManifestValidator,
@@ -34,10 +36,61 @@ async function academicYears(courseRoot: string) {
     .sort();
 }
 
+// Embedded rasters above this size (photos inside PDF figures) are re-encoded as WebP.
+const RASTER_REENCODE_BYTES = 100_000;
+const DATA_PNG_RE = /data:image\/png;base64,([A-Za-z0-9+/=\s]+)/g;
+
+/** SVG for the web: WebP instead of large embedded PNGs, then svgo. */
+async function optimizeSvg(svg: string) {
+  const rasters = [...svg.matchAll(DATA_PNG_RE)].filter((m) => m[1].length * 0.75 > RASTER_REENCODE_BYTES);
+  for (const [whole, base64] of rasters) {
+    const webp = await sharp(Buffer.from(base64, "base64")).webp({ quality: 85 }).toBuffer();
+    svg = svg.replace(whole, `data:image/webp;base64,${webp.toString("base64")}`);
+  }
+  return optimize(svg, { multipass: true, floatPrecision: 2 }).data;
+}
+
+/**
+ * Snapshot of the online notes built by the course makefile (`make book`) into
+ * book/ next to website.yaml: the chapters listed in the manifest, their
+ * headings and the figures they reference, optimised for the web.
+ */
+async function snapshotBook(manifest: CourseManifest, sourceDir: string, destination: string) {
+  const book = manifest.book!;
+  const index = JSON.parse(await readFile(path.join(sourceDir, "book.json"), "utf8"));
+  const built = (index.chapters as Array<{ id: string }>).map(({ id }) => id).join(",");
+  if (built !== book.chapters.join(",")) {
+    throw new Error(`${sourceDir}: built chapters (${built}) differ from book.chapters; run make book`);
+  }
+  await mkdir(path.join(destination, "assets"), { recursive: true });
+  await writeFile(path.join(destination, "book.json"), `${JSON.stringify(index, null, 2)}\n`);
+  const assets = new Set<string>();
+  for (const id of book.chapters) {
+    const html = await readFile(path.join(sourceDir, `${id}.html`), "utf8");
+    for (const [, name] of html.matchAll(/src="assets\/([^"]+)"/g)) assets.add(name);
+    await writeFile(path.join(destination, `${id}.html`), html);
+    await copyFile(path.join(sourceDir, `${id}.json`), path.join(destination, `${id}.json`));
+  }
+  let bytes = 0;
+  for (const name of [...assets].sort()) {
+    const from = path.join(sourceDir, "assets", name);
+    const to = path.join(destination, "assets", name);
+    if (name.endsWith(".svg")) {
+      const svg = await optimizeSvg(await readFile(from, "utf8"));
+      await writeFile(to, svg);
+      bytes += Buffer.byteLength(svg);
+    } else {
+      await copyFile(from, to);
+      bytes += (await readFile(to)).length;
+    }
+  }
+  return `${book.chapters.length} chapters, ${assets.size} figures, ${(bytes / 1e6).toFixed(1)} MB`;
+}
+
 async function main() {
   const schemaSource = await readFile(sourceSchemaPath, "utf8");
   const validate = createCourseManifestValidator(JSON.parse(schemaSource));
-  const snapshots: Array<{ slug: string; academicYear: string; source: string }> = [];
+  const snapshots: Array<{ slug: string; academicYear: string; source: string; manifest: CourseManifest }> = [];
   const skippedDrafts: string[] = [];
 
   for (const { slug, root } of COURSES) {
@@ -56,7 +109,7 @@ async function main() {
         skippedDrafts.push(`${slug} ${academicYear}`);
         continue;
       }
-      snapshots.push({ slug, academicYear, source });
+      snapshots.push({ slug, academicYear, source, manifest });
     }
   }
 
@@ -71,15 +124,26 @@ async function main() {
     schemaSource,
   );
 
-  for (const { slug, academicYear, source } of snapshots) {
+  const books: string[] = [];
+  for (const { slug, academicYear, source, manifest } of snapshots) {
     await mkdir(path.join(destinationRoot, slug), { recursive: true });
     await writeFile(path.join(destinationRoot, slug, `${academicYear}.yaml`), source);
+    if (manifest.book) {
+      const root = COURSES.find((course) => course.slug === slug)!.root;
+      const summary = await snapshotBook(
+        manifest,
+        path.join(sourceRoot, root, academicYear, "book"),
+        path.join(destinationRoot, slug, `${academicYear}.book`),
+      );
+      books.push(`${slug} ${academicYear}: ${summary}`);
+    }
   }
 
   console.log(
     `Synced ${snapshots.length} course manifests (${snapshots.map(({ slug, academicYear }) => `${slug} ${academicYear}`).join(", ")})` +
       (skippedDrafts.length > 0 ? `; skipped drafts: ${skippedDrafts.join(", ")}` : ""),
   );
+  for (const line of books) console.log(`Book ${line}`);
 }
 
 main().catch((error) => {

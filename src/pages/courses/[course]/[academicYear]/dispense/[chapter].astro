@@ -1,0 +1,105 @@
+---
+import type { GetStaticPaths } from "astro";
+import BaseLayout from "../../../../../layouts/BaseLayout.astro";
+import {
+  courseBookHref,
+  courseBookParts,
+  loadCourseBook,
+  loadCourseBookPage,
+  type CourseBook,
+} from "../../../../../data/course-books";
+import { loadCourseManifests, type CourseManifestRecord } from "../../../../../data/course-manifests";
+import { withBasePath } from "../../../../../data/site";
+
+type Props = { record: CourseManifestRecord; book: CourseBook; index: number };
+
+export const getStaticPaths = (async () => {
+  const records = await loadCourseManifests();
+  const books = await Promise.all(records.map(loadCourseBook));
+  return records.flatMap((record, i) => {
+    const book = books[i];
+    return (book?.chapters ?? []).map((chapter, index) => ({
+      params: { course: record.courseSlug, academicYear: record.academicYear, chapter: chapter.id },
+      props: { record, book: book!, index },
+    }));
+  });
+}) satisfies GetStaticPaths;
+
+const { record, book, index } = Astro.props as Props;
+const { manifest } = record;
+const chapter = book.chapters[index];
+const page = await loadCourseBookPage(record, book, chapter.id);
+// Table of contents of the current chapter: its top-level headings (a chapter may
+// have several) and one level below; the part heading is left out.
+const sectionHeadings = page.headings.filter((heading) => !heading.id.startsWith("part-"));
+const topLevel = Math.min(...sectionHeadings.map((heading) => heading.level));
+const sections = sectionHeadings.filter((heading) => heading.level <= topLevel + 1);
+const previous = book.chapters[index - 1];
+const next = book.chapters[index + 1];
+---
+
+<BaseLayout
+  title={`${chapter.title} · ${book.title} ${manifest.site.short_title}`}
+  description={`${book.title} del corso ${manifest.site.title}: ${chapter.title}`}
+  type="article"
+>
+  <main class="page-shell course-book" lang={manifest.site.locale}>
+    <aside class="course-book__toc">
+      <details open id="course-book-toc">
+        <summary>
+          <a href={withBasePath(record.href)}>{manifest.site.short_title} {manifest.course.academic_year}</a>
+          <span>{book.title}</span>
+        </summary>
+        <nav aria-label={`${book.title} ${manifest.site.short_title}`}>
+          {
+            courseBookParts(book).map((part) => (
+              <section>
+                {part.title && <h2>{part.title}</h2>}
+                <ol>
+                  {part.chapters.map((item) => (
+                    <li>
+                      <a
+                        href={withBasePath(courseBookHref(record, item.id))}
+                        aria-current={item.id === chapter.id ? "page" : undefined}
+                      >
+                        {item.title}
+                      </a>
+                      {item.id === chapter.id && sections.length > 0 && (
+                        <ol class="course-book__sections">
+                          {sections.map((heading) => (
+                            <li class={`course-book__level-${heading.level - topLevel + 1}`}>
+                              <a href={`#${heading.id}`}>
+                                {heading.number && <span>{heading.number}</span>}
+                                {heading.text}
+                              </a>
+                            </li>
+                          ))}
+                        </ol>
+                      )}
+                    </li>
+                  ))}
+                </ol>
+              </section>
+            ))
+          }
+        </nav>
+      </details>
+      <script is:inline>
+        // On narrow screens the table of contents sits above the text: start folded.
+        if (matchMedia("(max-width: 900px)").matches) document.getElementById("course-book-toc").open = false;
+      </script>
+    </aside>
+
+    <article class="course-book__body">
+      <header class="course-book__header">
+        <p class="eyebrow">{book.title} · {chapter.part ?? manifest.site.short_title}</p>
+        <h1>{chapter.title}</h1>
+      </header>
+      <Fragment set:html={page.html} />
+      <nav class="course-book__pager" aria-label="Capitoli">
+        {previous ? <a rel="prev" href={withBasePath(courseBookHref(record, previous.id))}>← {previous.title}</a> : <span />}
+        {next && <a rel="next" href={withBasePath(courseBookHref(record, next.id))}>{next.title} →</a>}
+      </nav>
+    </article>
+  </main>
+</BaseLayout>

@@ -26,3 +26,6 @@ src/styles/ds/*.otf
 
 # Static copies generated from the imported public blog assets
 public/static/blog/images/
+
+# Figures of the online course notes, copied from data/course-manifests by assets:sync
+public/courses/

@@ -1,0 +1,75 @@
+import { readFile } from "node:fs/promises";
+import path from "node:path";
+import katex from "katex";
+import type { CourseManifestRecord } from "./course-manifests";
+import { withBasePath } from "./site";
+
+// Online course notes: HTML fragments built by `vz mdbook build -f html` and
+// snapshotted by courses:sync into data/course-manifests/<course>/<year>.book/.
+
+export type CourseBookChapter = { id: string; title: string; part: string | null };
+
+export type CourseBook = { title: string; chapters: CourseBookChapter[] };
+
+export type CourseBookHeading = { id: string; level: number; number?: string; text: string };
+
+export type CourseBookPage = { headings: CourseBookHeading[]; html: string };
+
+export const courseBookHref = (record: CourseManifestRecord, chapter: string) =>
+  `${record.href}dispense/${chapter}/`;
+
+export async function loadCourseBook(record: CourseManifestRecord): Promise<CourseBook | null> {
+  if (!record.manifest.book) return null;
+  const dir = path.join(path.dirname(record.filePath), `${record.academicYear}.book`);
+  return JSON.parse(await readFile(path.join(dir, "book.json"), "utf8"));
+}
+
+/** Chapters grouped by consecutive part, in book order. */
+export function courseBookParts(book: CourseBook) {
+  const parts: Array<{ title: string | null; chapters: CourseBookChapter[] }> = [];
+  for (const chapter of book.chapters) {
+    const last = parts[parts.length - 1];
+    if (last && last.title === chapter.part) last.chapters.push(chapter);
+    else parts.push({ title: chapter.part, chapters: [chapter] });
+  }
+  return parts;
+}
+
+const ENTITIES: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', "#39": "'" };
+
+// Pandoc wraps long lines, also between a tag name and its attributes.
+const MATH_RE = /<span\s+class="math (inline|display)">([\s\S]*?)<\/span>/g;
+// Links to chapter pages (`<id>.html#target`) written by mdbook for chapters outside the build.
+const CHAPTER_LINK_RE = /<a\s+href="([^"#/]+)\.html(#[^"]*)?"([^>]*)>([\s\S]*?)<\/a>/g;
+
+/**
+ * Site HTML of a chapter fragment: math rendered with KaTeX at build time,
+ * links to published chapters pointing to their pages, links to unpublished
+ * chapters (exercises) reduced to their text, figures under the book assets.
+ */
+export function renderCourseBookHtml(fragment: string, record: CourseManifestRecord, book: CourseBook) {
+  const published = new Set(book.chapters.map(({ id }) => id));
+  const assets = withBasePath(`${record.href}dispense/assets/`);
+  return fragment
+    .replace(MATH_RE, (_m, mode, tex) =>
+      katex.renderToString(tex.replace(/&(amp|lt|gt|quot|#39);/g, (_e: string, name: string) => ENTITIES[name]), {
+        displayMode: mode === "display",
+        throwOnError: false,
+      }))
+    .replace(CHAPTER_LINK_RE, (_m, id, hash = "", attrs, text) =>
+      published.has(id) ? `<a href="${withBasePath(courseBookHref(record, id))}${hash}"${attrs}>${text}</a>` : text)
+    .replace(/src="assets\//g, `src="${assets}`);
+}
+
+export async function loadCourseBookPage(
+  record: CourseManifestRecord,
+  book: CourseBook,
+  chapter: string,
+): Promise<CourseBookPage> {
+  const dir = path.join(path.dirname(record.filePath), `${record.academicYear}.book`);
+  const [fragment, toc] = await Promise.all([
+    readFile(path.join(dir, `${chapter}.html`), "utf8"),
+    readFile(path.join(dir, `${chapter}.json`), "utf8"),
+  ]);
+  return { headings: JSON.parse(toc).headings, html: renderCourseBookHtml(fragment, record, book) };
+}

@@ -8,6 +8,7 @@ import {
 } from "../../../data/course-manifests";
 import { courseLabels, courseRoleLabel } from "../../../data/course-labels";
 import { buildCourseSchedule } from "../../../data/course-schedule";
+import { courseBookHref, loadCourseBook } from "../../../data/course-books";
 import { withBasePath } from "../../../data/site";
 
 type EditionLink = Pick<CourseManifestRecord, "academicYear" | "href">;
@@ -51,6 +52,7 @@ const announcements = [...manifest.announcements].sort(
 );
 const schedule = buildCourseSchedule(manifest);
 const resourceGroups = resolveCourseResourceGroups(manifest);
+const book = await loadCourseBook(record);
 const announcementDate = new Intl.DateTimeFormat(manifest.site.locale, {
   day: "numeric",
   month: "short",
@@ -299,6 +301,21 @@ const announcementDate = new Intl.DateTimeFormat(manifest.site.locale, {
           </h2>
         </div>
         <div class="course-resource-groups">
+          {
+            book && (
+              <section class="course-resource-group course-resource-group--book" aria-labelledby="resources-book">
+                <h3 id="resources-book">{book.title}</h3>
+                <ol class="course-link-list">
+                  {book.chapters.map((chapter) => (
+                    <li>
+                      <a href={withBasePath(courseBookHref(record, chapter.id))}>{chapter.title}</a>
+                      <span>{t.onlineNotes}</span>
+                    </li>
+                  ))}
+                </ol>
+              </section>
+            )
+          }
           {
             resourceGroups.map((group) => (
               <section class="course-resource-group" aria-labelledby={`resources-${group.id}`}>

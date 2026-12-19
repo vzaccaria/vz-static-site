@@ -102,3 +102,13 @@ default sibling path. Commit `data/course-manifests/`; CI reads only these
 snapshots and does not fetch or require `materiale-corsi`. `npm run
 courses:check` validates schema, references, publication URLs, academic years,
 and event times. The check is also part of `npm run check`.
+
+A manifest with a `book` section (title, chapter ids) also publishes online
+notes: the sync copies the chapters built by the course makefile (`make book`,
+`vz mdbook build -f html`) from `book/` next to `website.yaml` into
+`data/course-manifests/<course>/<year>.book/`, re-encoding large embedded
+rasters as WebP and optimising SVG figures with svgo. Each chapter is a page at
+`/courses/<course>/<year>/dispense/<chapter>/` with the book's table of
+contents on the left; math is rendered with KaTeX at build time, and links to
+chapters not listed in the manifest are reduced to their text. `assets:sync`
+copies the figures to `public/courses/` (ignored).
