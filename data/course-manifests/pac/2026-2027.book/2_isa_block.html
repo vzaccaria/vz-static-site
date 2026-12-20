@@ -1,0 +1,496 @@
+<h1 data-number="3" id="part-3"><span class="book-secnum">Parte 3 ·
+</span>Principi di conversione dei programmi in linguaggio macchina</h1>
+<h2 data-number="3.3" id="sec-2_isa_block-1"><span
+class="book-secnum">3.3 </span>Conversione del C in assembly RISC-V</h2>
+<p>In questo corso seguiremo alcune convenzioni per la conversione del
+codice C in assemblatore che si ispirano a come funziona un classico
+compilatore C. Per questo motivo le regole che vedremo sono abbastanza
+rigide ma permettono di convertire agevolmente una notevole quantità di
+programmi. In linea di principio sono possibili diverse ottimizzazioni
+<em>ad-hoc</em> che comunque non vedremo.</p>
+<aside class="book-callout book-callout-remark"><div class="book-callout-title">remark</div><div class="book-callout-body">
+<p>Per chi vuole esplorare il modo in cui un compilatore converte il
+codice C in assembly RISC-V, è disponibile online un <a
+href="https://godbolt.org/">Compiler Explorer</a>; una volta connessi,
+inserire il codice C e selezionare come compilatore “GCC RISC-V” dal
+menu a tendina. Se non vi sono errori nel C, il codice assembly apparirà
+in un’apposita finestra. Si suggerisce di usare l’opzione
+<code>-O0</code> per generare codice non ottimizzato, più facile da
+comprendere.</p>
+</div></aside>
+<h3 data-number="3.3.1" id="sec-2_isa_block-2"><span
+class="book-secnum">3.3.1 </span>Struttura di un programma assembly</h3>
+<p>Un programma in esecuzione è caratterizzato dal contenuto delle zone
+di memoria occupate (che corrispondono a intervalli di indirizzi
+virtuali). Tali zone sono chiamate <strong>sezioni</strong>.</p>
+<p>La struttura e le informazioni della maggior parte di queste sezioni
+sono rappresentate nel file <strong>eseguibile</strong> del programma.
+Il formato più in uso per gli eseguibili è chiamato <a
+href="https://en.wikipedia.org/wiki/Executable_and_Linkable_Format">Executable
+and Linkable Format (ELF).</a> Esso è talmente generale che permette di
+rappresentare non solo semplici programmi ma addirittura veri e propri
+kernel di sistemi operativi.</p>
+<p>Esso è caratterizzato da:</p>
+<ul>
+<li><p>Un <strong>header</strong> che specifica se il file è a 32 o 64
+bit, se è codificato in big o little endian, l’architettura del
+processore su cui deve essere eseguito e altre informazioni fra cui la
+posizione della prima istruzione da eseguire (entry point). Ecco
+l’header di un eseguibile semplice su RISC-V:</p>
+<pre><code>Magic:   7f 45 4c 46 02 01 01 00 00 00 00 00 00 00 00 00 
+Class:                             ELF64
+Data:                              2&#39;s complement, little endian
+Version:                           1 (current)
+OS/ABI:                            UNIX - System V
+ABI Version:                       0
+Type:                              EXEC (Executable file)
+Machine:                           RISC-V
+Version:                           0x1
+Entry point address:               0x100c2
+Start of program headers:          64 (bytes into file)
+Start of section headers:          20648 (bytes into file)
+Flags:                             0x5, RVC, double-float ABI
+Size of this header:               64 (bytes)
+Size of program headers:           56 (bytes)
+Number of program headers:         2
+Size of section headers:           64 (bytes)
+Number of section headers:         21
+Section header string table index: 20</code></pre></li>
+<li><p>Una tabella (<strong>program headers</strong>) in cui ciascuna
+riga definisce <strong>un segmento (ovvero una raccolta di
+sezioni)</strong>, di cui specifica in quale indirizzo virtuale deve
+essere posizionato, se è un segmento eseguibile, la sua dimensione. Una
+riga potrebbe definire anche altre cose (come, ad esempio, qual è
+l’interprete che deve eseguire il programma) ma non ci occuperemo di
+questo. Per il nostro programma che stampa “Hello world” troviamo solo
+due segmenti, uno eseguibile e l’altro no:</p>
+<pre><code>Program Headers:
+Type           Offset             VirtAddr           PhysAddr           FileSiz            MemSiz              Flags  Align
+LOAD           0x0000000000000000 0x0000000000010000 0x0000000000010000 0x00000000000026da 0x00000000000026da  R E    0x1000
+LOAD           0x00000000000026dc 0x00000000000136dc 0x00000000000136dc 0x0000000000000fb4 0x000000000000103c  RW     0x1000</code></pre></li>
+<li><p>Una tabella di <strong>section headers</strong> per ciascuna
+delle sezioni del programma che indica di che tipo è (programma, tabella
+dei simboli, informazioni di debug), a quale segmento appartiene, dove
+inizia e finisce in memoria. Per il nostro programma di esempio vi sono
+21 sezioni. Qui riportiamo solo quelle più importanti:</p>
+<pre><code>Section Headers:
+[Nr] Name              Type             Address           Offset   Size              EntSize          Flags  Link  Info  Align
+[ 1] .text             PROGBITS         00000000000100b0  000000b0 0000000000002612  0000000000000000  AX       0     0     4
+[ 2] .rodata           PROGBITS         00000000000126c8  000026c8 0000000000000012  0000000000000000   A       0     0     8
+[ 6] .data             PROGBITS         00000000000136f8  000026f8 0000000000000f58  0000000000000000  WA       0     0     8
+[ 7] .sdata            PROGBITS         0000000000014650  00003650 0000000000000040  0000000000000000  WA       0     0     8
+[ 9] .bss              NOBITS           00000000000146b8  00003690 0000000000000060  0000000000000000  WA       0     0     8
+[18] .symtab           SYMTAB           0000000000000000  00003950 0000000000000ff0  0000000000000018          19    85     8</code></pre>
+<p>dove ciascun nome si riferisce a:</p>
+<table>
+<thead>
+<tr>
+<th>nome sezione</th>
+<th>contenuto</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>.text</td>
+<td>istruzioni macchina vere e proprie</td>
+</tr>
+<tr>
+<td>.data, .rodata, .sdata</td>
+<td>variabili globali inizializzate</td>
+</tr>
+<tr>
+<td>.bss</td>
+<td>variabili globali non inizializzate</td>
+</tr>
+<tr>
+<td>.symtab</td>
+<td>tabella dei simboli</td>
+</tr>
+</tbody>
+</table>
+<p>e dove vi è il seguente mapping delle sezioni:</p>
+<pre><code>Section to Segment mapping:
+  Segment Sections...
+  00     .text .rodata 
+  01     .data .sdata .sbss .bss </code></pre></li>
+<li><p>Il contenuto delle sezioni stesse</p></li>
+</ul>
+<p>Un programma assembler deve dichiarare qual è il contenuto di
+ciascuna sezione attraverso delle opportune direttive di assemblaggio (a
+parte la sezione della tabella dei simboli che viene prodotta
+automaticamente). Le parti di testo devono essere dichiarate con una
+direttiva <code>.text</code>, quelle di dati inizializzati con una
+direttiva <code>.section (.data|.rodata|.sdata)</code><a href="#fn1"
+class="footnote-ref" id="fnref1" role="doc-noteref"><sup>1</sup></a>
+mentre si usa <code>.comm</code> per dati non inizializzati.</p>
+<p>Ciascuna sezione contiene:</p>
+<ul>
+<li>una o più etichette (che terminano con il carattere due punti ‘:’)
+alle quali corrisponderanno indirizzi virtuali in fase di esecuzione;
+etichette consecutive non corrispondono necessariamente ad indirizzi
+consecutivi.</li>
+<li>una o più direttive (che iniziano con il carattere punto ‘.’) che
+possono descrivere, nel caso di variabili o costanti:
+<ul>
+<li>la dimensione di un dato</li>
+<li>il suo valore iniziale</li>
+<li>vincoli sull’allineamento</li>
+<li>altre proprietà</li>
+</ul></li>
+<li>nel caso di testo, istruzioni assembly</li>
+</ul>
+<p>Ad esempio, dato un programma C che inizializza una variabile globale
+e usa una stringa costante:</p>
+<pre class="c"><code>#include &lt;stdint.h&gt;
+#include &lt;inttypes.h&gt;
+#include &lt;stdio.h&gt;
+
+uint64_t x = 3;
+
+int main() {
+  printf(&quot;%&quot; PRIu64 &quot;\n&quot;, x);
+  return 0;
+}</code></pre>
+<aside class="book-callout book-callout-remark"><div class="book-callout-title">remark</div><div class="book-callout-body">
+<p>Il tipo <code>uint64_t</code> definisce univocamente un intero senza
+segno a 64 bit che è quello che vogliamo. Usiamo questo e non un tipo
+fondamentale come <code>unsigned long int</code> perché quest’ultimo non
+definisce automaticamente la dimensione dell’intero. In particolare
+questa dipende dal ‘modello dei dati’ legato all’architettura stessa e
+al sistema operativo utilizzato (<a
+href="https://en.cppreference.com/w/cpp/language/types">si veda questa
+pagina</a>). Ad esempio, per sistemi a 64 bit,
+<code>unsigned long int</code> può andare bene in taluni casi (Linux o
+MacOS, ovvero LP64) ma in altri no (Win64, ovvero LLP64).</p>
+<p>Avremmo potuto usare <code>unsigned long long int</code> con una
+verbosità tuttavia non indifferente. Per evitare questa giungla di
+disambiguazione e verbosità preferiamo utilizzare dei tipi
+autoesplicativi come quello introdotto.</p>
+</div></aside>
+<p>Le direttive (e codice) generate direttamente dal compilatore sono le
+seguenti; si noti che la variabile <code>x</code> è inserita nella
+sezione <code>.sdata</code>, la stringa formato della
+<code>printf</code> è inserita in <code>.rodata</code> perché
+costante.</p>
+<pre class="asm"><code>  .text                       
+  .globl  x                   # nel testo, la variabile x è globale
+  .section  .sdata,&quot;aw&quot;       # dichiara x in sdata
+  .align  3                   # allinea a 2^3 bytes
+  .type x, object
+  .size x, 8                  # dimensione di x
+x:                            # etichetta simbolica della variabile
+                              # corrisponde ad un indirizzo virtuale
+  .dword  3                   # valore assegnato
+  .section  .rodata           # sezione dati read only
+  .align  3
+.LC0:                         # etichetta simbolica della costante
+                              # corrisponde ad un indirizzo virtuale
+  .string &quot;%lu\n&quot;            # stringa di formato
+  .text
+  .align  2
+  .globl  main                # dichiara main come simbolo globale
+  .type main, function
+main:
+  addi  sp,sp,-16
+  ...</code></pre>
+<p>Una particolare nota riguardo alla specifica <code>.align n</code>:
+in generale questa rappresenta un vincolo per l’indirizzo scelto
+dall’assemblatore che deve essere un multiplo di <span
+class="math inline">2^n</span> byte. L’effetto di un accesso non
+allineato dipende dall’architettura; nel caso del RISC-V il tempo
+necessario a leggere o scrivere la variabile può essere più alto
+rispetto al caso allineato (questo sarà più chiaro quando vedremo la
+struttura della memoria).</p>
+<h3 data-number="3.3.2" id="sec-2_isa_block-3"><span
+class="book-secnum">3.3.2 </span>Conversione delle variabili C</h3>
+<p>In linguaggio C, una variabile è un oggetto formale e ha</p>
+<ul>
+<li>un nome per identificarla e farne uso</li>
+<li>un tipo per stabilirne gli usi ammissibili</li>
+</ul>
+<p>Per capire come queste vengono convertite in linguaggio assemblatore
+bisogna distinguere fra variabili globali e variabili locali ad una
+funzione.</p>
+<h4 data-number="3.3.2.1" id="sec-2_isa_block-4"><span
+class="book-secnum">3.3.2.1 </span>Variabili globali</h4>
+<p>In assemblatore, una variabile globale C è convertita in uno o più
+elementi di memoria che hanno una collocazione identificata con un nome
+(anche chiamata <em>etichetta</em>). Ad esempio, la variabile globale
+<code>x</code> di cui sopra è convertita in un oggetto di dimensione 8
+byte (<code>.size</code>) con valore iniziale 3
+(<code>.dword</code>):</p>
+<pre class="asm"><code>  .text                       
+  .globl  x                   # nel testo, la variabile x è globale
+  .section  .sdata,&quot;aw&quot;       # dichiara x in sdata
+  .align  3                   # allinea a 2^3 bytes
+  .type x, object             #
+  .size x, 8                  # dimensione di x
+x:                            # etichetta simbolica della variabile
+                              # corrisponde ad un indirizzo virtuale
+  .dword  3                   # valore assegnato</code></pre>
+<p>Se la variabile viene allocata dal compilatore nella sezione
+<code>.sdata</code> allora il linker potrebbe convertire gli usi della
+variabile in spiazzamenti nell’intorno di 4K relativi al registro
+<code>gp</code> - <em>global pointer</em> (che viene opportunamente
+inizializzato in fase di linking nel mezzo di <code>.sdata</code>)
+invece che in indirizzamenti assoluti.</p>
+<p>La seguente lista è un esempio di dichiarazioni di variabili
+globali:</p>
+<pre class="c"><code>#include &lt;stdio.h&gt;
+char c = &#39;F&#39;;
+int a = 1;
+short int B;
+int vet[10];
+int vet2[10] = {1, 2, 3};
+char mystring[10] = &quot;foo&quot;;
+int *punt1;
+char *punt2;</code></pre>
+<p>con la loro conversione (se le variabili non sono inizializzate è
+possibile fare uso di <code>.comm name, size, alignment</code>):</p>
+<pre class="asm"><code>        .size   c, 1          # &#39;c&#39; ha dimensione 1 byte
+c:
+        .byte   70            # &#39;c&#39; viene inizializzata a ascii(&#39;F&#39;)
+        .size   a, 4          # &#39;a&#39; ha dimensione int ovvero 4 bytes
+a:
+        .word   1             # &#39;a&#39; viene inizializzata ad 1
+        .comm   B,2,2         # alloca spazio per &#39;B&#39; che è  short int ovvero due bytes
+        .comm   vet,40,8      # alloca spazio per &#39;vet&#39; ovvero 10 elementi da 4 bytes
+        .comm   punt1,8,8     # &#39;punt1&#39; è un puntatore non inizializzato di 8 bytes
+        .comm   punt2,8,8     # stessa cosa &#39;punt2&#39;
+vet2:
+        .word   1             # inizializza i primi 3*4 bytes di &#39;vet2&#39;
+        .word   2
+        .word   3
+        .zero   28            # azzera i rimanenti con 28 bytes
+        .size   mystring, 10
+mystring:
+        .string &quot;foo&quot;
+        .zero   6</code></pre>
+<aside class="book-callout book-callout-example"><div class="book-callout-title">assegnamenti a variabili globali</div><div class="book-callout-body">
+<p>Come visto nella sezione sugli indirizzamenti base + offset, per
+assegnare un valore ad una variabile globale in memoria, dobbiamo
+conoscerne l’indirizzo; ad esempio, questo assegnamento</p>
+<pre class="c"><code>...
+int a;
+
+int main() {
+  ...
+  a = 1;
+  ...
+}</code></pre>
+<p>Può essere tradotto con la pseudo-istruzione <code>la</code>:</p>
+<pre class="asm"><code>        .comm   a,4,4         # alloca spazio per a (4 bytes) 
+                              # nella sezione .bss
+main:
+        ...
+        la      a5,a
+        li      a4,1
+        sw      a4,0(a5)
+        ...</code></pre>
+<p>Quest’altro esempio mostra come assegnare un valore ad una variabile
+puntata da un puntatore:</p>
+<pre class="c"><code>int *p;
+int a;
+...
+p = &amp;a;
+*p=1;</code></pre>
+<p>convertita in</p>
+<pre class="asm"><code>la      a5,p             # a5 = &amp;p
+la      a4,a             # a4 = &amp;a
+sd      a4,0(a5)         # p = &amp;a
+li      a4,1             # a4 = 1
+la      a5,p
+ld      a5,0(a5)
+sw      a4,0(a5)         # *p = a4
+</code></pre>
+</div></aside>
+<h4 data-number="3.3.2.2" id="sec-2_isa_block-5"><span
+class="book-secnum">3.3.2.2 </span>Variabili locali</h4>
+<p>Vi sono vari modi in cui dichiarare una variabile locale ad una
+funzione che dipendono da come viene utilizzata; vedremo nel dettaglio
+questo quando parleremo di funzioni:</p>
+<ul>
+<li><p>una <strong>variabile di tipo scalare</strong> viene allocata in
+un registro <code>s0..s11</code>, se le sue dimensioni non sono
+superiori a quelle del registro scelto oppure nel record di attivazione
+della funzione (si veda il capitolo sulle funzioni). Ovviamente, il
+registro deve essere salvato e ripristinato prima e dopo il suo
+uso.</p></li>
+<li><p><strong>una variabile di tipo array (o struct)</strong> viene
+allocata nel record di attivazione.</p></li>
+</ul>
+<h3 data-number="3.3.3" id="sec-2_isa_block-6"><span
+class="book-secnum">3.3.3 </span>Conversione di espressioni e
+assegnamenti</h3>
+<p>I compilatori traducono in linguaggio macchina la valutazione di una
+espressione algebrica affrontando in modo ottimizzato i seguenti passi
+schematici:</p>
+<ul>
+<li>Derivazione dell’albero sintattico dell’espressione</li>
+<li>Ordinamento dei nodi dell’albero</li>
+<li>Assegnamento dei registri</li>
+</ul>
+<p>Noi adottiamo una “regola” semplice e intuitiva che non richiede la
+derivazione dell’albero sintattico e non ottimizza la traduzione in modo
+completo ovvero la seguente:</p>
+<ul>
+<li><p>completa l’espressione con le parentesi rispettando la precedenza
+e l’associatività degli operatori</p></li>
+<li><p>converti, fino ad aver esaminato tutta l’espressione, il primo
+operatore valutabile (da sinistra) in una istruzione aritmetico logica;
+un operatore è valutabile se le sue parti sinistra e destra sono: una
+costante oppure una sottoespressione già calcolata in un registro. Se la
+sottoespressione è una singola variabile, essa può essere precaricata in
+un registro. Memorizza il risultato della valutazione in un registro
+disponibile.</p></li>
+</ul>
+<p>Si noti che le operazioni aritmetiche si eseguono solo su registri
+quindi se una variabile è in memoria deve essere prima caricata in un
+registro oppure, se è associata ad un registro (argomenti, var. locali
+…), si usa il registro senza modificarlo.</p>
+<aside class="book-callout book-callout-example"><div class="book-callout-title">semplice espressione</div><div class="book-callout-body">
+<p>Supponiamo di avere un’espressione di questo tipo</p>
+<pre class="c"><code>x = a + b - 5 - (d - a) + c</code></pre>
+<p>e supponiamo che tutte le variabili utilizzate siano variabili
+globali. Applicando la prima regola, otteniamo:</p>
+<pre class="c"><code>x = ((((a + b) - 5) - (d - a)) + c)</code></pre>
+<p>Applicando la seconda regola, otteniamo la seguente sequenza di
+valutazione dove facciamo uso della pseudo istruzione <code>ld</code>
+per caricare word di memoria lontane e utilizziamo etichette maiuscole
+per far riferimento alle variabili globali:</p>
+<pre class="asm"><code>ld t0, A            # t0 = a
+ld t1, B            # t1 = b
+add t0, t0, t1      # t0 = (a + b)
+addi t0,t0,-5        # t0 = (a + b) - 5
+ld t1, D            # t1 = d
+ld t2, A            # t2 = a
+sub t1,t1,t2        # t1 = (d - a)
+sub t0,t0,t1        # t0 = (a + b) - 5 - (d - a)
+ld t1, C            # t1 = c
+add t0, t0, t1      # t0 = ((((a + b) - 5) - (d - a)) + c)
+la t3, X
+sd t0, 0(t3)        # x = t0</code></pre>
+<p>Se invece di un semplice operatore vi è l’invocazione di una
+funzione, ad esempio</p>
+<pre class="c"><code>x = a + b + f(c,d)</code></pre>
+<p>l’invocazione va convertita utilizzando le convenzioni introdotte
+successivamente.</p>
+</div></aside>
+<h3 data-number="3.3.4" id="sec-2_isa_block-7"><span
+class="book-secnum">3.3.4 </span>Conversione dei costrutti di
+controllo</h3>
+<p>In questa sezione considereremo alcuni costrutti di controllo
+fondamentali ovvero <code>if-then-else</code> e <code>while</code>. Per
+quanto riguarda il costrutto <code>for</code>:</p>
+<pre class="c"><code>for(inizio; condizione; fine) {
+   corpo;
+}</code></pre>
+<p>se <code>corpo</code> non contiene <code>continue</code>, è
+convertibile in assembly attraverso la costruzione intermedia:</p>
+<pre class="c"><code>inizio;
+while(condizione) {
+   corpo;
+   fine;
+}</code></pre>
+<p>Nel seguito quindi ci occuperemo solo di come tradurre il
+<code>while</code>.</p>
+<h4 data-number="3.3.4.1" id="sec-2_isa_block-8"><span
+class="book-secnum">3.3.4.1 </span>Conversione di
+<code>if-then-else</code></h4>
+<p>Si consideri il seguente pseudo codice C:</p>
+<pre class="c"><code>if(condizione) {
+  // ..bodyThen
+} else {
+  // ..bodyElse
+}</code></pre>
+<p>supponendo che il valore di <code>condizione</code> sia calcolabile
+come operazione di confronto con salto su valori nei registri
+<code>ta</code> e <code>tb</code>, allora possiamo convertire il codice
+sopra in:</p>
+<pre class="asm"><code>      ...                       # calcolo delle espressioni ta e tb
+      b&lt;cond&gt; ta, tb, ramoThen  # &lt;cond&gt; = ge,gt,lt,le,eq,ne (geu,gtu,ltu,leu senza segno) 
+ramoElse:   
+      ...                       # istruzioni di &#39;bodyElse&#39;
+      j fineIf
+ramoThen:   
+      ...                       # istruzioni di &#39;bodyThen&#39;
+fineIf:  
+      ...                       # istruzioni dopo l&#39;if</code></pre>
+<p>È possibile fare in modo (invertendo la condizione) di invertire
+l’ordine di <code>ramoElse</code> e <code>ramoThen</code>.</p>
+<aside class="book-callout book-callout-example"><div class="book-callout-title">esempio if</div><div class="book-callout-body">
+<p>Si suppongano <code>a</code> e <code>c</code> globali di tipo
+<code>int64_t</code>:</p>
+<pre class="c"><code>if(a==3) {
+  c=1;
+} else {
+  c=4;
+}</code></pre>
+<p>la conversione sarebbe:</p>
+<pre class="asm"><code>      ld t0, A
+      li t1, 3
+      beq t0,t1, ramoThen
+ramoElse:   
+      li t1, 4
+      la t2, C
+      sd t1, 0(t2)
+      j fineIf
+ramoThen:   
+      li t1, 1
+      la t2, C
+      sd t1, 0(t2)
+fineIf:  
+      # istruzioni dopo l&#39;if
+      ...</code></pre>
+</div></aside>
+<h4 data-number="3.3.4.2" id="sec-2_isa_block-9"><span
+class="book-secnum">3.3.4.2 </span>Conversione di
+<code>while</code></h4>
+<p>Si consideri il seguente pseudo codice C:</p>
+<pre class="c"><code>while(condizione) {
+  // ..bodyWhile
+}
+// altre istruzioni</code></pre>
+<p>supponendo che il valore di <code>condizione</code> sia calcolabile
+come operazione di confronto con salto su valori nei registri
+<code>ta</code> e <code>tb</code>, allora possiamo convertire il codice
+sopra in:</p>
+<pre class="asm"><code>calcCond:
+      ...                              # calcolo della condizione con risultato in ta e tb
+      b&lt;!cond&gt; ta, tb, altreIstruzioni # &lt;cond&gt; = ge,gt,lt,le,eq,ne (geu,gtu,ltu,leu senza segno) 
+      ...                              # istruzioni di &#39;bodyWhile&#39;
+      j calcCond                       # torna a rivalutare la condizione
+altreIstruzioni:  
+      ...                              # altre istruzioni</code></pre>
+<p>Dove bisogna fare in modo che la condizione valutata dal branch sia
+il <em>negato</em> di quella del while (perché solo quando questa è
+falsa bisogna saltare a eseguire le altre istruzioni).</p>
+<aside class="book-callout book-callout-example"><div class="book-callout-title">esempio while</div><div class="book-callout-body">
+<p>Si suppongano <code>a</code> e <code>c</code> globali di tipo
+<code>int64_t</code>:</p>
+<pre class="c"><code>while(c &gt; 0) {
+  a++;
+}</code></pre>
+<p>la conversione sarebbe:</p>
+<pre class="asm"><code>calcCond:
+      ld t0, C
+      li t1, 0
+      ble t0, t1, altreIstruzioni
+      ld t0, A
+      addi t0, t0, 1
+      la t2, A
+      sd t0, 0(t2)
+      j calcCond
+altreIstruzioni:  
+      ...</code></pre>
+</div></aside>
+<section id="footnotes" class="footnotes footnotes-end-of-document"
+role="doc-endnotes">
+<hr />
+<ol>
+<li id="fn1"><p>in generale per i dati modificabili viene preferito
+<code>.sdata</code> (small data) mentre per le costanti (come le
+stringhe) viene usato <code>.rodata</code>.<a href="#fnref1"
+class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+</ol>
+</section>

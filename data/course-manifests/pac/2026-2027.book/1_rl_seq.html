@@ -1,0 +1,740 @@
+<h1 data-number="2" id="part-2"><span class="book-secnum">Parte 2 ·
+</span>Principi di logica digitale</h1>
+<p>Possiamo considerare i circuiti combinatori come circuiti che, se in
+un dato istante <span class="math inline">t</span> ricevono il valore
+<span class="math inline">x(t)</span>, producono un valore in uscita</p>
+<p><span class="math display">
+y(t) =
+f(x(t))
+</span></p>
+<p>Nonostante l’importanza di tali blocchi combinatori, è irrealistico
+pensare di progettare funzioni di calcolo relativamente complesso solo
+tramite questi circuiti. Gli ingressi infatti potrebbero non essere
+pronti subito oppure, anche se lo fossero, il circuito risultante
+sarebbe troppo costoso (secondo le cifre di merito viste in
+precedenza).</p>
+<p>Si supponga ad esempio di voler creare un circuito che “conta” quante
+volte premiamo un bottone in un intervallo di tempo. Sarebbe impossibile
+crearlo con una sola funzione combinatoria visto che il conteggio in un
+istante <span class="math inline">t</span> dipende anche dagli ingressi
+precedenti a <span class="math inline">t</span>.</p>
+<p>Tra i circuiti sequenziali più importanti che dovremo considerare
+nella progettazione dell’architettura vi sono i (banchi di) registri e i
+circuiti che permettono di interfacciarsi temporalmente con le risorse
+come la memoria e il bus, anche chiamati macchine a stati.</p>
+<p>A differenza di un circuito combinatorio, un <strong>circuito
+digitale sequenziale</strong> è tale se le sue uscite dipendono non solo
+dai valori degli ingressi al tempo <span class="math inline">t</span>,
+ma anche da (alcuni di) quelli passati</p>
+<p><span class="math display">
+y(t) = f(x(t), x(t-1), x(t-2), \ldots)
+</span></p>
+<p>In questo caso, una stessa configurazione di ingresso applicata in
+due istanti di tempo successivi può produrre due valori di uscita
+differenti.</p>
+<p>La proprietà che permette a tali circuiti di comportarsi in questo
+modo è chiamata <strong>memoria</strong> e l’informazione memorizzata è
+chiamata <strong>stato</strong> del circuito.</p>
+<p>L’elemento funzionale elementare per la realizzazione di circuiti
+sequenziali è il <strong>bistabile</strong> (o <em>elemento di
+memoria</em>), che è in grado di memorizzare un bit di informazione
+dello stato.</p>
+<p>Un bistabile è caratterizzato da una struttura di segnali in
+retroazione tale che vi possono essere solo due stati di equilibrio per
+i valori interni. Gli ingressi di tale bistabile sono tipicamente
+utilizzati per <em>forzare</em> il cambiamento dall’uno all’altro stato
+mentre le uscite corrispondono al valore dello stato stesso.</p>
+<h3 data-number="2.1.7" id="sec-1_rl_seq-1"><span
+class="book-secnum">2.1.7 </span>Elementi di memoria</h3>
+<h4 data-number="2.1.7.1" id="sec-1_rl_seq-2"><span
+class="book-secnum">2.1.7.1 </span>Bistabile di tipo SR</h4>
+<p>Per descrivere un <strong>bistabile</strong> partiamo con un esempio
+semplice chiamato <em>bistabile SR</em>. Questo è un componente logico
+con due ingressi <span class="math inline">(S,R)</span> (ciascuno ad un
+bit) e due uscite, ovvero <span class="math inline">Q</span> che
+corrisponde alla <strong>configurazione</strong> o
+<strong>stato</strong> del bistabile stesso e <span
+class="math inline">\overline{Q}</span>, ovvero il suo valore
+negato:</p>
+<p><img src="assets/fig-tikz-il-bistabile-sr.09e994ff.svg"
+id="fig-tikz-il-bistabile-sr" loading="lazy" /></p>
+<p>È importante, quando si analizza un bistabile, indicare il
+comportamento relativo all’istante di tempo considerato. Se all’istante
+<span class="math inline">t</span> i valori degli ingressi sono <span
+class="math inline">S_t</span> e <span class="math inline">R_t</span>,
+avremo un effetto su <span class="math inline">Q</span> solo all’istante
+<span class="math inline">t + \Delta t</span> dove <span
+class="math inline">\Delta t</span> è un ritardo dipendente dalla
+tecnologia. Ad esempio, quando <span class="math inline">R=0</span> e
+<span class="math inline">Q=0</span>, una variazione su <span
+class="math inline">S</span> in un istante <span
+class="math inline">a</span> provoca un cambiamento su <span
+class="math inline">Q</span> solo dopo <span class="math inline">\Delta
+t</span>, come si può vedere da questo <em>diagramma
+temporale[^1_rl_seq–1]</em>:</p>
+<p><img src="assets/wave-sr.999a24e7.svg" id="fig-wave-sr"
+style="height: min(100%, 3cm);" loading="lazy" /></p>
+<p>Per un bistabile SR, potremo descrivere la legge che lega <span
+class="math inline">Q</span> ad <span class="math inline">S,R</span> con
+questa tabella della verità chiamata anche <strong>tabella
+caratteristica</strong> del bistabile:</p>
+<table>
+<thead>
+<tr>
+<th><span class="math inline">S_t</span></th>
+<th><span class="math inline">R_t</span></th>
+<th><span class="math inline">Q_{t + \Delta t}</span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>0</td>
+<td><span class="math inline">Q_t</span></td>
+</tr>
+<tr>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+</tr>
+<tr>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+</tr>
+<tr>
+<td>1</td>
+<td>1</td>
+<td>non definito</td>
+</tr>
+</tbody>
+</table>
+<p>Si noti che, per alcune configurazioni (es. <span
+class="math inline">(0,0)</span>) degli ingressi, l’uscita <span
+class="math inline">Q_{t+\Delta t}</span> non è una costante ma dipende
+dal valore che aveva pochi istanti prima ovvero <span
+class="math inline">Q_t</span>; questo significa, nell’esempio
+precedente, che quando <span class="math inline">S</span> si azzera,
+<span class="math inline">Q</span> rimane al valore alto ovvero quello
+che aveva quando <span class="math inline">S</span> ha iniziato ad
+azzerarsi:</p>
+<p><img src="assets/wave-sr-1.aebd027f.svg" id="fig-wave-sr-1"
+style="height: min(100%, 3cm);" loading="lazy" /></p>
+<p>Possiamo dire che la configurazione di ingressi (0,0) non modifica
+l’equilibrio interno del circuito. Si noti inoltre che il comportamento
+nel caso in cui entrambi gli ingressi sono a 1 non è definito. In
+generale, è vietato applicare la configurazione di ingresso <span
+class="math inline">S=R=1</span>. È intuitivo pensare ad <span
+class="math inline">S</span> come al segnale di SET e ad <span
+class="math inline">R</span> come al segnale di RESET. Una descrizione
+più estesa (ma equivalente) del comportamento del bistabile considera
+tra gli ingressi il valore corrente <span
+class="math inline">Q_t</span>, ovvero <span
+class="math inline">Q</span> agisce in retroazione:</p>
+<p>Possiamo ricavarne la seguente tabella della verità:</p>
+<table>
+<thead>
+<tr>
+<th><span class="math inline">Q_t</span></th>
+<th><span class="math inline">S_t</span></th>
+<th><span class="math inline">R_t</span></th>
+<th><span class="math inline">Q_{t + \Delta t}</span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+</tr>
+<tr>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+</tr>
+<tr>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+<td>non definito</td>
+</tr>
+<tr>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+</tr>
+<tr>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+</tr>
+<tr>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+</tr>
+<tr>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+<td>non definito</td>
+</tr>
+</tbody>
+</table>
+<p>Questa rappresentazione è rilevante poiché ci permette di ricavarne
+l’implementazione effettiva tramite porte logiche note, con l’unica
+differenza che uno degli ingressi (<span class="math inline">Q_t</span>)
+è il valore dell’uscita al tempo <span class="math inline">t</span>;
+sfruttando Karnaugh o Quine-McCluskey con don’t care otteniamo:</p>
+<p><span class="math display">
+Q_{t + \Delta t} = S_t + \overline{R_t} \cdot Q_t
+</span></p>
+<aside class="book-callout book-callout-exercise"><div class="book-callout-title">exercise</div><div class="book-callout-body">
+<p>Si ricavi, dalla rete logica del bistabile SR, l’espressione per
+<span class="math inline">\overline{Q}_{t + \Delta t}</span>.</p>
+</div></aside>
+<p>Le implementazioni dei bistabili SR hanno, in generale, due uscite;
+una è <span class="math inline">Q</span> mentre l’altra è <span
+class="math inline">\overline{Q}</span>; per risparmiare porte logiche è
+possibile generare entrambe le uscite sfruttando un’implementazione
+simmetrica come la seguente:</p>
+<p><img src="assets/fig-latch-sr.443d7840.svg" id="fig-latch-sr"
+loading="lazy" /></p>
+<p>Se, da questo diagramma, si ricava <span class="math inline">Q</span>
+si noterà che esso è calcolato come:</p>
+<p><span class="math display">
+Q_{t + \Delta t} = \overline{R_t} \cdot S_t + \overline{R_t} \cdot Q_t
+</span></p>
+<p>Tuttavia, siccome <span class="math inline">R</span> ed <span
+class="math inline">S</span> non possono mai essere 1
+contemporaneamente, <span class="math inline">\overline{R}S</span>
+equivale ad <span class="math inline">S</span> quindi le due formule di
+<span class="math inline">Q_{t+\Delta t}</span> ricavate sopra sono
+equivalenti sotto le condizioni date.</p>
+<aside class="book-callout book-callout-definition"><div class="book-callout-title">latch</div><div class="book-callout-body">
+<p><em>Latch</em> è sinonimo di bistabile.</p>
+</div></aside>
+<h4 data-number="2.1.7.2" id="sec-1_rl_seq-3"><span
+class="book-secnum">2.1.7.2 </span>Hazard e sincronizzazione</h4>
+<p>L’uso dei bistabili è caratterizzato da alcuni accorgimenti senza i
+quali i circuiti in cui vengono usati non potrebbero funzionare
+correttamente. Uno dei problemi principali è costituito dagli “hazard”
+statici e funziona in questo modo.</p>
+<p>Supponiamo di voler creare un circuito con tre ingressi <span
+class="math inline">A,B,C</span> ed un’uscita <span
+class="math inline">Q</span> che, se all’istante <span
+class="math inline">t</span> si ha <span class="math inline">C \oplus AB
+= 1</span>, vale 1 da <span class="math inline">t</span> in poi. Per
+realizzarlo, usiamo l’uscita del circuito <span class="math inline">C
+\oplus AB</span> come segnale di set per il bistabile <span
+class="math inline">SR</span>.</p>
+<p><img src="assets/fig-latch-sr-hazard.baa4aa87.svg"
+id="fig-latch-sr-hazard" loading="lazy" /></p>
+<p>Se le porte del circuito a sinistra avessero ritardi di propagazione
+pari a zero il circuito funzionerebbe. Purtroppo però, così come le
+porte usate nel bistabile hanno ritardi non nulli, anche quelle sulla
+sinistra avranno un ritardo <span class="math inline">\Delta
+t</span>.</p>
+<p>Consideriamo come varia <span class="math inline">S</span> quando
+tutti e tre i segnali passano da 0 a 1 istantaneamente. In teoria, il
+valore di <span class="math inline">Q</span> dovrebbe rimanere zero
+poiché <span class="math inline">C \oplus AB=0</span> sia che tutti i
+segnali valgano 0 oppure 1.</p>
+<p><img src="assets/wave-hz-0.f836d01e.svg" id="fig-wave-hz-0"
+style="height: min(100%, 3cm);" loading="lazy" /></p>
+<p>In realtà, causa i ritardi delle porte, vi sarà un lasso di tempo
+<span class="math inline">(a,b)</span> in cui <span
+class="math inline">AB</span> è ancora zero mentre <span
+class="math inline">C</span> è già a 1.</p>
+<p>Tutto ciò provoca una variazione temporanea del valore stabile di
+<span class="math inline">S</span> [^1_rl_seq–2] che purtroppo induce
+anche quella del valore di <span class="math inline">Q</span> in uscita
+dimostrando che il circuito non funziona come dovrebbe. Per risolvere
+questo problema è necessario fare in modo che gli ingressi <span
+class="math inline">S,R</span> del bistabile abbiano effetto solo quando
+i segnali del circuito che precede il bistabile stesso si sono
+stabilizzati (nel caso precedente, questo avviene dopo che <span
+class="math inline">S</span> è tornato a 0).</p>
+<p>La soluzione consiste nell’usare un segnale binario di
+sincronizzazione (o clock) con andamento periodico che indica quando i
+segnali di <span class="math inline">S,R</span> devono essere presi in
+considerazione per poter cambiare effettivamente stato al bistabile. Il
+segnale di clock è una successione di impulsi con larghezza costante e
+distanza costante.</p>
+<p><img src="assets/wave-hz-1.8e0c81aa.svg" id="fig-wave-hz-1"
+style="height: min(100%, 0.8cm);" loading="lazy" /></p>
+<p>Nel caso del bistabile SR visto prima (asincrono) è possibile crearne
+una versione che fa uso di clock come la seguente (chiamato latch SR
+sincrono):</p>
+<p><img src="assets/fig-flip-flop-sr.697ecc1a.svg" id="fig-flip-flop-sr"
+loading="lazy" /></p>
+<p>Questo latch campiona set solo quando il clock è a 1. Se la frequenza
+del clock è tale da garantire la stabilizzazione dei segnali quando esso
+è 0, i problemi dovuti agli hazard spariscono. Nel caso di hazard
+precedente, ipotizzando di usare un latch sincrono e una frequenza di
+clock tale per cui le transizioni avvengono quando il clock è basso non
+si ha più il problema provocato dal glitch su <span
+class="math inline">S</span> (<span class="math inline">Q</span> infatti
+rimane a zero):</p>
+<p><img src="assets/wave-hz-2.5f6d1e43.svg" id="fig-wave-hz-2"
+style="height: min(100%, 3cm);" loading="lazy" /></p>
+<h4 data-number="2.1.7.3" id="sec-1_rl_seq-4"><span
+class="book-secnum">2.1.7.3 </span>Bistabile di tipo D</h4>
+<p>Il catalogo di componenti bistabili è variegato, ovvero è possibile
+usare differenti componenti che pur fornendo un bit di memoria hanno
+diversi segnali in ingresso. Iniziamo col bistabile di tipo <span
+class="math inline">D</span> di tipo sincronizzato:</p>
+<p><img src="assets/fig-tikz-il-bistabile-d-sincronizzato.01c6bde5.svg"
+id="fig-tikz-il-bistabile-d-sincronizzato" loading="lazy" /></p>
+<p>Nel bistabile D sincronizzato:</p>
+<ul>
+<li><p>Se il clock vale 0, l’ingresso D non ha alcun effetto (latch D
+non trasparente), e il bistabile mantiene memorizzato il suo stato
+corrente</p></li>
+<li><p>Se il clock vale 1, l’ingresso D è efficace (latch D
+trasparente), e il bistabile memorizza il valore logico (0 oppure 1)
+presente sull’ingresso D</p></li>
+</ul>
+<p>Questo è riassunto nella seguente tabella della verità:</p>
+<table>
+<thead>
+<tr>
+<th><span class="math inline">CLK</span></th>
+<th><span class="math inline">D_t</span></th>
+<th><span class="math inline">Q_{t + \Delta t}</span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>-</td>
+<td><span class="math inline">Q_t</span></td>
+</tr>
+<tr>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+</tr>
+</tbody>
+</table>
+<p>Un esempio di diagramma temporale è il seguente (mostriamo due cicli
+di clock): nel primo <span class="math inline">D</span> è a 1 mentre nel
+secondo <span class="math inline">D</span> è a zero. <span
+class="math inline">Q</span> replica il comportamento di <span
+class="math inline">D</span> in “ritardo”:</p>
+<p><img src="assets/wave-d-0.c3fbc599.svg" id="fig-wave-d-0"
+style="width: min(100%, 10cm);" loading="lazy" /></p>
+<h4 data-number="2.1.7.4" id="sec-1_rl_seq-5"><span
+class="book-secnum">2.1.7.4 </span>Il problema della trasparenza e i
+flip-flop edge triggered</h4>
+<p>Si noti che se D cambia mentre il clock è asserito, l’output cambia
+anch’esso. Per questo motivo, il latch si dice
+<strong>trasparente</strong>.</p>
+<p>Nell’esempio seguente, il clock ha una frequenza bassa per cui è
+possibile notare l’effetto di trasparenza:</p>
+<p><img src="assets/wave-d-trans-0.3a2ea88b.svg" id="fig-wave-d-trans-0"
+style="width: min(100%, 10cm);" loading="lazy" /></p>
+<p>La trasparenza rende problematico ragionare sull’evoluzione dello
+stato di un circuito perché lo stato stesso può cambiare più volte
+quando il clock è alto.</p>
+<p>Il comportamento desiderato, quando si analizza l’evoluzione di un
+circuito sincrono, è che lo <strong>stato del circuito cambi una sola
+volta durante il ciclo di clock</strong>. Questo permetterà, come
+vedremo, di discretizzare un problema che altrimenti sarebbe di natura
+continua e quindi significativamente più complesso. L’impatto della
+trasparenza è particolarmente evidente nel momento in cui andiamo a
+creare circuiti in cui <span class="math inline">Q</span> viene
+utilizzato in retroazione per preparare il prossimo ingresso <span
+class="math inline">D</span>. Supponiamo di avere questo circuito che,
+idealmente, dovrebbe invertire Q ad ogni colpo di clock:</p>
+<p><img src="assets/fig-transparency.b9c80b53.svg" id="fig-transparency"
+loading="lazy" /></p>
+<p>Ebbene, ipotizzando di partire da uno stato Q=0, quello che si
+avrebbe è una oscillazione di Q durante l’intero periodo in cui il clock
+è alto. In particolare il valore finale di Q dipenderebbe da quanto dura
+il clock:</p>
+<p><img src="assets/wave-d-trans-not-0.2b4f2ab9.svg"
+id="fig-wave-d-trans-not-0" style="height: min(100%, 1cm);"
+loading="lazy" /></p>
+<p>In questi casi vogliamo che l’effetto del segnale <span
+class="math inline">D</span> su <span class="math inline">Q</span> sia
+visibile solo dopo che il clock è tornato a zero, altrimenti si
+innescherebbe una retroazione non controllabile.</p>
+<p>È possibile risolvere questo problema con strutture più complesse che
+fanno uso di bistabili, ovvero i cosiddetti <em>flip-flop edge
+triggered</em>.</p>
+<p>Questi elementi fanno in modo che il segnale <span
+class="math inline">D</span> produca un effetto su <span
+class="math inline">Q</span> solo quando il clock è tornato a zero. Un
+flip-flop è realizzato con la seguente configurazione di due latch
+(chiamata master slave, il cui simbolo è mostrato sulla destra):</p>
+<p><img src="assets/fig-ffms.3edf0e82.svg" id="fig-ffms"
+loading="lazy" /></p>
+<p>La fase crescente del clock determina l’arrivo di nuovi dati al
+master, mentre lo slave mantiene i dati precedenti. La fase discendente
+fa sì che i nuovi dati del master vengano passati allo slave. L’uscita
+<span class="math inline">Q</span> del flip-flop (ovvero l’uscita del
+suo slave) cambia solo dopo la discesa del clock assumendo il valore che
+<span class="math inline">D</span> aveva in quell’istante, come si può
+vedere da questo diagramma temporale:</p>
+<p><img src="assets/wave-d-ms-0.2374f40d.svg" id="fig-wave-d-ms-0"
+style="width: min(100%, 10cm);" loading="lazy" /></p>
+<p>In ultima analisi, un circuito con un flip-flop è tale da memorizzare
+i valori di <span class="math inline">D</span> presenti sul
+<strong>fronte (edge) di discesa</strong> del clock; per questo motivo
+viene chiamato edge triggered.</p>
+<aside class="book-callout book-callout-example"><div class="book-callout-title">Flip-flop e trasparenza</div><div class="book-callout-body">
+<p>Tornando all’esempio del problema della trasparenza, con un
+flip-flop, avremmo che l’hazard su <span class="math inline">D</span>
+non avrebbe effetto su <span class="math inline">Q</span>:</p>
+<p><img src="assets/wave-d-trans-1.23c550eb.svg" id="fig-wave-d-trans-1"
+style="width: min(100%, 10cm);" loading="lazy" /></p>
+</div></aside>
+<aside class="book-callout book-callout-remark"><div class="book-callout-title">remark</div><div class="book-callout-body">
+<p>È possibile ovviamente pensare a flip-flop che commutano sul fronte
+di salita invece che di discesa (spostando il <span
+class="math inline">\text{NOT}</span> usato nella configurazione
+master-slave). L’importante è che la convenzione sia nota e utilizzata
+da tutti i flip-flop del circuito.</p>
+</div></aside>
+<p>Esiste un intervallo limite entro cui <code>Master.D</code> deve
+essere stabile prima del fronte attivo del clock (e.g., discesa); questo
+tempo limite è chiamato <strong>tempo di setup</strong>. Il tempo che
+intercorre fra il fronte attivo del clock e la presenza del valore in
+uscita è invece chiamato <strong>di propagazione</strong>.</p>
+<p><img src="assets/wave-d-ms-1.09137b86.svg" id="fig-wave-d-ms-1"
+style="width: min(100%, 7cm);" loading="lazy" /></p>
+<p>Esiste anche un tempo limite dopo il fronte del clock in cui il
+segnale <code>Master.D</code> deve essere mantenuto stabile pena un
+funzionamento non corretto; questo è chiamato <strong>tempo di
+hold</strong> ma non ci preoccuperemo di esso in questo corso.</p>
+<aside class="book-callout book-callout-remark"><div class="book-callout-title">remark</div><div class="book-callout-body">
+<p>Un altro tipo di <em>flip-flop</em> è il <em>pulse triggered</em>. È
+costruibile secondo la stessa struttura master/slave vista prima ma il
+primo latch è un SR, JK (o addirittura T) invece di un <span
+class="math inline">D</span>. Come un edge triggered non è trasparente
+(l’uscita cambia solo dopo la discesa del clock), ma reagisce a tutti
+gli impulsi che possono avvenire quando il clock è alto, non solo al
+valore presente sulla sua discesa.</p>
+<p>In questo caso, sebbene <span class="math inline">S</span> sia basso
+sul fronte di discesa, il fatto che vi sia almeno un impulso durante il
+clock alto produce un effetto nell’emiciclo successivo:</p>
+<p><img src="assets/wave-sr-ms-0.f21a7725.svg" id="fig-wave-sr-ms-0"
+style="width: min(100%, 10cm);" loading="lazy" /></p>
+</div></aside>
+<h4 data-number="2.1.7.5" id="sec-1_rl_seq-6"><span
+class="book-secnum">2.1.7.5 </span>Struttura generale di un circuito
+basato su flip-flop</h4>
+<p>Nella progettazione di circuiti sequenziali è necessario distinguere
+fra <strong>circuiti asincroni</strong> (che non fanno uso di elementi
+con clock in ingresso) e <strong>sincroni</strong> (come i flip-flop).
+La progettazione di circuiti asincroni è fuori dalle tematiche di questo
+corso, in cui ci dedicheremo a quella sincrona. È opportuno inoltre
+sottolineare che, nella trattazione, faremo riferimento a flip-flop di
+tipo master slave come esposti precedentemente.</p>
+<p>Come visto precedentemente, il flip-flop memorizza un valore sulla
+discesa del clock. Questo introduce una discretizzazione del tempo che
+semplifica notevolmente l’uso dei flip-flop ovvero possiamo parlare
+<strong>solo di ciò che avviene in questi istanti ed
+enumerarli</strong>. Quindi, quando parliamo di tempo <span
+class="math inline">t</span> e tempo <span
+class="math inline">t+1</span> stiamo facendo riferimento a due eventi
+di discesa del clock consecutivi. Nel caso di un flip-flop di tipo D,
+avremo che l’uscita <span class="math inline">Q</span> è determinata
+dall’ingresso <span class="math inline">D</span> con la legge:</p>
+<p><span class="math display">
+Q(t+1) = D(t)
+</span></p>
+<p>Un circuito sequenziale è un circuito in cui esistono flip-flop il
+cui stato <span class="math inline">Q</span> evolve con una retroazione,
+ovvero una legge del tipo</p>
+<p><span class="math display">
+Q(t+1) = f(Q(t), \ldots)
+</span></p>
+<p>dove <span class="math inline">f</span> è tipicamente una funzione
+combinatoria e dove il valore per <span class="math inline">t=0</span> è
+settato opportunamente. Con un flip-flop di tipo <span
+class="math inline">D</span> questa legge può essere riscritta come</p>
+<p><span class="math display">
+\begin{array}{rcl}
+Q(t+1) &amp; = &amp; D(t) \\
+D(t) &amp; = &amp; f(Q(t), \ldots)
+\end{array}
+</span></p>
+<p>Ad esempio, supponiamo che <span class="math inline">f(Q) =
+\overline{Q}</span>. Il comportamento dei segnali <span
+class="math inline">D</span> e <span class="math inline">Q</span> è
+determinato solamente dai loro valori negli istanti discreti
+corrispondenti alla discesa del clock:</p>
+<p><img src="assets/wave-sc.bb8b0936.svg" id="fig-wave-sc"
+loading="lazy" /></p>
+<h5 data-number="2.1.7.5.1" id="sec-1_rl_seq-7"><span
+class="book-secnum">2.1.7.5.1 </span>Il segnale di reset</h5>
+<p>Qual è il valore del flip-flop appena si accende il circuito e finché
+non si scrive un dato? Il valore è casuale e, come intuibile, è
+necessario impostarlo ad un valore iniziale (valore di reset,
+tipicamente lo 0) all’accensione del circuito. In un circuito digitale è
+sempre disponibile (e utilizzato) un segnale di reset globale attivo
+nella fase iniziale dell’accensione e che scrive nei flip-flop uno 0.
+Questo è un segnale che daremo implicitamente per definito nella
+seguente trattazione.</p>
+<h3 data-number="2.1.8" id="sec-1_rl_seq-8"><span
+class="book-secnum">2.1.8 </span>Blocchi sequenziali</h3>
+<p>Così come la logica combinatoria è caratterizzata da blocchi di uso
+comune, anche quella sequenziale lo è. In questa sezione analizzeremo
+alcuni dei blocchi sequenziali più utilizzati nella progettazione.</p>
+<h5 data-number="2.1.8.0.1" id="sec-1_rl_seq-9"><span
+class="book-secnum">2.1.8.0.1 </span>Registro parallelo</h5>
+<p>Un registro parallelo ad <span class="math inline">n</span> bit è la
+composizione di diversi flip-flop in grado di memorizzare <span
+class="math inline">n</span> bit contemporaneamente. Ecco un esempio con
+4 bit:</p>
+<p><img src="assets/fig-parallel-reg.fed9c34a.svg" id="fig-parallel-reg"
+loading="lazy" /></p>
+<p>Il diagramma temporale di un registro di questo tipo (sincronizzato
+sul fronte negativo del clock) è fatto in questo modo:</p>
+<p><img src="assets/wave-parallel-reg.1635a92d.svg"
+id="fig-wave-parallel-reg" style="width: min(100%, 80%);"
+loading="lazy" /></p>
+<aside class="book-callout book-callout-remark"><div class="book-callout-title">remark</div><div class="book-callout-body">
+<p>Un registro parallelo ad <span class="math inline">n</span> bit può
+essere visto come l’estensione di un flip-flop che, invece di
+memorizzare 1 bit, ne memorizza <span class="math inline">n</span>. In
+alternativa, un flip-flop è un registro parallelo con un solo bit. Per
+questo useremo il simbolo del flip-flop anche per registri paralleli,
+dove <span class="math inline">n</span> sarà chiaro dal contesto.</p>
+</div></aside>
+<aside class="book-callout book-callout-definition"><div class="book-callout-title">registro</div><div class="book-callout-body">
+<p>Nel campo delle architetture dei calcolatori, il termine
+<em>registro</em> indica un registro parallelo ad <span
+class="math inline">n</span> bit.</p>
+</div></aside>
+<p>Nelle architetture dei calcolatori, i registri paralleli sono
+onnipresenti. Essi mantengono i valori dei registri di uso generale, il
+program counter del calcolatore e, quando si usa il pipelining,
+permettono di implementare il disaccoppiamento tra stadi.</p>
+<h5 data-number="2.1.8.0.2" id="sec-1_rl_seq-10"><span
+class="book-secnum">2.1.8.0.2 </span>Registro seriale/parallelo</h5>
+<p>Con l’introduzione di alcuni multiplexer, il registro parallelo può
+essere trasformato in un registro seriale-parallelo in ingresso (SPin) e
+parallelo in uscita. Questo significa che è possibile, settando
+opportunamente <span class="math inline">sel</span>, caricare il
+registro un bit alla volta tramite <span
+class="math inline">S_{in}</span> oppure tutto in una volta tramite i
+<span class="math inline">D_n</span>:</p>
+<p><img src="assets/fig-serial-parallel.d29a1ec0.svg"
+id="fig-serial-parallel" loading="lazy" /></p>
+<p>Un uso pratico di questi shift register è quello per la conversione
+tra interfacce seriale/parallelo come ad esempio in una interfaccia UART
+(che vedremo successivamente).</p>
+<h5 data-number="2.1.8.0.3" id="sec-1_rl_seq-11"><span
+class="book-secnum">2.1.8.0.3 </span>Banco di registri</h5>
+<p>Supponiamo di avere <span class="math inline">n</span> flip-flop e di
+voler scegliere in quale degli <span class="math inline">n</span>
+flip-flop scrivere un determinato valore (o da quale leggere). Il blocco
+dedicato a questa operazione è chiamato banco di registri; esso è
+sincronizzato sul clock <span class="math inline">CLK</span> e riceve 3
+valori in ingresso, ovvero:</p>
+<ul>
+<li>se l’operazione è di scrittura (o altrimenti lettura), bit <span
+class="math inline">W</span></li>
+<li>il dato da scrivere <span class="math inline">D</span></li>
+<li>il numero (<strong>indirizzo</strong>) del registro in cui scrivere
+(o da cui leggere)</li>
+</ul>
+<p>ed un bit in uscita, corrispondente, nel caso di lettura, al valore
+del registro selezionato; per implementarlo decodifichiamo l’indirizzo
+del registro per selezionarlo nel banco (scrittura) oppure usiamo
+l’indirizzo per pilotare il multiplexer in uscita:</p>
+<p><img src="assets/fig-register-file.71efeef1.svg"
+id="fig-register-file" loading="lazy" /></p>
+<p><img src="assets/wave-regfile.f7495bcd.svg" id="fig-wave-regfile"
+style="width: min(100%, 80%);" loading="lazy" /></p>
+<h5 data-number="2.1.8.0.4" id="sec-1_rl_seq-12"><span
+class="book-secnum">2.1.8.0.4 </span>Contatore</h5>
+<p>Un contatore è un registro che incrementa il proprio valore (in
+codifica binaria) ad ogni colpo di clock. La struttura è la
+seguente:</p>
+<p><img src="assets/fig-counter.f1255ebe.svg" id="fig-counter"
+loading="lazy" /></p>
+<p>Per un contatore a due bit avremmo:</p>
+<p><img src="assets/wave-counter.3f8b7280.svg" id="fig-wave-counter"
+style="width: min(100%, 60%);" loading="lazy" /></p>
+<p>Questo tipo di struttura è fondamentale per un calcolatore poiché
+modella esattamente il comportamento del <em>program counter</em>. Esso
+infatti è un registro che viene incrementato di una certa quantità ad
+ogni ciclo di clock.</p>
+<h5 data-number="2.1.8.0.5" id="sec-1_rl_seq-13"><span
+class="book-secnum">2.1.8.0.5 </span>Pipelining</h5>
+<p>Un accurato posizionamento dei registri può aiutare ad incrementare
+la frequenza del clock attraverso una tecnica nota come pipelining.</p>
+<p>Si assuma di avere il circuito in alto nella seguente figura. Il
+circuito è diviso in 3 stadi (A,B,C); si ipotizzi quindi che il
+circuito</p>
+<ul>
+<li>riceva due bit sull’ingresso I al ciclo 0 (stadio A), memorizzati in
+F1,</li>
+<li>al ciclo 1 calcoli la funzione <span class="math inline">\text{NOT}
+\circ \text{XOR}</span> su tali bit e ne memorizzi il risultato nel
+registro F2 (stadio B),</li>
+<li>al ciclo 2 renda disponibile il risultato sull’uscita O (stadio
+C).</li>
+</ul>
+<p><img
+src="assets/0c0235cc5e207d4138ffffaefedd3dfa59368b57a351f1173432c37761db496b.a2508d0f.svg"
+loading="lazy" /></p>
+<p>Risultano evidenti le seguenti considerazioni:</p>
+<ul>
+<li><p>Al ciclo 1, lo stadio A del circuito può già ricevere in ingresso
+un’altra coppia di bit in maniera indipendente da ciò che avviene nello
+stadio B del circuito.</p></li>
+<li><p>Al ciclo 2, lo stadio A può ricevere una terza coppia di bit,
+mentre il <span class="math inline">B</span> lavora sulla seconda coppia
+e il C sta emettendo il risultato della prima coppia.</p></li>
+</ul>
+<p>Gli stadi lavorano come in una catena di montaggio, operando
+parallelamente su differenti coppie di bit. Quanto deve essere lungo il
+periodo di clock? Osservando il diagramma temporale, se <span
+class="math inline">\Delta t</span> è il ritardo massimo di una porta
+logica, il periodo dovrà essere all’incirca <span
+class="math inline">2\Delta t</span>. In questo caso possiamo dire che
+otterremo una frequenza di</p>
+<p><span class="math display">
+\frac{1}{2\Delta t}
+</span></p>
+<p>risultati al secondo (ovviamente più alta è la frequenza meglio
+è).</p>
+<p><img src="assets/pipe.3130af87.svg" id="fig-pipe"
+loading="lazy" /></p>
+<p>Se supponiamo di spezzare il circuito fra la porta <span
+class="math inline">\text{XOR}</span> e <span
+class="math inline">\text{NOT}</span> (secondo circuito nella figura
+sopra) otterremo che questo produrrà ancora un risultato per ogni colpo
+di clock, ma il periodo del clock potrà essere ridotto a <span
+class="math inline">\Delta t</span>:</p>
+<p><img src="assets/pipe2.46d7d280.svg" id="fig-pipe2"
+loading="lazy" /></p>
+<p>con una frequenza massima di</p>
+<p><span class="math display">
+\frac{1}{\Delta t}
+</span></p>
+<p>che è il doppio rispetto alla versione precedente. Vedremo che questa
+tecnica è adottata estensivamente nei processori moderni per aumentarne
+le prestazioni in termini di risultati al secondo.</p>
+<h4 data-number="2.1.8.1" id="sec-1_rl_seq-14"><span
+class="book-secnum">2.1.8.1 </span>Altri bistabili</h4>
+<p>Esistono altri bistabili oltre a D ed SR. Il primo che vediamo è il
+flip-flop JK: esso è un bistabile sincrono a due ingressi <span
+class="math inline">J</span> e <span class="math inline">K</span> uguale
+all’SR ma il cui comportamento è definito anche per <span
+class="math inline">J=K=1</span>:</p>
+<table>
+<thead>
+<tr>
+<th><span class="math inline">Q_t</span></th>
+<th><span class="math inline">J_t</span></th>
+<th><span class="math inline">K_t</span></th>
+<th><span class="math inline">Q_{t + \Delta t}</span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+</tr>
+<tr>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+</tr>
+<tr>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+</tr>
+<tr>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+</tr>
+<tr>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+</tr>
+<tr>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+</tr>
+<tr>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+</tr>
+</tbody>
+</table>
+<p>Infine il flip-flop <span class="math inline">T</span> ha un solo
+ingresso (come il <span class="math inline">D</span>) tale però che
+quando è 1 inverte il valore dello stato corrente:</p>
+<table>
+<thead>
+<tr>
+<th><span class="math inline">Q_t</span></th>
+<th><span class="math inline">T_t</span></th>
+<th><span class="math inline">Q_{t + \Delta t}</span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+</tr>
+<tr>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+</tr>
+<tr>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+</tr>
+</tbody>
+</table>

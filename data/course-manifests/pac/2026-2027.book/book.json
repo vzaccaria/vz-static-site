@@ -1,0 +1,60 @@
+{
+  "title": "Dispense online",
+  "chapters": [
+    {
+      "id": "0_intro",
+      "title": "Scopo dell'insegnamento",
+      "part": "Introduzione"
+    },
+    {
+      "id": "1_rl_fc",
+      "title": "Reti logiche combinatorie",
+      "part": "Principi di logica digitale"
+    },
+    {
+      "id": "1_rl_seq",
+      "title": "Reti logiche sequenziali",
+      "part": "Principi di logica digitale"
+    },
+    {
+      "id": "2_isa_intro",
+      "title": "Introduzione alla ISA del RISC-V",
+      "part": "Principi di conversione dei programmi in linguaggio macchina"
+    },
+    {
+      "id": "2_isa_block",
+      "title": "Conversione di programmi C in assembly RISC-V",
+      "part": "Principi di conversione dei programmi in linguaggio macchina"
+    },
+    {
+      "id": "2_isa_fun",
+      "title": "Conversione di funzioni C",
+      "part": "Principi di conversione dei programmi in linguaggio macchina"
+    },
+    {
+      "id": "3_arch_pipe",
+      "title": "Progetto del processore",
+      "part": "Principi di architettura di un processore e sistemi operativi"
+    },
+    {
+      "id": "3_arch_mem",
+      "title": "Progetto del sottosistema di memoria",
+      "part": "Principi di architettura di un processore e sistemi operativi"
+    },
+    {
+      "id": "3_arch_io",
+      "title": "Interfacciamento con periferiche",
+      "part": "Principi di architettura di un processore e sistemi operativi"
+    },
+    {
+      "id": "3_arch_os",
+      "title": "Principi di sistemi operativi",
+      "part": "Principi di architettura di un processore e sistemi operativi"
+    },
+    {
+      "id": "appendix",
+      "title": "Numeri che ogni studente dovrebbe conoscere",
+      "part": "Appendice"
+    }
+  ]
+}

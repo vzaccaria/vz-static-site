@@ -1,0 +1,1442 @@
+<h1 data-number="3" id="part-3"><span class="book-secnum">Parte 3 ·
+</span>Principi di conversione dei programmi in linguaggio macchina</h1>
+<p>Questa parte del corso sarà dedicata ai principi attraverso i quali
+un linguaggio di alto livello (come il linguaggio C) viene convertito in
+linguaggio macchina. L’ultima parte sarà dedicata alla progettazione del
+processore che eseguirà tale linguaggio. Questa parte ricalca il
+capitolo 2 del libro di testo Patterson/Hennessy “Struttura e progetto
+dei calcolatori”. <strong>È importante leggere e studiare il capitolo 1
+dello stesso libro</strong> per poter comprendere i concetti di seguito
+esposti.</p>
+<h2 data-number="3.1" id="sec-2_isa_intro-1"><span
+class="book-secnum">3.1 </span>L’<em>instruction set
+architecture</em></h2>
+<p>L’acronimo che più sentirete nominare in questa parte del corso è:
+ISA.</p>
+<aside class="book-callout book-callout-definition"><div class="book-callout-title">ISA - Instruction set architecture</div><div class="book-callout-body">
+<p>È la descrizione del <strong>linguaggio macchina</strong> del
+calcolatore, cioè l’insieme delle istruzioni (instruction set) che
+possono essere interpretate direttamente dall’architettura del
+processore. Due processori con lo stesso linguaggio macchina hanno la
+stessa architettura anche se le implementazioni hardware possono essere
+diverse.</p>
+</div></aside>
+<p>L’ISA consiste in:</p>
+<ul>
+<li>insieme delle istruzioni macchina (formato e dimensione)</li>
+<li>modello della memoria e registri</li>
+<li>tipi di riferimento agli operandi (memoria/registri e modalità di
+indirizzamento)</li>
+</ul>
+<p>Il <strong>linguaggio macchina</strong> è un linguaggio composto da
+zeri e uni ed è l’unico comprensibile da un calcolatore. Qualsiasi
+programma deve essere convertito in tale linguaggio per essere
+“eseguito” dal calcolatore e per questo un programma in linguaggio
+macchina è propriamente chiamato “eseguibile”:</p>
+<aside class="book-callout book-callout-definition"><div class="book-callout-title">file eseguibile</div><div class="book-callout-body">
+<p>È la sequenza di byte che corrispondono alla codifica di ciascuna
+istruzione in linguaggio macchina e ai dati contenuti nel programma.
+Esso è strutturato in sezioni e deve essere caricato in memoria per
+essere eseguito dal processore.</p>
+<p>Una volta caricato nella memoria centrale del calcolatore, ogni byte
+di istruzione o dato avrà il proprio indirizzo che chiameremo “virtuale”
+per un motivo che sarà chiaro fra qualche lezione. Tali indirizzi
+virtuali potranno andare, per il RISC-V, da 0 a <span
+class="math inline">2^{64} - 1</span>.</p>
+</div></aside>
+<p>Per facilitare il processo di traduzione, è possibile utilizzare un
+linguaggio intermedio chiamato <strong>linguaggio assemblatore</strong>
+che consente di programmare un calcolatore attraverso istruzioni
+testuali/mnemoniche che poi verranno convertite (dal programma chiamato
+<em>assemblatore</em>) in linguaggio macchina.</p>
+<p>In generale, nello sviluppo di applicazioni complesse, un
+programmatore ha bisogno di utilizzare un linguaggio più espressivo (di
+alto livello, come il linguaggio C) che viene successivamente convertito
+in linguaggio assemblatore da un cosiddetto <em>compilatore.</em> Poiché
+l’applicazione può essere composta da più file, vi è un ulteriore
+programma chiamato linker che provvede a collegare tali file (si veda
+schema seguente, anche chiamato <em>catena di compilazione</em>).</p>
+<p><img
+src="assets/fig-smartdiagram-la-toolchain-di-compilazione.8c611868.svg"
+id="fig-smartdiagram-la-toolchain-di-compilazione" loading="lazy" /></p>
+<p>Un esempio di trasformazioni da codice C a linguaggio macchina è il
+seguente; supponiamo che il programmatore descriva un programma in
+linguaggio C che stampa “Hello world”:</p>
+<pre class="c"><code>#include &lt;stdio.h&gt;
+
+int main() {
+  printf(&quot;Hello world!&quot;);
+}</code></pre>
+<p>Il compilatore (ad esempio, per il processore RISC-V a 64 bit) lo
+convertirà internamente nel seguente programma in <strong>linguaggio
+assemblatore</strong>:</p>
+<pre class="asm"><code>.LC0:  
+  .string &quot;Hello world!&quot;
+  .text
+  .align 1
+  .globl  main
+  .type main, function
+main:
+  addi  sp,sp,-16          # setup della funzione main (activation record)
+  sd    ra,8(sp)
+  sd    s0,0(sp)
+  addi  s0,sp,16          
+  lui   a5,%hi(.LC0)       # preparazione all&#39;invocazione di printf
+  addi  a0,a5,%lo(.LC0)    # queste due istruzioni corrispondono ad una &#39;la a0, .LC0&#39;
+  call  printf
+  li    a5,0               # ritorno dalla printf e preparazione all&#39;uscita
+  mv    a0,a5
+  ld    ra,8(sp)
+  ld    s0,0(sp)
+  addi  sp,sp,16           # distruzione dello stack frame
+  jr    ra                 # ritorno</code></pre>
+<p>Senza entrare nel dettaglio, notiamo alcune cose nel programma
+precedente; esso è composto da:</p>
+<ul>
+<li>una sequenza di istruzioni (righe 8-20) del processore che
+corrispondono alla traduzione del programma</li>
+<li>una serie di direttive (che iniziano col punto, righe 2-6)</li>
+<li>due “etichette” alla riga 1 e la riga 7</li>
+</ul>
+<aside class="book-callout book-callout-definition"><div class="book-callout-title">etichetta</div><div class="book-callout-body">
+<p>Le etichette sono dei <strong>segnaposto</strong> associati alla
+prima istruzione o direttiva che li segue (nel file assembler) e
+corrisponderanno, una volta caricato l’eseguibile in memoria,
+all’<strong>indirizzo virtuale</strong> di tale istruzione o al prodotto
+di tale direttiva. Finché l’eseguibile non viene prodotto, le etichette
+rimangono segnaposti simbolici. È la catena di assemblaggio che provvede
+ad assegnare tale indirizzo virtuale sulla base di strategie che vedremo
+più avanti. Le altre istruzioni nel file assembly possono comunque
+utilizzare queste etichette se hanno bisogno di accedere ad un
+indirizzo; tali usi verranno finalizzati con l’indirizzo virtuale
+effettivo quando l’assemblatore/linker genereranno l’eseguibile.</p>
+</div></aside>
+<p>Elaborando il programma sopra con l’assemblatore ed il linker, questi
+produrranno il <strong>linguaggio macchina</strong> seguente:</p>
+<pre class="text"><code>    +------- (indirizzo virtuale)
+    V 
+          +----------- codice macchina
+          V
+1015c:   ff010113                addi    sp,sp,-16
+10160:   00113423                sd      ra,8(sp)
+10164:   00813023                sd      s0,0(sp)
+10168:   01010413                addi    s0,sp,16
+1016c:   0001c7b7                lui     a5,0x1c
+10170:   df078513                addi    a0,a5,-528 # 1bdf0 &lt;__clzdi2+0x36&gt;
+10174:   170000ef                jal     ra,102e4 &lt;printf&gt;
+10178:   00000793                li      a5,0
+1017c:   00078513                mv      a0,a5
+10180:   00813083                ld      ra,8(sp)
+10184:   00013403                ld      s0,0(sp)
+10188:   01010113                addi    sp,sp,16
+1018c:   00008067                ret</code></pre>
+<p>In questa parte del corso analizzeremo innanzitutto cosa fanno
+ciascuna delle istruzioni in linguaggio assemblatore e quali convenzioni
+sono usate per effettuare la conversione dal C. Inoltre, indagheremo la
+codifica con cui i codici assemblatori mnemonici sono convertiti in
+linguaggio binario; ad esempio come</p>
+<pre class="asm"><code>addi  sp,sp,-16</code></pre>
+<p>viene convertito in <span
+class="math inline">\texttt{ff010113}_{16}</span>.</p>
+<h3 data-number="3.1.1" id="sec-2_isa_intro-2"><span
+class="book-secnum">3.1.1 </span>Introduzione alla ISA del RISC-V</h3>
+<p><a href="https://en.wikipedia.org/wiki/RISC-V">RISC-V</a> è il quinto
+progetto di ISA per architetture <em>reduced instruction set<a
+href="#fn1" class="footnote-ref" id="fnref1"
+role="doc-noteref"><sup>1</sup></a></em> della University of California
+at Berkeley. È un’architettura <em>open</em> (nel senso che chiunque può
+utilizzarla per realizzare processori) ed è recente (la versione 2.2
+della specifica è del maggio 2017 e la specifica di base è stata
+ratificata nel 2019). Lo sviluppo della specifica è supervisionato dalla
+<a href="https://riscv.org/"> RISC-V foundation</a> e già comprende una
+serie di strumenti, dalla compilazione alla simulazione. Vi sono inoltre
+diverse piattaforme hardware che implementano la specifica.</p>
+<p>Esistono diverse varianti della specifica ISA RISC-V. Le varianti si
+manifestano attraverso estensioni modulari, come quella per i numeri con
+la virgola (lettera F), o quella per le istruzioni atomiche (lettera A).
+Noi useremo la versione che fornisce istruzioni per l’aritmetica di
+interi a 64 bit chiamata RV64I.</p>
+<h4 data-number="3.1.1.1" id="sec-2_isa_intro-3"><span
+class="book-secnum">3.1.1.1 </span>Il modello di memoria</h4>
+<p>Nel RISC-V la memoria centrale viene utilizzata sia per memorizzare
+programmi che per memorizzare dati. La specifica RV64I assume un modello
+di memoria RAM di al massimo <span class="math inline">2^{64}</span>
+byte indirizzabile al byte; si dice quindi che gli indirizzi sono da 64
+bit da cui ne deriva il nome RV64I.</p>
+<p>Il processore può leggere/scrivere dalla memoria RAM non solo singoli
+byte ma pacchetti di byte di dimensione della potenza del due; in
+particolare potrà leggere una <em>word</em> di memoria (consistente in
+32 bit ovvero 4 byte) oppure <em>long word</em> consistenti invece in 8
+byte.</p>
+<p>Come sono organizzati questi pacchetti di byte in memoria? RISC-V ha
+scelto di utilizzare l’ordine little-endian per la codifica di valori
+più grandi di un byte in memoria (lo stesso utilizzato dall’architettura
+x86 e ARM).</p>
+<aside class="book-callout book-callout-definition"><div class="book-callout-title">little endian e big endian</div><div class="book-callout-body">
+<p>La <em>endianness</em> è l’ordine con cui i 4 o 8 byte che compongono
+una parola scritta o letta dal processore sono memorizzati
+consecutivamente nei byte della memoria e, consecutivamente come questi
+vengono indirizzati.</p>
+<p>Supponiamo di avere una parola di 32 bit <span
+class="math inline">\texttt{0A0B0C0D}_{16}</span> memorizzata
+all’indirizzo <span class="math inline">a</span>. In un’architettura
+<em>little endian</em> avremmo</p>
+<table>
+<thead>
+<tr>
+<th>indirizzo</th>
+<th>valore</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>…</td>
+<td></td>
+</tr>
+<tr>
+<td><span class="math inline">a</span></td>
+<td><span class="math inline">\texttt{0D}_{16}</span></td>
+</tr>
+<tr>
+<td><span class="math inline">a+1</span></td>
+<td><span class="math inline">\texttt{0C}_{16}</span></td>
+</tr>
+<tr>
+<td><span class="math inline">a+2</span></td>
+<td><span class="math inline">\texttt{0B}_{16}</span></td>
+</tr>
+<tr>
+<td><span class="math inline">a+3</span></td>
+<td><span class="math inline">\texttt{0A}_{16}</span></td>
+</tr>
+<tr>
+<td>…</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>In un’architettura big endian avremmo invece:</p>
+<table>
+<thead>
+<tr>
+<th>indirizzo</th>
+<th>valore</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>…</td>
+<td></td>
+</tr>
+<tr>
+<td><span class="math inline">a</span></td>
+<td><span class="math inline">\texttt{0A}_{16}</span></td>
+</tr>
+<tr>
+<td><span class="math inline">a+1</span></td>
+<td><span class="math inline">\texttt{0B}_{16}</span></td>
+</tr>
+<tr>
+<td><span class="math inline">a+2</span></td>
+<td><span class="math inline">\texttt{0C}_{16}</span></td>
+</tr>
+<tr>
+<td><span class="math inline">a+3</span></td>
+<td><span class="math inline">\texttt{0D}_{16}</span></td>
+</tr>
+<tr>
+<td>…</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+</div></aside>
+<h4 data-number="3.1.1.2" id="sec-2_isa_intro-4"><span
+class="book-secnum">3.1.1.2 </span>I registri macchina</h4>
+<p>Oltre alla memoria volatile, la specifica RISC-V assume la presenza
+di un insieme (banco) di registri da 64 bit. Ciascun registro ha un
+indirizzo da 0 a 31 e un codice simbolico che inizia con una
+<code>x</code>. Ad esempio, il nome simbolico del registro con indirizzo
+5 è <code>x5</code>. Per motivi legati alla convenzione di chiamata fra
+funzioni, esistono dei sinonimi specifici (cosiddetti sinonimi ABI -
+<em>application binary interface</em>) per i registri (si veda anche
+Figura 2.14 del libro di testo):</p>
+<table>
+<thead>
+<tr>
+<th>registro</th>
+<th>sinonimo ABI</th>
+<th>descrizione</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>x0</code></td>
+<td><code>zero</code></td>
+<td>hardwired zero</td>
+</tr>
+<tr>
+<td><code>x1</code></td>
+<td><code>ra</code></td>
+<td>return address</td>
+</tr>
+<tr>
+<td><code>x2</code></td>
+<td><code>sp</code></td>
+<td>stack pointer</td>
+</tr>
+<tr>
+<td><code>x3</code></td>
+<td><code>gp</code></td>
+<td>global pointer</td>
+</tr>
+<tr>
+<td><code>x4</code></td>
+<td><code>tp</code></td>
+<td>thread pointer</td>
+</tr>
+<tr>
+<td><code>x5-7</code></td>
+<td><code>t0-2</code></td>
+<td>temporary registers</td>
+</tr>
+<tr>
+<td><code>x8</code></td>
+<td><code>s0</code></td>
+<td>saved register / frame pointer</td>
+</tr>
+<tr>
+<td><code>x9</code></td>
+<td><code>s1</code></td>
+<td>saved register</td>
+</tr>
+<tr>
+<td><code>x10-11</code></td>
+<td><code>a0-1</code></td>
+<td>function arguments / return values</td>
+</tr>
+<tr>
+<td><code>x12-17</code></td>
+<td><code>a2-7</code></td>
+<td>function arguments</td>
+</tr>
+<tr>
+<td><code>x18-27</code></td>
+<td><code>s2-11</code></td>
+<td>saved registers</td>
+</tr>
+<tr>
+<td><code>x28-31</code></td>
+<td><code>t3-6</code></td>
+<td>temporary registers</td>
+</tr>
+</tbody>
+</table>
+<p>Oltre a questi registri esiste il program counter (PC) che indica
+l’indirizzo al byte dell’istruzione corrente.</p>
+<p>Poco sopra abbiamo introdotto un acronimo (application binary
+interface) che ora definiamo:</p>
+<aside class="book-callout book-callout-definition"><div class="book-callout-title">application binary interface (ABI)</div><div class="book-callout-body">
+<ul>
+<li><p>Descrive le aspettative (specifica di interfaccia binaria) che
+una funzione descritta in codice macchina (sia essa di libreria o di
+sistema operativo) ha sulla posizione dei parametri in ingresso, sulla
+loro dimensione etc.</p></li>
+<li><p>Tipicamente sono codificate attraverso degli standard che
+permettono l’interoperabilità di codice scritto in linguaggi
+differenti.</p></li>
+<li><p>Uno standard può specificare, ad esempio, che una funzione che
+riceve un parametro in ingresso di tipo intero a 32 bit deve riceverlo
+sempre attraverso i 32 bit meno significativi del registro
+<code>a0</code> (a 64 bit).</p></li>
+</ul>
+</div></aside>
+<p>La ABI permette a programmi scritti in linguaggi diversi di poter
+invocare l’uno le funzioni dell’altro una volta convertiti in formato
+binario.</p>
+<h4 data-number="3.1.1.3" id="sec-2_isa_intro-5"><span
+class="book-secnum">3.1.1.3 </span>Modalità di indirizzamento</h4>
+<p>La modalità di indirizzamento è definita come segue:</p>
+<aside class="book-callout book-callout-definition"><div class="book-callout-title">modalità di indirizzamento</div><div class="book-callout-body">
+<p>La modalità di indirizzamento specifica la posizione di un operando
+di un’istruzione. Per un’architettura RISC abbiamo le seguenti
+modalità:</p>
+<ul>
+<li><strong>immediata</strong>: l’operando è disponibile nella codifica
+dell’istruzione stessa, esso è chiamato <strong>immediato</strong></li>
+<li><strong>registro</strong>: l’operando è disponibile in un registro
+macchina, il suo indice è specificato in un campo dell’istruzione</li>
+<li><strong>con base e spiazzamento</strong>: l’operando è in memoria e
+il suo indirizzo può essere ricavato da una costante nell’istruzione e
+dal valore di un registro il cui indice è specificato
+nell’istruzione</li>
+<li><strong>relativo al PC</strong> (<em>PC-relative</em>): la posizione
+dell’operando è specificata da una costante nell’istruzione da
+interpretarsi rispetto al Program Counter</li>
+</ul>
+<p>Si veda Figura 2.17 del libro.</p>
+</div></aside>
+<h4 data-number="3.1.1.4" id="sec-2_isa_intro-6"><span
+class="book-secnum">3.1.1.4 </span>Classi di istruzione</h4>
+<p>Le istruzioni del RISC-V possono essere suddivise in:</p>
+<ul>
+<li>aritmetico-logiche</li>
+<li>di trasferimento dati</li>
+<li>di salto condizionato o incondizionato</li>
+</ul>
+<aside class="book-callout book-callout-remark"><div class="book-callout-title">remark</div><div class="book-callout-body">
+<p>Talvolta, nel seguito, useremo il termine <em>pseudo-istruzioni</em>.
+Tali pseudo-istruzioni sono utilizzabili per comodità nel codice
+assembler che scrivete ma non corrispondono a istruzioni reali del
+processore. L’assemblatore interviene per convertirle in istruzioni
+reali del RISC-V prima di generare il codice macchina.</p>
+</div></aside>
+<p>Nel seguito vedremo alcuni esempi di codice RISC-V che utilizza
+ciascuna classe di istruzioni:</p>
+<h5 data-number="3.1.1.4.1" id="sec-2_isa_intro-7"><span
+class="book-secnum">3.1.1.4.1 </span>Istruzioni aritmetico-logiche</h5>
+<p>Fra esse troviamo</p>
+<ul>
+<li><p>somma e sottrazione (solo per la somma, con <code>addi</code>, il
+terzo operando può essere una costante di al massimo 12 bit in
+complemento a 2; per sottrarre una costante rappresentabile dopo la
+negazione si usa <code>addi</code> con la costante negata):</p>
+<pre class="asm"><code>                        # significato
+add x2, x3, x5          # x2 &lt;- x3 + x5
+sub x3, x4, x6          # x3 &lt;- x4 - x6
+addi x2, x3, 10         # x2 &lt;- x3 + 10</code></pre>
+<p>che l’assemblatore usa anche per alcune pseudo-istruzioni:</p>
+<pre class="asm"><code>                        # interpretate dall&#39;assemblatore come:
+nop                     # addi x0,x0,0
+li rd, v                # load immediate: addi rd,x0,v se -2048 &lt;= v &lt;= 2047; altrimenti una sequenza di istruzioni
+mv rd, rs               # addi rd,rs,0 
+neg rd, rs              # sub  rd,zero,rs</code></pre>
+<p>Si noti che nella versione base RV64I non sono presenti istruzioni di
+moltiplicazione o divisione; queste sono disponibili nella estensione
+‘M’ della specifica. Tutto questo è per facilitare implementazioni
+low-end dove o si fanno poche moltiplicazioni, oppure queste sono fatte
+in acceleratori esterni.</p></li>
+<li><p>logiche bit a bit (sui 64 bit di ciascun registro)</p>
+<pre class="asm"><code>                        # significato
+and x2, x3, x5          # x2 &lt;- x3 &amp; x5
+or x3, x4, x6           # x3 &lt;- x4 | x6
+andi x2, x3, 1          # x2 &lt;- x3 &amp; 1</code></pre></li>
+<li><p>scorrimento logico:</p>
+<pre class="asm"><code>                         # significato
+slli x2, x3, 10          # x2 &lt;- x3 &lt;&lt; 10
+srli x2, x3, 10          # x2 &lt;- x3 &gt;&gt; 10</code></pre></li>
+</ul>
+<aside class="book-callout book-callout-remark"><div class="book-callout-title">remark</div><div class="book-callout-body">
+<p>Le istruzioni di scorrimento (o shift) logico sono importanti per
+calcolare alcune semplici moltiplicazioni tra numeri positivi. Questo è
+dovuto alla proprietà della codifica binaria che vediamo ora con un
+esempio.</p>
+<p>Supponiamo che nel registro <code>x3</code> sia contenuto il valore 6
+in binario <code>x3 = 00000....000110</code>. Se volessimo moltiplicare
+per 2 il valore di <code>x3</code>, basterà shiftare a sinistra di una
+posizione il suo contenuto:</p>
+<pre class="asm"><code>slli x3, x3, 1</code></pre>
+<p>che fa posto ad uno zero in posizione meno significativa, ovviamente
+scartando lo 0 in posizione più significativa, ottenendo quindi il
+valore 12 in binario:</p>
+<pre><code>                       V--- aggiunto 
+x3 =  (0)00000....001100
+       ^--- perso </code></pre>
+<p>In generale, per moltiplicare per <span
+class="math inline">2^n</span> basterà shiftare di <span
+class="math inline">n</span> posizioni, stando attenti che i bit più
+significativi vengono persi per overflow quindi il risultato potrebbe
+non essere corretto.</p>
+<p>Per la divisione vale il discorso duale; avremmo potuto anche
+dividere per due shiftando a destra invece che a sinistra. Attenzione
+che questo potrà portare a degli arrotondamenti, ovvero se
+<code>x3=3</code>:</p>
+<pre><code>x3 =     00000....000011</code></pre>
+<p>shiftare a destra di una posizione equivale al quoziente della
+divisione intera <code>3/2</code> che è 1:</p>
+<pre><code>         V---- aggiunto
+x3 =     00000....000001</code></pre>
+<p>Purtroppo, per dividere numeri negativi in complemento a due lo shift
+logico a destra non funziona. Ad esempio, nel caso in cui
+<code>x3</code> fosse negativo verrebbe comunque aggiunto uno zero e
+diventerebbe positivo, risultato non corretto:</p>
+<pre class="asm"><code>             # prima: x3 = 1111....111 (ovvero -1)
+srli x3, x3, 1
+             # dopo:  x3 = 0111....111 (2^63-1)</code></pre>
+<p>Per una soluzione si vedano gli shift aritmetici, ovvero
+l’osservazione seguente.</p>
+</div></aside>
+<aside class="book-callout book-callout-remark"><div class="book-callout-title">remark</div><div class="book-callout-body">
+<p>A differenza dello shift logico, lo shift aritmetico a destra
+<code>srai</code> preserva il bit più significativo ovvero se il numero
+è negativo, viene aggiunto uno 1 nella posizione più significativa,
+tuttavia questa istruzione non basta.</p>
+<p>Supponiamo infatti che <code>x3=-3</code> e proviamo a dividerlo per
+due con <code>srai</code></p>
+<pre class="asm"><code>                # prima: x3 = 1111....101 (ovvero -3)
+srai x3, x3, 1
+                # dopo:  x3 = 1111....110 (ovvero -2)</code></pre>
+<p>Il risultato (-2) non è quello che ci aspettiamo (ovvero -1).
+Infatti, quando il numero è negativo, il semplice shift aritmetico a
+destra tende ad arrotondare il numero verso l’intero in valore assoluto
+più grande e non quello più piccolo. Quando (e solo se) il numero è
+negativo, bisogna aggiungere 1 <strong>prima di fare lo shift
+aritmetico</strong>.</p>
+<p>La sequenza più corta di istruzioni per fare questa cosa è quella di
+shiftare a destra logicamente il bit di segno ed aggiungerlo prima dello
+shift aritmetico.</p>
+<p>Supponiamo che <code>x3</code> sia -3 e di voler calcolare
+<code>-3/2</code>:</p>
+<pre class="asm"><code>                 # x3 = 111...11101 (ovvero -3)
+srli t0, x3, 63  # t0 = 000...00001 (bit di segno di x3)
+add  x3, x3, t0  # x3 = 111...11110 (ovvero -2)
+srai x3, x3, 1   # x3 = 111...11111 (ovvero -1)</code></pre>
+<p>Che alla fine dà correttamente <code>x3</code> = -1.</p>
+<p>Nel caso dovessimo dividere per una potenza del 2, la situazione si
+complica un po’ per i numeri negativi ma non vedremo nel dettaglio
+questo problema.</p>
+</div></aside>
+<aside class="book-callout book-callout-example"><div class="book-callout-title">conversione di semplici espressioni aritmetiche</div><div class="book-callout-body">
+<p>Assumiamo che qualcuno abbia messo il valore delle variabili
+<code>b</code> … <code>e</code> nei registri <code>s1</code> …
+<code>s4</code>. E che lo stesso qualcuno si aspetti il valore della
+variabile <code>a</code> in <code>s0</code>. Il seguente esempio mostra
+come è possibile tradurre dal linguaggio C l’assegnamento:</p>
+<pre class="c"><code>a = b + c + d + e</code></pre>
+<p>senza toccare il valore delle variabili originarie e utilizzando un
+registro temporaneo <code>t0</code> per mantenere il valore della somma
+parziale calcolata da sinistra verso destra:</p>
+<pre class="asm"><code>add t0, s1, s2
+add t0, t0, s3
+add s0, t0, s4</code></pre>
+<p>Talvolta è necessario usare più registri temporanei poiché il valore
+parziale di una espressione dipende da più di un valore parziale delle
+sottoespressioni. Assumiamo <code>a5 -&gt; a</code> e
+<code>a4 -&gt; b</code> e traduciamo questa espressione (dove
+<code>&lt;&lt;</code> è lo shift a sinistra):</p>
+<pre class="c"><code>a = b + (1 &lt;&lt; 15) + (1 &lt;&lt; 3);</code></pre>
+<p>In questo caso raggruppiamo le costanti (l’addizione è associativa):
+il valore parziale <code>(1&lt;&lt;15) + (1&lt;&lt;3)</code> dipende da
+due sottoespressioni, ciascuna calcolata in un proprio registro
+temporaneo (<code>t0</code> e <code>t1</code>):</p>
+<pre class="asm"><code>addi t0, zero, 1
+addi t1, zero, 1
+slli t0, t0, 15
+slli t1, t1, 3
+add t0, t0, t1
+add a5, a4, t0</code></pre>
+</div></aside>
+<h5 data-number="3.1.1.4.2" id="sec-2_isa_intro-8"><span
+class="book-secnum">3.1.1.4.2 </span>Istruzioni di trasferimento dati
+(load e store)</h5>
+<p>La specifica RISC-V prevede varie dimensioni di dato che si
+riflettono sulla specifica operazione da usare per caricare o salvare
+quel dato in memoria:</p>
+<table>
+<thead>
+<tr>
+<th>dimensione</th>
+<th>nome convenzionale</th>
+<th>suffisso</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>8-bit</td>
+<td>byte</td>
+<td>b</td>
+</tr>
+<tr>
+<td>16-bit</td>
+<td>half word (meta’ parola)</td>
+<td>h</td>
+</tr>
+<tr>
+<td>32-bit</td>
+<td>word (parola)</td>
+<td>w</td>
+</tr>
+<tr>
+<td>64-bit</td>
+<td>double (o long) word (parola doppia)</td>
+<td>d</td>
+</tr>
+</tbody>
+</table>
+<p>Le istruzioni di trasferimento dati sono le load (caricamento da
+memoria) e le store (salvataggio in memoria). Gli operandi di ciascuna
+sono 3:</p>
+<ul>
+<li>un registro sorgente o destinazione</li>
+<li>un registro per la base</li>
+<li>una costante di offset (massimo di 12 bit in complemento a 2)</li>
+</ul>
+<p>La base e la costante di offset specificano l’indirizzo sorgente
+(load) o destinazione (store) in modalità di indirizzamento
+<code>base + offset</code>. Ecco alcuni esempi di load (in generale
+useremo <code>M[a]</code> per indicare, nel descrivere il significato
+della istruzione, la cella all’indirizzo <code>a</code> nella memoria
+centrale del calcolatore):</p>
+<pre class="asm"><code>                   # significato
+lh t0, 0(a0)       # t0 &lt;- M[a0 + 0]   // 16 bit
+lw t0, 0(a0)       # t0 &lt;- M[a0 + 0]   // 32 bit
+ld t0, 8(a0)       # t0 &lt;- M[a0 + 8]   // 64 bit</code></pre>
+<p>mentre per le store avremo:</p>
+<pre class="asm"><code>sw s1, 100(a0)    # M[a0 + 100] &lt;- s1  // 32 bit</code></pre>
+<aside class="book-callout book-callout-example"><div class="book-callout-title">Manipolazione degli array tramite load e store</div><div class="book-callout-body">
+<p>Le istruzioni di load e store sono comode per essere utilizzate con
+array, ad esempio in C:</p>
+<pre class="c"><code>int32_t a[20], h;
+...
+a[12] = h + a[8];</code></pre>
+<p>ipotizzando che <code>s3</code> contenga l’indirizzo base di
+<code>a</code> e che <code>h</code> sia contenuto in s2, questo verrebbe
+convertito in:</p>
+<pre class="asm"><code>lw  t0, 32(s3)
+add t0, s2, t0
+sw  t0, 48(s3)</code></pre>
+<p>Anche l’indicizzazione generica è supportata efficientemente;
+supponiamo di avere invece l’istruzione in linguaggio C:</p>
+<pre class="c"><code>h = h + a[i];</code></pre>
+<p>dove <code>i</code> è contenuto nel registro <code>s1</code>. Bisogna
+considerare che ciascun elemento è di quattro byte quindi, per accedere
+ad <code>a[i]</code> bisogna moltiplicare per 4 (o shiftare a sinistra
+di 2) il valore di <code>i</code>:</p>
+<pre class="asm"><code>sll t1, s1, 2     # i * 4
+add t1, s3, t1    # a + i*4
+lw t0, 0(t1)      # M[a + i * 4]
+add s2, s2, t0    # h = h + M[a + i * 4] </code></pre>
+</div></aside>
+<h5 data-number="3.1.1.4.3" id="sec-2_isa_intro-9"><span
+class="book-secnum">3.1.1.4.3 </span>Istruzioni di salto</h5>
+<p>Tali istruzioni alterano l’ordine di esecuzione delle istruzioni; la
+prossima istruzione da eseguire non è necessariamente l’istruzione
+successiva all’istruzione corrente, ma quella individuata dalla
+destinazione del salto. Queste istruzioni permettono di realizzare i
+costrutti di controllo condizionali e ciclici.</p>
+<p>In linguaggio assembler si specifica l’indirizzo dell’istruzione
+destinazione di salto tramite un nome simbolico che è costituito da una
+etichetta (label) che precede l’istruzione di destinazione. Ricordiamo
+che l’assemblatore/linker assegneranno sia all’istruzione di salto che
+all’etichetta un indirizzo; se l’istruzione di salto ha indirizzo <span
+class="math inline">i</span> e l’etichetta ha indirizzo <span
+class="math inline">l</span>, l’assemblatore/linker sostituiranno al
+riferimento simbolico il valore <span
+class="math inline">l-i</span>.</p>
+<h6 data-number="3.1.1.4.3.1" id="sec-2_isa_intro-10"><span
+class="book-secnum">3.1.1.4.3.1 </span>Salto condizionato</h6>
+<p>Con queste istruzioni, il salto viene eseguito solo se una certa
+condizione risulta soddisfatta.</p>
+<p>Ad esempio:</p>
+<pre class="asm"><code>beq x1, x2, label   # vai a etichetta label solo se x1 == x2
+bne x1, x2, label   # vai a etichetta label solo se x1 != x2
+blt x1, x2, label   # vai a etichetta label solo se x1 &lt;  x2
+ble x1, x2, label   # vai a etichetta label solo se x1 &lt;= x2 // pseudo
+bgt x1, x2, label   # vai a etichetta label solo se x1 &gt;  x2 // pseudo
+bge x1, x2, label   # vai a etichetta label solo se x1 &gt;= x2</code></pre>
+<p>Con il termine pseudo indichiamo che queste verranno poi convertite
+utilizzando le rimanenti e invertendo i parametri, e.g.:
+<code>bgt r1, r2, o == blt r2,r1, o</code>.</p>
+<h6 data-number="3.1.1.4.3.2" id="sec-2_isa_intro-11"><span
+class="book-secnum">3.1.1.4.3.2 </span>Salto incondizionato</h6>
+<p>Saltano incondizionatamente all’indirizzo specificato salvando
+opportunamente informazioni sul collegamento (<em>jump and link</em>);
+sono due istruzioni <code>jalr</code> e <code>jal</code>.</p>
+<ul>
+<li><p>L’istruzione <code>jalr</code> (jump and link register) salta
+all’offset rispetto ad un registro, e salva l’indirizzo dell’istruzione
+successiva in un registro (<strong>link</strong>); ad esempio:</p>
+<pre class="asm"><code>jalr rd, offset(rs1)</code></pre>
+<p>produce un salto a <code>rs1 + offset</code> e salva in
+<code>rd</code> il valore <code>pc+4</code>. L’offset può essere al
+massimo di <span class="math inline">[-2^{11},+2^{11}-1]</span>
+byte.</p></li>
+<li><p>L’istruzione <code>jal</code> (jump and link) salta all’offset
+rispetto al program counter, e salva l’indirizzo dell’istruzione
+successiva in un registro (<strong>link</strong>); ad esempio:</p>
+<pre class="asm"><code>jal rd, offset</code></pre>
+<p>produce un salto a <code>pc + offset</code> e salva in
+<code>rd</code> il valore <code>pc+4</code>. È possibile utilizzare
+<code>rd=x0</code> nel caso si voglia implementare un semplice
+<code>goto</code>. L’offset può essere al massimo di <span
+class="math inline">[-2^{20}, +2^{20}-2]</span> byte.</p></li>
+</ul>
+<p>La <code>jal</code> e la <code>jalr</code> sono usate come base per
+pseudo-istruzioni di uso comune nella programmazione:</p>
+<table>
+<thead>
+<tr>
+<th>pseudo-istruzione</th>
+<th>istruzione equivalente</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>j offset</code></td>
+<td><code>jal x0, offset</code></td>
+</tr>
+<tr>
+<td><code>jal offset</code></td>
+<td><code>jal x1, offset</code></td>
+</tr>
+<tr>
+<td><code>jr rs</code></td>
+<td><code>jalr x0, 0(rs)</code></td>
+</tr>
+<tr>
+<td><code>jalr rs</code></td>
+<td><code>jalr x1, 0(rs)</code></td>
+</tr>
+<tr>
+<td><code>ret</code></td>
+<td><code>jalr x0, 0(x1)</code></td>
+</tr>
+</tbody>
+</table>
+<aside class="book-callout book-callout-example"><div class="book-callout-title">implementare un costrutto if-then-else</div><div class="book-callout-body">
+<p>Si consideri il seguente codice C e lo si traduca in assembly:</p>
+<pre class="c"><code>i = i + 1;
+if (i==j) {
+  f = g + h;
+} else {
+  f = g - h;
+}</code></pre>
+<p>Si noti che, a differenza del C, il processore deve essere
+espressamente istruito, nel valutare sequenzialmente le istruzioni, che
+alcune non devono essere eseguite. Ovvero se la condizione è falsa, il
+processore deve essere istruito sul fatto che deve “saltare”
+l’istruzione <code>f = g + h</code>. Il codice assembly in memoria,
+ipotizzando che le variabili siano memorizzate in appositi registri,
+sarà:</p>
+<pre class="asm"><code>        addi    a4,a4,1     # a4 = i
+        bne     a4,a5,.L2   # a4 = i, a5 = j
+        add     a1,a2,a3    # a1 = f, a2 = g, a3 = h
+        j       .L3         # tradotta come &#39;jal x0, .L3&#39;
+.L2:
+        sub     a1,a2,a3
+.L3:</code></pre>
+</div></aside>
+<p>Il diagramma seguente dovrebbe chiarire le idee sull’organizzazione
+del codice:</p>
+<p><img src="assets/cropped-le_arch_caches_images-page-57.fca18c08.svg"
+id="fig-cropped-le-arch-caches-images-page-57" loading="lazy" /></p>
+<h5 data-number="3.1.1.4.4" id="sec-2_isa_intro-12"><span
+class="book-secnum">3.1.1.4.4 </span>Note sull’accesso a etichette
+“lontane”</h5>
+<p>Le etichette all’interno di un programma assembly corrispondono in
+generale a valori di 64bit. Tuttavia gli “immediati” utilizzabili da
+alcune delle istruzioni del RISC-V sono al massimo di 12 bit. Questo può
+portare a qualche problema in taluni casi.</p>
+<p>Ad esempio, supponiamo di voler scrivere in una variabile
+<code>x</code> il valore 3:</p>
+<pre class="asm"><code>x:     .word 0     # crea nel programma una variabile in memoria da 32 bit
+                   # con etichetta x e valore 0
+       ...
+main:
+       ...
+       li a0, x    # carichiamo l&#39;indirizzo x come immediato
+       li a1, 3
+       sw a1, 0(a0)</code></pre>
+<p>Sfortunatamente l’assembler GNU segnalerà un errore: <code>li</code>
+richiede una costante assemblabile, non l’indirizzo simbolico
+dell’etichetta <code>x</code>; per caricare un indirizzo simbolico si
+usa <code>la</code>.</p>
+<p>Se ipotizziamo che la distanza fra <code>x</code> e l’istruzione che
+ne fa uso sia comunque rappresentabile su 32 bit (modello di codice
+<code>medany</code>)<a href="#fn2" class="footnote-ref" id="fnref2"
+role="doc-noteref"><sup>2</sup></a>, allora potremo utilizzare
+l’istruzione <code>la</code>.</p>
+<pre class="asm"><code>x:     .word 0     # crea nel programma una variabile in memoria da 32 bit
+                   # con etichetta x e valore 0
+       ...
+main:
+       ...
+       la a0, x    # NOTARE &#39;la&#39; invece di &#39;li&#39;
+       li a1, 3
+       sw a1, 0(a0)</code></pre>
+<p><code>la</code> è una pseudo-istruzione che l’assemblatore espande in
+due istruzioni reali (nel codice non PIC, <code>auipc</code> seguita da
+<code>addi</code>). Si vedano gli approfondimenti successivi.</p>
+<h6 data-number="3.1.1.4.4.1" id="sec-2_isa_intro-13"><span
+class="book-secnum">3.1.1.4.4.1 </span>Implementazione di
+<code>la</code> tramite <code>auipc</code> (approfondimento
+opzionale)</h6>
+<p>Nel codice non PIC, <code>la</code> usa l’indirizzamento relativo al
+pc: una istruzione <code>auipc</code> che somma al pc la parte alta (20
+bit) dell’offset di <code>x</code> rispetto al pc,
+<code>%pcrel_hi(x)</code>, spostata di 12 bit a sinistra, e scrive il
+risultato nel registro <code>a0</code>; la parte bassa (12 bit con
+segno) dello stesso offset, <code>%pcrel_lo(x)</code>, viene poi
+aggiunta con una <code>addi</code>.</p>
+<pre class="asm"><code>x:     .word 0     
+       ...
+main:
+       ...
+       auipc a0, %pcrel_hi(x)       # %pcrel_hi prende i 20 bit più significativi
+       addi  a0, a0, %pcrel_lo(x)   # %pcrel_lo prende i 12 bit meno significativi
+       li a1, 3
+       sw a1, 0(a0)</code></pre>
+<p>La scrittura <code>%pcrel_lo(x)</code> è una semplificazione: nella
+sintassi GNU la parte bassa si riferisce all’etichetta della
+<code>auipc</code> (<code>.Lpc: auipc a0, %pcrel_hi(x)</code> seguita da
+<code>addi a0, a0, %pcrel_lo(.Lpc)</code>), perché l’offset va misurato
+dal pc della <code>auipc</code> e non da quello della <code>addi</code>.
+Il linker usa l’etichetta per ritrovare la <code>auipc</code> e il
+simbolo <code>x</code> a cui si riferisce.</p>
+<p>Ad esempio, supponiamo che:</p>
+<ul>
+<li>l’indirizzo virtuale di <code>x</code> sia <code>0x10428</code></li>
+<li>l’indirizzo dell’istruzione <code>auipc</code> sia
+<code>0x10160</code></li>
+</ul>
+<p>Allora,</p>
+<ul>
+<li><code>%pcrel_hi(x)</code> = parte alta di
+<code>(0x10428 − 0x10160) = 0x2c8</code>, cioè <code>0</code></li>
+<li><code>%pcrel_lo(x)</code> = parte bassa con segno di
+<code>0x2c8</code>, cioè <code>0x2c8</code></li>
+</ul>
+<p>Si noti che il valore finale di a0 è comunque l’indirizzo assoluto di
+<code>x</code>.</p>
+<p>Siccome tali situazioni si presentano spesso, esistono delle
+pseudo-istruzioni assembler che permettono di produrre la sequenza di
+cui sopra:</p>
+<table>
+<thead>
+<tr>
+<th>pseudo-istruzione</th>
+<th>equivalente</th>
+<th>significato</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>la rd, symbol</code></td>
+<td><code>auipc rd, delta[31:12]</code></td>
+<td>carica indirizzo lontano</td>
+</tr>
+<tr>
+<td></td>
+<td><code>addi rd, rd, delta[11:0]</code></td>
+<td>(delta=symbol - pc)</td>
+</tr>
+<tr>
+<td><code>lw rd, symbol</code></td>
+<td><code>auipc rd, delta[31:12]</code></td>
+<td>carica word lontana</td>
+</tr>
+<tr>
+<td></td>
+<td><code>lw rd, delta[11:0](rd)</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>call offset[32]</code></td>
+<td><code>auipc x1, offset[31:12];</code></td>
+<td>chiamata lontana</td>
+</tr>
+<tr>
+<td></td>
+<td><code>jalr x1, offset[11:0](x1)</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>tail offset[32]</code></td>
+<td><code>auipc x6, offset[31:12];</code></td>
+<td></td>
+</tr>
+<tr>
+<td></td>
+<td><code>jalr x0, offset[11:0](x6)</code></td>
+<td>chiamata lontana</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td>non salvare ritorno</td>
+</tr>
+</tbody>
+</table>
+<h6 data-number="3.1.1.4.4.2" id="sec-2_isa_intro-14"><span
+class="book-secnum">3.1.1.4.4.2 </span>Implementazione di
+<code>la</code> tramite <code>lui</code> (approfondimento
+opzionale)</h6>
+<p>Per codice dipendente dalla posizione, il compilatore può usare
+l’istruzione <code>lui</code> (load upper immediate). In questo caso,
+l’ipotesi è che l’intero indirizzo assoluto sia rappresentabile su 32
+bit (modello di codice <code>medlow</code>). Questa fa praticamente la
+stessa cosa della <code>auipc</code>, questa volta con il valore
+assoluto di <code>x</code> (<code>%hi(x)</code>, <code>%lo(x)</code>)
+invece che l’offset rispetto al pc.</p>
+<pre class="asm"><code>x:     .word 0
+       ...
+main:
+       ...
+       lui     a0, %hi(x)           # %hi prende i 20 bit più significativi 
+       addi    a0, a0, %lo(x)       # %lo prende i 12 bit meno significativi
+       li a1, 3
+       sw a1, 0(a0)</code></pre>
+<p>Ad esempio, supponiamo che:</p>
+<ul>
+<li>l’indirizzo virtuale di <code>x</code> sia 0x10428</li>
+</ul>
+<p>Allora,</p>
+<ul>
+<li><code>%hi(x)</code> = 20 bit più alti = <code>0x10</code></li>
+<li><code>%lo(x)</code> = 12 bit più bassi = <code>0x428</code></li>
+</ul>
+<aside class="book-callout book-callout-remark"><div class="book-callout-title">remark</div><div class="book-callout-body">
+<p>La definizione di <code>%hi</code> e <code>%pcrel_hi</code> data
+sopra è semplificata. Una definizione più corretta di <code>%hi</code>
+(e corrispondentemente di <code>%pcrel_hi</code>) è quella che rende
+sempre vero il seguente predicato:</p>
+<pre><code>(%hi(x) &lt;&lt; 12) + %lo(x) == x</code></pre>
+</div></aside>
+<h4 data-number="3.1.1.5" id="sec-2_isa_intro-15"><span
+class="book-secnum">3.1.1.5 </span>Tipi di istruzioni e loro formato
+(approfondimento opzionale)</h4>
+<p>Oltre alla loro classe, le istruzioni del RISC-V possono essere
+caratterizzate in maniera ortogonale in base alle modalità di
+indirizzamento dei propri operandi, come segue:</p>
+<table>
+<thead>
+<tr>
+<th>Tipo istruzione</th>
+<th>Significato</th>
+<th>Esempio</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>I</td>
+<td>immediato-registro e load</td>
+<td><code>addi</code>, <code>ld</code></td>
+</tr>
+<tr>
+<td>R</td>
+<td>registro-registro</td>
+<td><code>add</code>, <code>sub</code></td>
+</tr>
+<tr>
+<td>S</td>
+<td>store</td>
+<td><code>sd</code></td>
+</tr>
+<tr>
+<td>SB</td>
+<td>salto condizionato</td>
+<td><code>beq</code></td>
+</tr>
+<tr>
+<td>UJ</td>
+<td>salto incondizionato</td>
+<td><code>jal</code></td>
+</tr>
+<tr>
+<td>U</td>
+<td>manipolazione di costanti ampie</td>
+<td><code>lui</code>, <code>auipc</code></td>
+</tr>
+</tbody>
+</table>
+<p>Ciascuno dei tipi di istruzione ha un proprio formato (si veda figura
+2.19 del libro). Le istruzioni che vedremo in questo corso sono
+caratterizzate da:</p>
+<ul>
+<li>dimensione di 32 bit (anche se l’architettura usa registri a 64
+bit)</li>
+<li>un <strong>opcode</strong> di 7 bit che ne specifica il
+<strong>tipo</strong></li>
+<li>uno o più campi, a seconda del tipo, che ne specificano <strong>la
+funzionalità</strong> e i dati per risolvere gli indirizzamenti.</li>
+<li>un <strong>codice mnemonico</strong> utilizzato nel linguaggio
+assemblatore</li>
+</ul>
+<h5 data-number="3.1.1.5.1" id="sec-2_isa_intro-16"><span
+class="book-secnum">3.1.1.5.1 </span>Istruzioni di tipo I</h5>
+<p>Le istruzioni di tipo I prevedono la specifica di un immediato
+<code>imm</code> e di due registri (sorgente <code>rs1</code> e
+destinazione <code>rd</code>). Il campo che specifica il tipo
+dell’istruzione stessa è il campo <code>opcode</code>. Il campo
+<code>func3</code> specifica la funzionalità specifica dell’istruzione.
+Il formato generico è il seguente:</p>
+<p><img src="assets/riscv-instf-ri.176888d0.svg" id="fig-riscv-instf-ri"
+loading="lazy" /></p>
+<p>Alcune istruzioni importanti fanno parte di questo tipo; vediamo
+alcuni esempi nelle seguenti sezioni.</p>
+<h6 data-number="3.1.1.5.1.1" id="sec-2_isa_intro-17"><span
+class="book-secnum">3.1.1.5.1.1 </span>Aritmetica degli immediati
+(<code>addi</code>, <code>andi</code>, etc.)</h6>
+<p>Tali istruzioni effettuano un’operazione aritmetica fra un registro
+ed un valore costante e scrivono il risultato in un registro. La
+costante può essere nel range <span
+class="math inline">[-2^{11},+2^{11}-1]</span>. Ad esempio, in
+linguaggio assemblatore, questa istruzione incrementa di 1 il valore di
+<code>x9</code>:</p>
+<pre class="asm"><code>addi x9, x9, 1</code></pre>
+<p>Tale istruzione avrà la seguente codifica di tipo I in memoria:</p>
+<p><img src="assets/riscv-instf-ri-addi.d27db12c.svg"
+id="fig-riscv-instf-ri-addi" loading="lazy" /></p>
+<p>L’istruzione NOP (no-operation) è una <code>addi</code> che scrive
+nel registro <code>x0</code>:</p>
+<p><img src="assets/riscv-instf-ri-nop.5cd64d80.svg"
+id="fig-riscv-instf-ri-nop" loading="lazy" /></p>
+<h6 data-number="3.1.1.5.1.2" id="sec-2_isa_intro-18"><span
+class="book-secnum">3.1.1.5.1.2 </span>Istruzioni di shift</h6>
+<p>Le istruzioni di shift sono codificate come una specializzazione del
+formato I; la quantità di shift da utilizzare è memorizzata nei 6 bit
+meno significativi dell’immediato (5 in RV32 e nelle varianti
+<code>slliw</code>/<code>srliw</code>/<code>sraiw</code>) (la direzione
+è scelta da <code>func3</code>; il bit 30 distingue lo shift a destra
+logico, <code>srli</code>, da quello aritmetico, <code>srai</code>):</p>
+<p><img src="assets/riscv-instf-ri-shift.ad1acd02.svg"
+id="fig-riscv-instf-ri-shift" loading="lazy" /></p>
+<h6 data-number="3.1.1.5.1.3" id="sec-2_isa_intro-19"><span
+class="book-secnum">3.1.1.5.1.3 </span>Istruzioni di caricamento da
+memoria in registro:</h6>
+<p>L’istruzione <code>ld rd, offset(rs1)</code> serve a caricare nel
+registro <code>rd</code> il valore della cella di memoria
+<code>offset + rs1</code>.</p>
+<p><img src="assets/riscv-instf-load.0f3626fe.svg"
+id="fig-riscv-instf-load" loading="lazy" /></p>
+<p>Ad esempio:</p>
+<pre class="asm"><code>ld x1, 0(x2)</code></pre>
+<p>ed è codificata come</p>
+<p><img src="assets/riscv-instf-ri-ld.73a72468.svg"
+id="fig-riscv-instf-ri-ld" loading="lazy" /></p>
+<h6 data-number="3.1.1.5.1.4" id="sec-2_isa_intro-20"><span
+class="book-secnum">3.1.1.5.1.4 </span>Istruzioni di salto
+incondizionato con base e spiazzamento</h6>
+<pre class="text"><code>jalr rd, offset(rs1)</code></pre>
+<p>ha il seguente comportamento:</p>
+<pre class="c"><code>rd = pc + length(inst)
+pc = (rs1 + offset) &amp; ~1</code></pre>
+<p>L’offset in questo caso è sempre specificato in termini di byte. Con
+12 bit, l’offset va da <span class="math inline">-2^{11}</span> a <span
+class="math inline">2^{11}-1</span> byte; considerando solo offset
+multipli di 4 byte, da <span class="math inline">-2^{9}</span> a <span
+class="math inline">2^{9}-1</span> parole da 32 bit.</p>
+<p>Essa è codificata come:</p>
+<p><img src="assets/riscv-instf-jalr.082e56aa.svg"
+id="fig-riscv-instf-jalr" loading="lazy" /></p>
+<h5 data-number="3.1.1.5.2" id="sec-2_isa_intro-21"><span
+class="book-secnum">3.1.1.5.2 </span>Istruzioni di tipo R</h5>
+<p>Le istruzioni di tipo R sono simili a quelle di tipo I ma operano fra
+registri invece che fra registro e immediato. Esse leggono due registri
+<code>rs1</code> ed <code>rs2</code> e scrivono il risultato in
+<code>rd</code>. Entrambi i campi <code>func3</code> e
+<code>func7</code> specificano l’operazione:</p>
+<p><img src="assets/riscv-instf-ri-rtype.fb75b781.svg"
+id="fig-riscv-instf-ri-rtype" loading="lazy" /></p>
+<h5 data-number="3.1.1.5.3" id="sec-2_isa_intro-22"><span
+class="book-secnum">3.1.1.5.3 </span>Istruzioni di tipo S</h5>
+<p>Una istruzione di tipo S salva all’indirizzo <code>(imm + rs1)</code>
+il valore di <code>rs2</code>, il formato è il seguente:</p>
+<p><img src="assets/riscv-instf-store.89e04102.svg"
+id="fig-riscv-instf-store" loading="lazy" /></p>
+<p>Ad esempio,</p>
+<pre class="asm"><code>sd x10, 16(x9)</code></pre>
+<p>salva il contenuto di <code>x10</code> all’indirizzo
+<code>x9 + 16</code>. Data la dimensione dell’immediato, questa
+istruzione può avere come offset valori da <span
+class="math inline">-2^{11}</span> a <span
+class="math inline">2^{11}-1</span> byte.</p>
+<h5 data-number="3.1.1.5.4" id="sec-2_isa_intro-23"><span
+class="book-secnum">3.1.1.5.4 </span>Istruzioni di tipo SB</h5>
+<p>Una istruzione di tipo SB (salto condizionato) confronta due registri
+<code>rs1</code> ed <code>rs2</code> e, a seconda della condizione
+specificata nel campo <code>func3</code>, cambia il <code>pc</code>
+(salta) all’indirizzo specificato nell’immediato <code>imm</code>
+interpretato come offset rispetto al <code>pc</code>.</p>
+<p>Ad esempio, l’istruzione</p>
+<pre class="asm"><code>blt x1, x2, 2000</code></pre>
+<p>salta a <code>pc + 2000</code> se <code>(x1 &lt; x2)</code>. Il
+formato di queste istruzioni è il seguente:</p>
+<p><img src="assets/riscv-instf-sb.e0eb1f60.svg" id="fig-riscv-instf-sb"
+loading="lazy" /></p>
+<p>L’immediato è di 13 bit (ma ne vengono salvati solo 12 nel formato).
+Questo permette di codificare per il branch offset da <span
+class="math inline">-2^{12}</span> a <span
+class="math inline">+2^{12}-2</span> byte (circa ±4 KiB).</p>
+<h5 data-number="3.1.1.5.5" id="sec-2_isa_intro-24"><span
+class="book-secnum">3.1.1.5.5 </span>Istruzioni di tipo UJ</h5>
+<p>L’unica istruzione della categoria UJ permette di effettuare un salto
+con collegamento; essa si chiama <code>jal</code> e accetta un offset di
+21 bit (codificato in un immediato <code>imm</code> di 20 bit) ed un
+registro destinazione <code>rd</code>.</p>
+<pre class="asm"><code>jal rd, offset</code></pre>
+<p>da interpretare come:</p>
+<pre class="c"><code>rd = pc + length(inst)
+pc = pc + offset</code></pre>
+<p>L’offset è sempre codificato in complemento a due su 21 bit ma
+nell’immediato vengono salvati 20 bit, interpretando l’offset a multipli
+di 2 byte. Il range è quindi <span class="math inline">[-2^{20},
++2^{20}-2]</span> byte.</p>
+<h5 data-number="3.1.1.5.6" id="sec-2_isa_intro-25"><span
+class="book-secnum">3.1.1.5.6 </span>Istruzioni di tipo U</h5>
+<p>Fra le istruzioni di tipo U troviamo <code>lui</code> e
+<code>auipc</code>; la prima carica un immediato ampio in un registro;
+la seconda lo stesso ma vi aggiunge il program counter.</p>
+<p><img src="assets/riscv-instf-u.65dc6271.svg" id="fig-riscv-instf-u"
+loading="lazy" /></p>
+<pre class="asm"><code>lui rd, imm</code></pre>
+<p>interpreta <code>imm</code> come la parte più significativa di un
+valore a 32 bit, i cui 12 bit meno significativi sono 0 e assegna il
+tutto a <code>rd</code>.</p>
+<pre class="asm"><code>auipc rd, imm</code></pre>
+<p>assegna a <code>rd</code> il valore
+<code>(imm &lt;&lt; 12) + pc</code>.</p>
+<h2 data-number="3.2" id="sec-2_isa_intro-26"><span
+class="book-secnum">3.2 </span>La catena di assemblaggio</h2>
+<p>L’eseguibile di un programma complesso è tipicamente derivato da più
+moduli / file assembly. Per generarlo, è necessario</p>
+<ul>
+<li>invocare l’<em>assemblatore</em> su ciascun file assembly, generando
+un insieme di <em>file oggetto</em> (che conterranno le istruzioni in
+linguaggio macchina ma che non è ancora possibile eseguire).</li>
+<li>invocare il collegatore per trasformare l’insieme dei file in un
+singolo file chiamato <em>eseguibile</em>.</li>
+</ul>
+<p>È il collegatore che trasforma le etichette simboliche dei file
+assembly in indirizzi virtuali. L’assemblatore e il collegatore
+costituiscono la catena di assemblaggio.</p>
+<p><img
+src="assets/fig-smartdiagram-la-catena-di-assemblaggio.2c341618.svg"
+id="fig-smartdiagram-la-catena-di-assemblaggio" loading="lazy" /></p>
+<h3 data-number="3.2.1" id="sec-2_isa_intro-27"><span
+class="book-secnum">3.2.1 </span>Assemblaggio (opzionale)</h3>
+<p>A grandi linee, l’assemblatore esamina, riga per riga, il codice
+assembly di un modulo, e traduce le istruzioni simboliche nel
+corrispondente formato del linguaggio macchina.</p>
+<p>Il processo si svolge in due passi:</p>
+<ol type="1">
+<li><p>i riferimenti simbolici nel modulo (identificatori di variabili,
+etichette di salto, nomi di funzioni) sono tradotti in tuple
+<code>(simbolo, sezione, offset)</code>, in quella che è chiamata
+<em>tabella dei simboli</em>. L’offset è l’indice di posizione locale
+all’interno della sezione e non corrisponde ancora all’indirizzo
+virtuale, che verrà deciso dal collegatore.</p></li>
+<li><p>vengono tradotte le istruzioni. Le istruzioni che hanno
+riferimenti simbolici ad etichette vengono tradotte in modo incompleto
+(in generale usando immediati pari a 0) e viene salvata, in un’ulteriore
+tabella chiamata <em>di rilocazione</em>, la posizione dell’istruzione,
+il suo tipo e il simbolo da risolvere.</p></li>
+</ol>
+<p>Si consideri il codice assembly del programma di esempio che stampa
+“Hello world”:</p>
+<pre class="asm"><code>.LC0:  
+  .string &quot;Hello world!&quot;
+  .text
+  .align 1
+  .globl  main
+  .type main, function
+main:
+  addi  sp,sp,-16          # setup della funzione main (activation record)
+  sd    ra,8(sp)
+  sd    s0,0(sp)
+  addi  fp,sp,16          
+  lui   a5,%hi(.LC0)       # preparazione all&#39;invocazione di printf
+  addi  a0,a5,%lo(.LC0)
+  call  printf
+  li    a5,0               # ritorno dalla printf e preparazione all&#39;uscita
+  mv    a0,a5
+  ld    ra,8(sp)
+  ld    fp,0(sp)
+  addi  sp,sp,16           # distruzione dello stack frame
+  jr    ra                 # ritorno</code></pre>
+<p>La tabella dei simboli generata quando viene compilato in modulo
+oggetto comprende la stringa <code>"Hello world"</code> (la cui
+etichetta è <code>.LC0</code>), il <code>main</code> ed un riferimento
+non definito alla <code>printf</code> (una funzione di libreria in un
+modulo oggetto esterno), simbolo che dovrà essere definito dal linker
+prima di generare l’eseguibile finale:</p>
+<table>
+<thead>
+<tr>
+<th>Offset</th>
+<th>loc/glob</th>
+<th>sezione</th>
+<th>dimensione</th>
+<th>simbolo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>0000000000000000</code></td>
+<td>l</td>
+<td>.rodata</td>
+<td><code>0000000000000000</code></td>
+<td><code>.LC0</code></td>
+</tr>
+<tr>
+<td><code>0000000000000000</code></td>
+<td>g</td>
+<td>.text</td>
+<td><code>0000000000000038</code></td>
+<td><code>main</code></td>
+</tr>
+<tr>
+<td><code>0000000000000000</code></td>
+<td></td>
+<td>undefined</td>
+<td><code>0000000000000000</code></td>
+<td><code>printf</code></td>
+</tr>
+</tbody>
+</table>
+<p>La rimanente parte del file oggetto consiste nel codice macchina e
+nelle annotazioni relative alla tabella di rilocazione; questa è ad
+esempio la porzione di file oggetto dedicata al testo:</p>
+<pre class="text"><code> +----- offset
+ |     +------- codice macchina 
+ V     V                V---------------- (mnemonico delle istruzioni macchina)
+ 0: ff010113            addi  sp,sp,-16
+ 4: 00113423            sd    ra,8(sp)
+ 8: 00813023            sd    s0,0(sp)
+ c: 01010413            addi  s0,sp,16
+10: 000007b7            lui   a5,0x0
+    10: R_RISCV_HI20    .LC0          &lt;-- entry della tabella di rilocazione
+14: 00078513            addi  a0,a5,0x0 |
+    14: R_RISCV_LO12_I  .LC0          &lt;-+
+18: 00000097            auipc ra,0x0    |
+    18: R_RISCV_CALL    printf        &lt;-+
+1c: 000080e7            jalr  ra,0(ra)  
+20: 00000793            li    a5,0
+24: 00078513            mv    a0,a5
+28: 00813083            ld    ra,8(sp)
+2c: 00013403            ld    s0,0(sp)
+30: 01010113            addi  sp,sp,16
+34: 00008067            ret</code></pre>
+<p>Si può notare che le etichette sono scomparse dalle istruzioni; ad
+esempio, all’offset 10, vi è una <code>lui</code> che carica il valore
+<code>0x0</code> in <code>a5</code> quando prima caricava la parte alta
+dell’indirizzo di <code>.LC0</code>. Infatti, siccome questo sarà noto
+in fase di collegamento, l’assemblatore assegna all’immediato un valore
+di default pari a 0x0 e viene aggiunta una entry nella tabella di
+rilocazione del file stesso che è un po’ la lista della spesa per il
+collegatore sugli aggiustamenti che dovrà fare quando gli saranno noti
+gli indirizzi. La <strong>tabella di rilocazione</strong> per questo
+file è la seguente:</p>
+<table>
+<thead>
+<tr>
+<th>Offset</th>
+<th>Azione</th>
+<th>Etichetta</th>
+<th>Spiegazione azione</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>10</td>
+<td><code>R_RISCV_HI20</code></td>
+<td>.LC0</td>
+<td>Sostituisci all’immediato dell’</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td></td>
+<td>istruzione di offset 10 il valore della parte alta (20 bit) di
+.LC0</td>
+</tr>
+<tr>
+<td>14</td>
+<td><code>R_RISCV_LO12_I</code></td>
+<td>.LC0</td>
+<td>Sostituisci all’immediato dell’</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td></td>
+<td>istruzione di offset 14 il valore della parte bassa di .LC0</td>
+</tr>
+<tr>
+<td>18</td>
+<td><code>R_RISCV_CALL</code></td>
+<td>printf</td>
+<td>Sostituisci all’immediato dell’</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td></td>
+<td>istruzione di offset 18 il valore della parte alta</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td></td>
+<td>dell’indirizzo di printf relativo al pc (la parte bassa va nella
+jalr a 1c)</td>
+</tr>
+</tbody>
+</table>
+<p>Le prime due entry della tabella di rilocazione corrispondono ai
+punti, nel file oggetto, che il linker deve aggiornare per fare in modo
+che la coppia <code>lui</code>/<code>addi</code> costruisca in
+<code>a0</code> l’indirizzo virtuale di <code>.LC0</code> deciso dal
+collegatore. La terza entry corrisponde alla posizione che il linker
+deve aggiornare per fare in modo che la coppia
+<code>auipc</code>/<code>jalr</code> salti alla posizione assoluta della
+<code>printf</code>. Ovviamente tali valori non sono noti prima del
+collegamento dell’eseguibile poiché la posizione assoluta delle sezioni
+è decisa solo in tale fase.</p>
+<h3 data-number="3.2.2" id="sec-2_isa_intro-28"><span
+class="book-secnum">3.2.2 </span>Collegamento statico (opzionale)</h3>
+<p>La fase di collegamento decide gli indirizzi virtuali assoluti
+associati a tutte le istruzioni ed etichette. Essa è effettuata dal link
+editor (o linker) che prende in ingresso tutti i file oggetto,
+concatenandoli in zone di memoria virtuale (anche non contigue),
+aggiustando i riferimenti simbolici ancora presenti sfruttando la
+tabella di rilocazione.</p>
+<p>Nel caso del nostro programma di esempio, questo è il contenuto del
+file eseguibile generato:</p>
+<pre class="text"><code>00000000000100c6 &lt;_start&gt;:
+     ... (non mostrato, inizializzazione programma)
+000000000001015c &lt;main&gt;:
+     1015c: ff010113            addi  sp,sp,-16
+     10160: 00113423            sd    ra,8(sp)
+     10164: 00813023            sd    s0,0(sp)
+     10168: 01010413            addi  s0,sp,16
+     1016c: 000127b7            lui   a5,0x12
+     10170: 5a078513            addi  a0,a5,1440 # 125a0 
+     10174: 1cc000ef            jal   ra,10340 &lt;printf&gt;
+     10178: 00000793            li    a5,0
+     ... (non mostrato)
+
+0000000000010340 &lt;printf&gt;:
+     ... (non mostrato, concatenato dalla libreria standard
+          in fase di linking)
+
+00000000000125a0 &lt;.rodata&gt;:
+   125a0:   ...               codifica di &#39;Hello world&#39;</code></pre>
+<p>Si noti che il main è stato posizionato dal linker all’indirizzo
+virtuale <code>000000000001015c</code>. Il codice macchina per la
+costruzione di <code>a5</code> prima del collegamento:</p>
+<pre class="text"><code>10: 000007b7            lui   a5,0x0
+    10: R_RISCV_HI20    .LC0          &lt;-- entry della tabella di rilocazione</code></pre>
+<p>è diventato, dopo il collegamento:</p>
+<pre class="text"><code>1016c:  000127b7            lui a5,0x12</code></pre>
+<p>La coppia <code>(auipc, jalr)</code>:</p>
+<pre class="text"><code>18: 00000097            auipc ra,0x0
+    18: R_RISCV_CALL    printf
+1c: 000080e7            jalr  ra,0(ra)</code></pre>
+<p>è stata sostituita addirittura con una sola <code>jal</code>
+all’indirizzo della <code>printf</code> grazie al processo di
+<em>rilassamento</em>. Infatti, per come il linker ha posizionato le
+sezioni dei vari moduli oggetto, la <code>printf</code> è raggiungibile
+con l’offset a 21 bit della <code>jal</code> (±1 MiB) e non c’è bisogno
+di usare una <code>auipc</code>:</p>
+<pre class="text"><code>10174:  1cc000ef            jal ra,10340 &lt;printf&gt;</code></pre>
+<h4 data-number="3.2.2.1" id="sec-2_isa_intro-29"><span
+class="book-secnum">3.2.2.1 </span>Le variabili globali</h4>
+<p>Nel caso vengano utilizzate delle variabili globali, queste
+tipicamente vengono allocate nella sezione <code>sdata</code> (se sono
+piccole: entro la soglia <code>-msmall-data-limit</code>, 8 byte nella
+configurazione GCC non PIC dell’esempio) o <code>data</code>. Supponiamo
+siano piccole e si prenda il seguente programma di esempio:</p>
+<pre class="c"><code>#include &lt;stdio.h&gt;
+int a=3;
+int main() {
+  a = 1;
+  return 0;
+}</code></pre>
+<p>Corrispondente al codice oggetto:</p>
+<pre class="text"><code>0000000000000000 &lt;main&gt;:
+   0: ff010113            addi  sp,sp,-16
+   4: 00813423            sd  s0,8(sp)
+   8: 01010413            addi  s0,sp,16
+   c: 000007b7            lui a5,0x0
+      c: R_RISCV_HI20 a
+      c: R_RISCV_RELAX  *ABS*
+  10: 00100713            li  a4,1
+  14: 00e7a023            sw  a4,0(a5) # 0 &lt;main&gt;
+      14: R_RISCV_LO12_S  a
+      14: R_RISCV_RELAX *ABS*
+  18: 00000793            li  a5,0
+  1c: 00078513            mv  a0,a5
+  20: 00813403            ld  s0,8(sp)
+  24: 01010113            addi  sp,sp,16
+  28: 00008067            ret</code></pre>
+<p>e alla tabella dei simboli:</p>
+<table>
+<thead>
+<tr>
+<th>Offset</th>
+<th>loc/glob</th>
+<th>sezione</th>
+<th>dimensione</th>
+<th>simbolo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>0000000000000000</code></td>
+<td>g</td>
+<td>.sdata</td>
+<td><code>0000000000000004</code></td>
+<td>a</td>
+</tr>
+<tr>
+<td><code>0000000000000000</code></td>
+<td>g</td>
+<td>.text</td>
+<td><code>000000000000002c</code></td>
+<td><code>main</code></td>
+</tr>
+</tbody>
+</table>
+<p>In fase di collegamento, quando sono usati simboli in
+<code>sdata</code>, il linker cerca di riscrivere i loro usi come
+indirizzi relativi ad un registro e non assoluti. Per far questo,
+riserva un registro chiamato <em>global pointer</em>
+(<code>gp=x3</code>) impostandolo a un indirizzo scelto dallo script di
+link vicino alle sezioni dei piccoli dati; il linker può usare
+<code>gp</code> per i simboli raggiungibili con un offset a 12 bit con
+segno. Per tutti i dati allocati in quella zona, il linker utilizzerà un
+offset rispetto al <code>gp</code>; nel nostro caso il linker è
+autorizzato a rilassare la store all’indirizzo assoluto della variabile
+globale <code>a</code> in una store rispetto al global pointer; ecco la
+porzione di file eseguibile risultante:</p>
+<pre class="text"><code>00000000000100c4 &lt;_start&gt;:
+   100c4: 00002197            auipc   gp,0x2
+   100c8: bb418193            addi    gp,gp,-1100 # 11c78 &lt;__global_pointer$&gt;
+   ... altre istruzioni (non mostrate)
+
+000000000010158 &lt;main&gt;:
+   10158: ff010113            addi  sp,sp,-16
+   1015c: 00813423            sd  s0,8(sp)
+   10160: 01010413            addi  s0,sp,16
+   10164: 00100713            li  a4,1
+   10168: f4e1ac23            sw  a4,-168(gp) # 11bd0 &lt;a&gt;
+   1016c: 00000793            li  a5,0
+   10170: 00078513            mv  a0,a5
+   10174: 00813403            ld  s0,8(sp)
+   10178: 01010113            addi  sp,sp,16
+   1017c: 00008067            ret
+
+0000000000011bd0 &lt;a&gt;:
+   11bd0:       00000003
+   ...</code></pre>
+<section id="footnotes" class="footnotes footnotes-end-of-document"
+role="doc-endnotes">
+<hr />
+<ol>
+<li id="fn1"><p>Un’architettura ispirata al principio di fornire
+soltanto istruzioni semplici: programmi complessi devono quindi essere
+scomposti in una serie di istruzioni semplici con l’obiettivo di
+migliorare le prestazioni ottenibili da architetture più complesse
+(CISC). In un’architettura RISC, gli operandi dell’ALU possono provenire
+dai registri ma non dalla memoria. Per il trasferimento dei dati da
+memoria ai registri e viceversa si utilizzano delle apposite operazioni
+di caricamento (<code>load</code>) e di memorizzazione
+(<code>store</code>).<a href="#fnref1" class="footnote-back"
+role="doc-backlink">↩︎</a></p></li>
+<li id="fn2"><p>Per alcune osservazioni su questa assunzione si veda <a
+href="https://www.sifive.com/blog/all-aboard-part-4-risc-v-code-models#what-does--mcmodelmedany-mean">questo
+post</a>.<a href="#fnref2" class="footnote-back"
+role="doc-backlink">↩︎</a></p></li>
+</ol>
+</section>

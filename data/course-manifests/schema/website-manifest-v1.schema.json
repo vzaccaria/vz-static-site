@@ -64,9 +64,42 @@
     },
     "schedule": {
       "$ref": "#/$defs/schedule"
+    },
+    "book": {
+      "$ref": "#/$defs/book"
     }
   },
   "$defs": {
+    "book": {
+      "description": "Online notes: chapters (mdbook chapter ids, in book order) published as HTML pages, built by the course makefile into book/ next to this manifest.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["title", "chapters"],
+      "properties": {
+        "title": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "chapters": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/bookChapter"
+          }
+        },
+        "part_labels": {
+          "description": "Short labels shown in the online table of contents instead of the book part titles (part title → label).",
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/nonEmptyString"
+          }
+        }
+      }
+    },
+    "bookChapter": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]*$"
+    },
     "identifier": {
       "type": "string",
       "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
@@ -370,6 +403,14 @@
           "uniqueItems": true,
           "items": {
             "$ref": "#/$defs/identifier"
+          }
+        },
+        "book_chapters": {
+          "description": "Online notes for the event: chapter ids listed in book.chapters.",
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/bookChapter"
           }
         }
       }

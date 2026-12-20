@@ -1,0 +1,1135 @@
+<h1 data-number="4" id="part-4"><span class="book-secnum">Parte 4 ·
+</span>Principi di architettura di un processore e sistemi
+operativi</h1>
+<h2 data-number="4.1" id="sec-3_arch_pipe-1"><span
+class="book-secnum">4.1 </span>Progetto del processore</h2>
+<p>Il processore RISC-V è un’architettura RISC (Reduced Instruction Set
+Computer) ovvero esegue soltanto istruzioni semplici in un ciclo base
+ridotto. È una cosiddetta architettura LOAD/STORE: gli operandi dell’ALU
+possono provenire soltanto dai registri di uso generale presenti nella
+CPU e non possono provenire direttamente dalla memoria.</p>
+<p>Vedremo che le caratteristiche di cui sopra permettono di realizzare
+il processore con pochi blocchi base e che esistono tecniche di
+ottimizzazione (come il <em>pipelining</em> per velocizzare
+l’esecuzione).</p>
+<h3 data-number="4.1.1" id="sec-3_arch_pipe-2"><span
+class="book-secnum">4.1.1 </span>Fasi di esecuzione delle
+istruzioni</h3>
+<p>In generale, il processore esegue l’istruzione contenuta alla cella
+di memoria puntata dal program counter (PC). L’esecuzione di
+un’istruzione influenza il valore del program counter corrente
+incrementandolo o cambiandolo. Al termine dell’esecuzione il ciclo si
+ripete, a partire dal nuovo valore del program counter.</p>
+<h4 data-number="4.1.1.1" id="sec-3_arch_pipe-3"><span
+class="book-secnum">4.1.1.1 </span>Istruzioni di tipo R</h4>
+<p>Se consideriamo che il PC punti ad una istruzione di tipo R, dato il
+suo formato di codifica a 32 bit:</p>
+<p><img src="assets/riscv-instf-ri-rtype.fb75b781.svg"
+id="fig-riscv-instf-ri-rtype-2" loading="lazy" /></p>
+<p>allora i passi di esecuzione di tale istruzione sono:</p>
+<ol type="1">
+<li>Prelievo della parola di memoria che contiene l’istruzione
+(indirizzata dal program counter) e incremento del PC.</li>
+<li>Determinazione del tipo di istruzione dal campo <code>opcode</code>
+(questa influenza i passi successivi poiché nel nostro caso siamo in
+presenza di una istruzione di tipo <code>R</code>) e lettura dei due
+registri sorgente codificati nei campi <code>rs1</code> ed
+<code>rs2</code></li>
+<li>Attivazione della ALU utilizzando i campi <code>func7</code> e
+<code>func3</code></li>
+<li>Scrittura del risultato nel registro indirizzato da
+<code>rd</code>.</li>
+</ol>
+<h4 data-number="4.1.1.2" id="sec-3_arch_pipe-4"><span
+class="book-secnum">4.1.1.2 </span>Istruzioni di tipo I</h4>
+<p>Se consideriamo invece una istruzione di tipo I come quelle di
+caricamento da memoria in registro (<code>ld</code>):</p>
+<p><img src="assets/riscv-instf-load.0f3626fe.svg"
+id="fig-riscv-instf-load-2" loading="lazy" /></p>
+<p>i passi di esecuzione saranno:</p>
+<ol type="1">
+<li>Prelievo della parola di memoria che contiene l’istruzione
+(indirizzata dal program counter) e incremento del PC.</li>
+<li>Determinazione del tipo di istruzione dal campo <code>opcode</code>
+(questa influenza i passi successivi poiché nel nostro caso siamo in
+presenza di una istruzione di tipo <code>LOAD</code>) e lettura del
+valore del registro <code>rs1</code> (base)</li>
+<li>Attivazione della ALU per la somma del valore di <code>base</code>
+con <code>imm</code> (con estensione di segno a 64 bit)</li>
+<li>Prelievo dall’indirizzo appena calcolato di una parola di dimensione
+determinata tramite <code>func3</code></li>
+<li>Scrittura del risultato nel registro indirizzato da
+<code>rd</code>.</li>
+</ol>
+<h4 data-number="4.1.1.3" id="sec-3_arch_pipe-5"><span
+class="book-secnum">4.1.1.3 </span>Istruzioni di tipo S</h4>
+<p>Alla stessa stregua, per una istruzione di tipo S:</p>
+<p><img src="assets/riscv-instf-store.89e04102.svg"
+id="fig-riscv-instf-store-2" loading="lazy" /></p>
+<p>avremo</p>
+<ol type="1">
+<li>Prelievo della parola di memoria che contiene l’istruzione
+(indirizzata dal program counter) e incremento del PC.</li>
+<li>Determinazione del tipo di istruzione dal campo <code>opcode</code>
+(questa influenza i passi successivi poiché nel nostro caso siamo in
+presenza di una istruzione di tipo STORE), lettura del valore del
+registro <code>rs1</code> (base) e del registro sorgente
+<code>rs2</code>.</li>
+<li>Attivazione della ALU per la somma del valore di <code>base</code>
+con <code>imm</code> (con estensione di segno a 64 bit)</li>
+<li>Scrittura del valore del registro <code>rs2</code> all’indirizzo
+appena calcolato, considerando le dimensioni specificate in
+<code>func3</code>.</li>
+</ol>
+<h4 data-number="4.1.1.4" id="sec-3_arch_pipe-6"><span
+class="book-secnum">4.1.1.4 </span>Istruzioni di tipo SB</h4>
+<p>Per finire per una istruzione di salto di tipo SB:</p>
+<p><img src="assets/riscv-instf-sb.e0eb1f60.svg"
+id="fig-riscv-instf-sb-3" loading="lazy" /></p>
+<p>avremo:</p>
+<ol type="1">
+<li>Prelievo della parola di memoria che contiene l’istruzione
+(indirizzata dal program counter) e incremento del PC.</li>
+<li>Determinazione del tipo di istruzione dal campo <code>opcode</code>
+(questa influenza i passi successivi poiché nel nostro caso siamo in
+presenza di una istruzione di tipo BRANCH), lettura del valore del
+registro <code>rs1</code> ed <code>rs2</code>.</li>
+<li>Attivazione della ALU per effettuare la sottrazione
+(<code>rs1 - rs2</code>). Contemporaneamente, calcolo della somma
+dell’offset (<code>imm</code>) con il valore corrente del program
+counter.</li>
+<li>Scrittura di tale somma nel PC sulla base del risultato di
+<code>rs1-rs2</code> e della funzionalità dell’istruzione
+(<code>func3</code>).</li>
+</ol>
+<h4 data-number="4.1.1.5" id="sec-3_arch_pipe-7"><span
+class="book-secnum">4.1.1.5 </span>Aspetti comuni dell’esecuzione di
+istruzioni</h4>
+<p>Per ogni tipo di istruzione i primi 2 passi da eseguire sono
+identici:</p>
+<ol type="1">
+<li>Inviare il contenuto del Program Counter (PC) ad una memoria che
+contiene il codice per prelevare l’istruzione (Memoria Istruzioni) -
+<strong>fase di fetch</strong>.</li>
+<li>Utilizzando i campi dell’istruzione, leggere uno o due registri dal
+banco dei registri a seconda del tipo dell’istruzione e stabilire quali
+azioni devono essere eseguite successivamente - <strong>fase di
+decodifica</strong>.</li>
+</ol>
+<p>Le azioni successive, per tutte le istruzioni, coinvolgeranno l’ALU
+con modalità diverse scelte nel passo precedente; questa fase si chiama
+<strong>fase di esecuzione</strong>. In particolare, l’ALU viene usata
+da:</p>
+<ul>
+<li>Le istruzioni aritmetico-logiche per l’esecuzione
+dell’operazione</li>
+<li>Le istruzioni di riferimento a memoria per il calcolo dell’indirizzo
+effettivo;</li>
+<li>I salti condizionati per valutare l’esito dei confronti.</li>
+</ul>
+<p>Le azioni successive richieste per completare le varie istruzioni si
+differenziano ulteriormente nelle fasi di <strong>accesso alla
+memoria</strong> e <strong>scrittura nel register file</strong>:</p>
+<ul>
+<li>Le istruzioni aritmetico-logiche devono scrivere nel registro
+destinazione il risultato dell’ALU</li>
+<li>Le istruzioni di load richiedono l’accesso in lettura alla Memoria
+Dati ed eseguono il caricamento del dato letto nel registro
+destinazione</li>
+<li>Le istruzioni di store richiedono l’accesso in scrittura alla
+Memoria Dati ed eseguono la memorizzazione del dato proveniente dal
+registro sorgente</li>
+<li>Le istruzioni di salto condizionato possono cambiare l’indirizzo
+dell’istruzione successiva in base al risultato del confronto.</li>
+</ul>
+<h3 data-number="4.1.2" id="sec-3_arch_pipe-8"><span
+class="book-secnum">4.1.2 </span>Progetto controllore/datapath (singolo
+ciclo)</h3>
+<p>Nel progetto di sistemi digitali di grande complessità (e la CPU è
+uno di questi) è preferibile scomporre il sistema in due blocchi
+principali interagenti, ovvero il datapath e l’unità di controllo:</p>
+<ul>
+<li><p>Il <strong>datapath</strong> è l’insieme dei blocchi funzionali
+che serve per eseguire tutte le specifiche funzionalità del sistema.
+Questi blocchi sono tipicamente in una configurazione che varia a
+seconda della specifica funzionalità richiesta in un particolare momento
+(nel nostro caso il tipo di istruzione eseguita).</p></li>
+<li><p>La configurazione (tramite segnali di controllo in ingresso ai
+blocchi del datapath) è selezionata da uno o più blocchi esterni
+chiamati <strong>controllori</strong>.</p></li>
+</ul>
+<p>Nel caso di un processore, il controllore sceglie quando e quali
+blocchi attivare sulla base dell’istruzione corrente<a href="#fn1"
+class="footnote-ref" id="fnref1"
+role="doc-noteref"><sup>1</sup></a>.</p>
+<h4 data-number="4.1.2.1" id="sec-3_arch_pipe-9"><span
+class="book-secnum">4.1.2.1 </span>Datapath</h4>
+<p>L’unità di elaborazione (datapath) del processore RISC-V è a grandi
+linee strutturata secondo le azioni descritte nella sezione
+precedente:</p>
+<p><img
+src="assets/156b338de73c112fd72edac77544e94ffdf17b4858e0a6713e68f8bb03dc024f.5381a33d.svg"
+loading="lazy" /></p>
+<p>Essa è un esempio di architettura Harvard ovvero la memoria
+istruzioni è usata solo in lettura ed è separata dalla memoria dati. Fra
+i blocchi in figura, notiamo il banco registri e la ALU. Il banco
+registri ha due porte di lettura e una porta in scrittura ed è
+caratterizzato da 4 ingressi e 2 uscite:</p>
+<ul>
+<li><p>3 ingressi sono collegati ai campi dell’istruzione che
+specificano i registri sorgente o base e il registro destinazione (2 per
+porte in lettura e 1 per porta in scrittura)</p></li>
+<li><p>1 ingresso è per i dati che possono essere scritti nel registro
+destinazione (per la porta di scrittura)</p></li>
+<li><p>2 uscite del banco dei registri riportano il contenuto dei 2
+registri letti (per le porte di lettura)</p></li>
+</ul>
+<p>L’ALU produce due risultati: <span class="math inline">R</span> (il
+risultato vero e proprio) e il bit di esito <span
+class="math inline">Z</span> (che indica se il risultato è zero oppure
+diverso da 0):</p>
+<p><img
+src="assets/95beb0d868e918f0dec685db04db62280f11d2c8472d73d79b17c4ac349dc7b6.ad7cee6f.svg"
+loading="lazy" /></p>
+<p><span class="math inline">R</span> è in genere utilizzato</p>
+<ul>
+<li><p>come valore nuovo del registro destinazione (se l’istruzione è
+aritmetico-logica)</p></li>
+<li><p>come indirizzo di lettura/scrittura della Memoria Dati (se
+l’istruzione è load/store).</p></li>
+</ul>
+<p>Il bit di esito <span class="math inline">Z</span> è invece usato
+come predicato vero/falso per attivare o meno la scrittura nel program
+counter (nel caso di una istruzione di salto).</p>
+<p>La funzionalità specifica dell’ALU è selezionata tramite l’ingresso
+ALU Operation. Questo segnale è composto da 4 bit, da interpretare come
+segue:</p>
+<table>
+<thead>
+<tr>
+<th>ALU Operation</th>
+<th>Function</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0000</td>
+<td>AND</td>
+</tr>
+<tr>
+<td>0001</td>
+<td>OR</td>
+</tr>
+<tr>
+<td>0010</td>
+<td>add</td>
+</tr>
+<tr>
+<td>0110</td>
+<td>subtract</td>
+</tr>
+<tr>
+<td>0111</td>
+<td>set on less than</td>
+</tr>
+<tr>
+<td>1100</td>
+<td>NOR</td>
+</tr>
+</tbody>
+</table>
+<p>Si veda successivamente per l’implementazione.</p>
+<h5 data-number="4.1.2.1.1" id="sec-3_arch_pipe-10"><span
+class="book-secnum">4.1.2.1.1 </span>Interazione fra i blocchi del
+datapath</h5>
+<p>Analizziamo ora come i blocchi del datapath interagiscono per portare
+a termine l’esecuzione di un’istruzione. La prima fase, ovvero la fase
+di fetch coinvolge i seguenti blocchi:</p>
+<p><img
+src="assets/efbbc836b7a221698c0106cbfa4e6dcc45f4b56349ffadd5894e7f7d73f5e952.12ec494d.svg"
+loading="lazy" /></p>
+<p>Essa provvede a leggere un’istruzione dato il valore corrente del PC
+e forgiare il PC successivo. Le fasi di decodifica/esecuzione di una
+istruzione aritmetico logica o di memoria sono unificate nella seguente
+figura (i segnali in blu sono segnali di controllo usati dai
+controllori):</p>
+<p><img
+src="assets/f1ab3a7137c274e75307a1c59df2ddb75ac56c2ae06e21fb2ad8051b25b4d235.073553d7.svg"
+loading="lazy" /></p>
+<p>Si noti che i multiplexer presenti nel datapath sono inseriti per
+permettere la condivisione dell’uso di risorse per più tipi di
+istruzioni. Nella fase di decodifica ed esecuzione, <strong>le
+istruzioni di tipo R, S e SB devono leggere due parole di dati dal banco
+di registri</strong> (quelle di tipo I, come le load, una sola) e se ne
+deve scrivere (eventualmente) una. Il banco di registri fornisce sempre
+in uscita il contenuto dei registri di lettura, mentre le scritture sono
+controllate da un apposito segnale di controllo della scrittura
+(<code>RegWrite</code>). Il segnale <code>ALU Operation</code> serve a
+specificare all’ALU il tipo di operazione da effettuare che, nel caso di
+una istruzione di tipo R, corrisponderà alla funzionalità
+dell’istruzione stessa, mentre nel caso di un’istruzione di memoria essa
+sarà sempre una somma. Si noti inoltre che per le istruzioni di tipo
+<span class="math inline">I</span> e <span class="math inline">S</span>
+il secondo operando non è un registro ma l’estensione di segno
+dell’immediato letto dall’istruzione.</p>
+<p>Nel caso di una istruzione di salto condizionato la decodifica ed il
+calcolo avvengono con i seguenti blocchi; si noti come in questo caso il
+valore del segnale <code>Zero</code> dell’ALU è usato per decidere se
+scrivere o meno il valore del branch target nel PC. Si noti inoltre che
+l’immediato dei salti non memorizza il bit meno significativo
+dell’offset, sempre 0 perché l’offset è un multiplo di 2 byte: il bit va
+aggiunto con uno shift a sinistra di una posizione.</p>
+<p><img
+src="assets/fc0bb2fd18d0fb5617cf2e96c46ea0bde1ee50bb810236751d5cc8a1d8351c26.4d73a5ef.svg"
+loading="lazy" /></p>
+<p>La struttura completa del datapath del processore è la seguente:</p>
+<p><img
+src="assets/c653003cfc3d72087aa78f3db062e06fed694e2a98f617171c3e947357de1ebd.623ce322.svg"
+loading="lazy" /></p>
+<h4 data-number="4.1.2.2" id="sec-3_arch_pipe-11"><span
+class="book-secnum">4.1.2.2 </span>Controllore</h4>
+<p>Come si è visto, il controllore è quell’unità che decide quando e
+quali blocchi attivare (attraverso gli opportuni segnali di controllo) a
+seconda delle istruzioni da eseguire. Ad esempio, una istruzione
+aritmetica scriverà il valore di uscita dell’ALU in un registro mentre
+una load scriverà un valore letto da memoria e quindi il controllore
+dovrà impostare il segnale di controllo <code>MemtoReg</code> a 0 nel
+primo caso e a 1 nel secondo.</p>
+<p>Nella nostra CPU, troviamo i seguenti segnali di controllo:</p>
+<table>
+<thead>
+<tr>
+<th>Acr.</th>
+<th>Nome</th>
+<th>Effetto</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>RW</code></td>
+<td><code>RegWrite</code></td>
+<td>Abilita la scrittura del dato nel banco registri</td>
+</tr>
+<tr>
+<td><code>AS</code></td>
+<td><code>ALUSrc</code></td>
+<td>Discrimina fra istruzione con immediato o no</td>
+</tr>
+<tr>
+<td><code>PS</code></td>
+<td><code>PCSrc</code></td>
+<td>Discrimina fra istruzione che cambia il PC oppure no</td>
+</tr>
+<tr>
+<td><code>MR</code></td>
+<td><code>MemRead</code></td>
+<td>Produce una lettura di un dato dalla memoria</td>
+</tr>
+<tr>
+<td><code>MW</code></td>
+<td><code>MemWrite</code></td>
+<td>Produce una scrittura in memoria</td>
+</tr>
+<tr>
+<td><code>MT</code></td>
+<td><code>MemtoReg</code></td>
+<td>Sceglie se scrivere nel banco dalla memoria o dall’ALU</td>
+</tr>
+<tr>
+<td><code>AR</code></td>
+<td><code>ALU Operation</code></td>
+<td>4 bit, <code>0000=AND</code>, <code>0001=OR</code>,
+<code>0010=somma</code>, <code>0110=sottrazione</code></td>
+</tr>
+</tbody>
+</table>
+<p>L’unità di controllo produce questi sette segnali sulla base della
+codifica dell’istruzione, ovvero i campi <code>Opcode</code>,
+<code>func3</code> e <code>func7</code>. Per quanto riguarda
+<code>PCSrc</code>, questo è l’unico segnale che dipende non solo dal
+fatto che l’istruzione sia un branch ma anche dall’esito del confronto
+effettuato dall’ALU sui valori attuali dei registri coinvolti.</p>
+<p><img
+src="assets/7407a447350b40c20eb251cd867ee4a1d83e7e4f99bc17099e6bb291999746f1.3252e33f.svg"
+loading="lazy" /></p>
+<aside class="book-callout book-callout-remark"><div class="book-callout-title">remark</div><div class="book-callout-body">
+<p>In questi appunti, considereremo il caso in cui sia necessario
+supportare solo l’istruzione <code>beq</code>. Per supportare anche le
+altre istruzioni di branch dovremmo estendere l’ALU con altri bit di
+esito (ad esempio, <code>N</code>) ed estendere la generazione di
+<code>PCSrc</code> nel controllore come funzione dell’opcode
+dell’istruzione e degli esiti stessi. Ad esempio, se volessimo
+supportare una <code>blt</code>, chiederemmo all’ALU di fare una
+sottrazione e produrremmo PCSrc solo se <code>N</code> è a 1
+(trascurando l’overflow, come per <code>slt</code>).</p>
+</div></aside>
+<p>Il controllore produce questi segnali tramite uno schema del
+tipo:</p>
+<table>
+<tbody>
+<tr>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Istr.</td>
+<td>OpCode</td>
+<td><span class="math inline">\color{blue}{\text{func7}}</span></td>
+<td><span class="math inline">\color{blue}{\text{func3}}</span></td>
+<td><span class="math inline">\color{red}{\texttt{RW}}</span></td>
+<td><span class="math inline">\color{red}{\texttt{AS}}</span></td>
+<td><span class="math inline">\color{red}{\texttt{PS}}</span></td>
+<td><span class="math inline">\color{red}{\texttt{MR}}</span></td>
+<td><span class="math inline">\color{red}{\texttt{MW}}</span></td>
+<td><span class="math inline">\color{red}{\texttt{MT}}</span></td>
+<td><span class="math inline">\color{red}{\texttt{AR}}</span></td>
+</tr>
+<tr>
+<td>…</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>add</td>
+<td>Tipo R</td>
+<td><code>0000000</code></td>
+<td><code>000</code></td>
+<td><code>1</code></td>
+<td><code>0</code></td>
+<td><code>0</code></td>
+<td><code>0</code></td>
+<td><code>0</code></td>
+<td><code>0</code></td>
+<td><code>0010</code> =somma</td>
+</tr>
+<tr>
+<td>sub</td>
+<td>Tipo R</td>
+<td><code>0100000</code></td>
+<td><code>000</code></td>
+<td><code>1</code></td>
+<td><code>0</code></td>
+<td><code>0</code></td>
+<td><code>0</code></td>
+<td><code>0</code></td>
+<td><code>0</code></td>
+<td><code>0110</code> =sottrazione</td>
+</tr>
+</tbody>
+</table>
+<p>Blu = ingressi, Rosso = uscite della funzione logica del
+controllore</p>
+<p>Per sintetizzare l’unità di controllo, si interpreta la tabella
+precedente come una tabella della verità di una funzione da (7+7+3+1)
+ingressi (compreso <code>Zero</code>) a 10 uscite.</p>
+<p>Tuttavia, una funzione con tanti ingressi può presentare problemi di
+complessità nella sintesi che, se possibile, bisogna ridurre. Si
+riscontra la seguente regolarità, ovvero che l’unico segnale che dipende
+da <code>func3</code> e <code>func7</code> è <code>AR</code>. Si
+preferisce quindi spezzare l’unità di controllo, preprocessando l’opcode
+su due bit (<code>ALUOp</code>) e utilizzare un ulteriore blocco (che
+riceve in ingresso <code>ALUOp</code>, <code>func3</code> e
+<code>func7</code>) per produrre <code>AR</code> (si veda tabella 4.13
+del libro).</p>
+<p><img
+src="assets/891cdc506cf9f5914506ced4d913e6d314ab5e39a1a8e19e6dd097abf5db96bd.17d62411.svg"
+loading="lazy" /></p>
+<p>Come esempio, si riportano i valori dei segnali di controllo prodotti
+dal controllore per una branch:</p>
+<p><img
+src="assets/d552786ff1d95da0eb8a6b7023781590afead642f35e4063b39024626456d421.576a13c3.svg"
+loading="lazy" /></p>
+<p>e per una istruzione add:</p>
+<p><img
+src="assets/fcf2084350cd1d061a137834383d5116a67c3591f9b841372bbfd3faa488cc96.dea192c2.svg"
+loading="lazy" /></p>
+<h4 data-number="4.1.2.3" id="sec-3_arch_pipe-12"><span
+class="book-secnum">4.1.2.3 </span>Temporizzazione</h4>
+<p>Consideriamo una implementazione a singolo ciclo che esegue una
+istruzione di load. Si ipotizza che il program counter dell’istruzione
+da eseguire sia disponibile sul fronte di discesa del clock (0). Una
+volta campionato il pc (1), partono le fasi di fetch (da 1 a 2; in 3 è
+disponibile anche il registro destinazione), decode (da 2 a 4), execute
+(da 4 a 5), memory (da 5 a 6) e writeback (da 6 a 7). Ciascuna delle
+fasi necessariamente deve attendere che quella precedente sia conclusa e
+la scrittura nel registro al passo 7 (fronte di discesa successivo)
+impone che il dato da scrivere sia pronto prima. Questo implica che il
+periodo del ciclo di clock sia almeno pari alla somma delle latenze
+lungo il percorso della load (memoria istruzioni, lettura del banco
+registri, ALU, memoria dati), più il tempo di setup del banco registri
+in scrittura:</p>
+<p><img src="assets/mipsarch-monocycle-wave.e513c60b.svg"
+id="fig-mipsarch-monocycle-wave" style="width: min(100%, 100%);"
+loading="lazy" /></p>
+<p>Tale vincolo, pur non rappresentando un problema fondamentale,
+impedisce che si possano realizzare architetture singolo ciclo con un
+alto numero di istruzioni al secondo. Vedremo che è possibile
+ottimizzare queste architetture attraverso il concetto di
+pipelining.</p>
+<h4 data-number="4.1.2.4" id="sec-3_arch_pipe-13"><span
+class="book-secnum">4.1.2.4 </span>Implementazione interna ALU</h4>
+<p>In questa sezione analizzeremo la composizione interna del blocco
+ALU:</p>
+<p><img
+src="assets/95beb0d868e918f0dec685db04db62280f11d2c8472d73d79b17c4ac349dc7b6.ad7cee6f.svg"
+loading="lazy" /></p>
+<p>La struttura interna dell’ALU produce ciascuno dei 64 bit dell’uscita
+<code>R</code> (più il bit di esito <code>Z</code>) attraverso l’uso di
+un blocco funzionale <code>ALU1</code>, che ricalca un po’ il ruolo del
+full-adder visto nella sezione reti logiche. In particolare, è possibile
+notare la propagazione del bit di carry tra un blocco e l’altro tramite
+i segnali <code>cin</code> e <code>cout</code>:</p>
+<p><img
+src="assets/972321205f62b987cbb133cbe71f7f6c89a988d7997e236212fc36e5b0ae1128.230712ff.svg"
+loading="lazy" /></p>
+<p>Il segnale ALU Operation è il segnale di selezione di funzione
+dell’ALU; esso è di 4 bit ed è scomposto in 3 parti:</p>
+<ul>
+<li><code>Ai</code> (A invert) di 1 bit - inverte tutti i bit di A</li>
+<li><code>Bn</code> (B negate) di 1 bit - inverte tutti i bit di B e
+inizializza il carry in ingresso di <code>ALU1[0]</code> a 1</li>
+<li><code>sel</code> di 2 bit - seleziona fra queste operazioni per
+ciascuna ALU1:</li>
+</ul>
+<p>In particolare, il segnale <code>Bn</code> è simile al segnale <span
+class="math inline">b_{neg}</span> visto nella sezione <a
+href="1_rl_fc.html#sec-1_rl_fc-31">Sommatore di numeri in codifica in
+complemento a due</a> (§<a
+href="1_rl_fc.html#sec-1_rl_fc-31">2.1.6.3</a>) ovvero permette di
+calcolare l’opposto <span class="math inline">-b</span> per poter
+effettuare anche sottrazioni. Il segnale <code>sel</code> permette
+invece di scegliere quale risultato produrre in uscita.</p>
+<table>
+<thead>
+<tr>
+<th>sel</th>
+<th>operazione</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>00</td>
+<td>propaga uscita AND</td>
+</tr>
+<tr>
+<td>01</td>
+<td>propaga uscita OR</td>
+</tr>
+<tr>
+<td>10</td>
+<td>propaga uscita FA</td>
+</tr>
+<tr>
+<td>11</td>
+<td>propaga ingresso L</td>
+</tr>
+</tbody>
+</table>
+<aside class="book-callout book-callout-example"><div class="book-callout-title">Esempio</div><div class="book-callout-body">
+<p>Ad esempio per calcolare la differenza <code>A-B</code> dovremo
+imporre come ALU Operation <code>Ai = 0, Bn=1, sel=10</code> ovvero
+propaga il valore del full adder, calcolando l’opposto di
+<code>B</code>, senza invertire <code>A</code>.</p>
+</div></aside>
+<p>Ciascuna delle ALU1 è familiare, già analizzata nella parte sulle
+reti logiche. Vi è una piccola complicazione dovuta alla gestione di
+istruzioni <code>slt</code> (<em>set less than</em>, di tipo R),
+definite come:</p>
+<pre class="asm"><code>slt rd, rs1, rs2         # rd = 1 se e solo se rs1 &lt; rs2</code></pre>
+<p>Per queste istruzioni è necessario introdurre un segnale
+<code>L</code>:</p>
+<p><img
+src="assets/1d0f963d62eb916da89ebf3e7c151449ec702bd95e4067aad317f8257a69aa53.5b2d5440.svg"
+loading="lazy" /></p>
+<p>Il segnale L è innocuo per tutti gli ALU1 tranne il primo, in cui
+viene impostato al bit di somma <code>Set63</code> prodotto da
+<code>ALU1[63]</code>, cioè al bit più significativo di
+<code>A-B</code>. Esso serve per produrre <code>R=0x1</code> quando
+<code>A&lt;B</code> o viceversa <code>0x0</code>, ovvero per
+l’implementazione dell’istruzione <code>slt</code>. In questo caso, ALU
+Operation deve impostare <code>Bn=1</code> poiché ci interessa sapere se
+la somma <code>a-b</code> è minore di 0 (quindi il bit più alto in CP2 è
+1). Il risultato è corretto purché la differenza <code>A-B</code> non
+vada in overflow (per esempio con <code>A</code><span
+class="math inline">=-2^{63}</span> e <code>B</code><span
+class="math inline">=1</span> si otterrebbe <code>0x0</code>); un’ALU
+completa usa come <code>L</code> lo XOR fra <code>Set63</code> e il bit
+di overflow.</p>
+<h4 data-number="4.1.2.5" id="sec-3_arch_pipe-14"><span
+class="book-secnum">4.1.2.5 </span>Implementazione interna register
+file</h4>
+<p>Il register file è simile a ciò che è stato presentato nella parte
+dei circuiti sequenziali, con la particolarità di avere due porte di
+lettura invece che una:</p>
+<p><img
+src="assets/d34eb4376ec633bc8e8c55b1fca69611ed443e631bafa7eb5c9367955cac057b.f436ac39.svg"
+loading="lazy" /></p>
+<p>In particolare, i valori in ingresso <code>Read Reg. 1</code> e
+<code>2</code> vengono usati per pilotare due multiplexer in uscita,
+mentre la scrittura è abilitata solo per il registro indicato nel
+segnale <code>Write Reg.</code> e solo quando <code>RegWrite</code> è
+asserito. Anche in questo caso, viene usato un decoder per selezionare
+il registro da scrivere:</p>
+<p><img
+src="assets/029921d6a8811d9d34eb4a8a0139b55dd54f5a928431edabb85c483a6154a35f.65b0b24b.svg"
+loading="lazy" /></p>
+<p>Il registro <code>x0</code> fa eccezione: in RISC-V vale sempre zero
+e la sua scrittura non è mai abilitata, anche se in figura, per
+semplicità, è disegnato come gli altri registri. Il valore del registro
+in scrittura è campionato sul fronte di discesa e sarà disponibile dopo
+un certo intervallo di tempo, nel ciclo successivo. Si noti che è
+possibile leggere, allo stesso momento, il valore del registro
+correntemente in scrittura. Il valore letto sarà ovviamente quello
+precedente alla scrittura.</p>
+<h3 data-number="4.1.3" id="sec-3_arch_pipe-15"><span
+class="book-secnum">4.1.3 </span>Progetto controllore/datapath
+(multi-ciclo pipelined)</h3>
+<p>Il <strong>pipelining</strong> è una tecnica per migliorare le
+prestazioni basata sulla sovrapposizione dell’esecuzione di più
+istruzioni appartenenti ad un flusso di esecuzione sequenziale.</p>
+<h4 data-number="4.1.3.1" id="sec-3_arch_pipe-16"><span
+class="book-secnum">4.1.3.1 </span>Idea alla base del pipelining</h4>
+<p>Nel diagramma temporale esposto nella sezione temporizzazione:</p>
+<p><img src="assets/mipsarch-monocycle-wave.e513c60b.svg"
+id="fig-pipe-mipsarch-monocycle-wave" style="width: min(100%, 100%);"
+loading="lazy" /></p>
+<p>notiamo che una volta che il cambiamento di fase è completato, il
+segnale deve rimanere stabile per tutto il periodo del clock, per
+evitare transizioni spurie che inficerebbero l’esecuzione corretta
+dell’istruzione.</p>
+<p>Proviamo a immaginare di introdurre dei registri per stabilizzare il
+segnale della fase non appena questa viene completata (con una piccola
+modifica a come viene gestito il registro in scrittura
+<code>Write Reg.</code> mostrato in giallo):</p>
+<p><img
+src="assets/d3d2ae7d42ba03abbacdcab19178b3a3fdc189ee8c048fab67e472f2a5a68200.8f853623.svg"
+loading="lazy" /></p>
+<p>Per il momento questa modifica non comporta nessun vantaggio (se non
+una complicazione in più!) e permette di sequenziare l’esecuzione di
+un’istruzione su più cicli come mostrato nella seguente figura, ove il
+periodo del clock deve essere tale da permettere a tutte le fasi di
+essere completate:</p>
+<p><img src="assets/mipsarch-multicycle-wave.3a52ff84.svg"
+id="fig-mipsarch-multicycle-wave" style="width: min(100%, 100%);"
+loading="lazy" /></p>
+<p>A questo punto notiamo una cosa: non c’è nessun motivo per cui una
+volta campionato il segnale in uscita da una fase questa non possa
+iniziare con l’elaborazione del prossimo dato (se questo è pronto):</p>
+<p><img src="assets/mipsarch-multicycle-wave2.8a8c40f3.svg"
+id="fig-mipsarch-multicycle-wave2" style="width: min(100%, 100%);"
+loading="lazy" /></p>
+<p>Ciascuna fase di un’istruzione ha quindi una durata ben precisa che
+non si sovrappone alle altre; essa è chiamata <strong>stadio di
+un’istruzione</strong>. Essendo gli stadi indipendenti, una volta
+eseguito il fetch di una istruzione, può direttamente iniziare a
+eseguire lo stadio di fetch dell’istruzione successiva<a href="#fn2"
+class="footnote-ref" id="fnref2" role="doc-noteref"><sup>2</sup></a>. Il
+seguente diagramma di temporizzazione, che impareremo a conoscere bene,
+riassume questo concetto definito <strong>pipelining</strong>:</p>
+<p><img
+src="assets/67451d07da78f364a339f381dec389e862c5c853d2c17af2ebcab802d262e49c.df6671f9.svg"
+loading="lazy" /></p>
+<p>Il pipelining è una tecnica trasparente al programmatore e simile ad
+una catena di montaggio: una nuova automobile esce dalla catena nel
+tempo necessario per svolgere uno dei molti passi. Si ricordi che una
+catena di montaggio non riduce il tempo di realizzazione di una singola
+automobile, ma aumenta il numero di automobili costruite simultaneamente
+e pertanto la frequenza con cui le automobili vengono iniziate e
+completate.</p>
+<p>Il tempo necessario per far avanzare un’istruzione di uno stadio
+lungo la pipeline corrisponde idealmente ad un ciclo di clock. Poiché
+gli stadi di pipeline sono collegati in successione, devono tutti
+operare in modo sincrono: la durata di un <strong>ciclo di
+clock</strong> è determinata dal tempo richiesto per lo stadio più lento
+della pipeline (es. 200 ps). L’obiettivo dei progettisti è quindi quello
+di <strong>bilanciare</strong> la lunghezza di ciascuno stadio. Se gli
+stadi sono perfettamente bilanciati, l’accelerazione ideale dovuta al
+pipelining è pari al numero di stadi di pipeline. In linea teorica
+quindi, una CPU pipeline a 5 stadi è 5 volte più veloce della stessa CPU
+senza pipeline, in termini di completamento di una istruzione rispetto
+alla successiva.</p>
+<h4 data-number="4.1.3.2" id="sec-3_arch_pipe-17"><span
+class="book-secnum">4.1.3.2 </span>Uso delle risorse</h4>
+<p>Può risultare utile evidenziare le risorse effettivamente usate da
+ciascuno stadio di esecuzione dell’istruzione. Questo è importante per
+identificare eventuali conflitti su risorse come il register file che
+viene utilizzato contemporaneamente in due stadi (D e W). Per far questo
+si usa un diagramma stilizzato della pipeline:</p>
+<p><img src="assets/expipe1-pipe-hazards-blank.2a5bd299.svg"
+id="fig-expipe1-pipe-hazards-blank" loading="lazy" /></p>
+<p>Ad esempio, per una sequenza di 5 istruzioni:</p>
+<p><img src="assets/expipe0-pipe-hazards-blank.bf3a1d25.svg"
+id="fig-expipe0-pipe-hazards-blank" loading="lazy" /></p>
+<p>dove si può vedere che il register file è usato contemporaneamente
+dalla prima e dalla quarta istruzione al quinto ciclo di clock. In
+questo ciclo di clock, il register file riceve:</p>
+<ul>
+<li>dal registro interstadio F/D l’indirizzo del registro da leggere per
+l’istruzione numero 4 (<code>lw x13 ...</code>)</li>
+<li>dal registro interstadio M/W l’indirizzo del registro dove scrivere
+il risultato della prima istruzione (<code>lw x10..</code>), insieme al
+segnale RegWrite della stessa.</li>
+</ul>
+<p>È possibile che in questo frangente la quarta istruzione legga il
+registro scritto dalla prima (ad esempio <code>x10</code>). In questo
+caso, per funzionare correttamente, è necessario che il register file
+campioni i valori da scrivere sul fronte di salita del clock. Supponiamo
+che <span class="math inline">S</span> sia il tempo di setup sia per il
+register file che per i registri interstadio e che questi ultimi
+campionino sul fronte di discesa, come nelle forme d’onda precedenti; il
+sistema è corretto quando <span class="math inline">T &gt; S</span> e
+<span class="math inline">C/2 - P &gt; S</span>, dove <span
+class="math inline">T</span> è l’anticipo con cui dato e registro da
+scrivere (<code>DM(out)</code>, <code>WR(in)</code>) sono stabili
+rispetto al fronte di salita, <span class="math inline">C</span> è il
+periodo di clock e <span class="math inline">P</span> è la latenza del
+register file nel presentare i valori in uscita:</p>
+<p><img src="assets/mipsarch-multicycle-wave-rf.f13c29e3.svg"
+id="fig-mipsarch-multicycle-wave-rf" style="width: min(100%, 70%);"
+loading="lazy" /></p>
+<p>come vedremo, non sempre sarà possibile risolvere in maniera ottimale
+tali conflitti sulle risorse.</p>
+<h4 data-number="4.1.3.3" id="sec-3_arch_pipe-18"><span
+class="book-secnum">4.1.3.3 </span>I conflitti</h4>
+<p>L’esempio visto sopra è un esempio di <strong>conflitto
+strutturale</strong>, ovvero è un tentativo di usare la stessa risorsa
+da parte di diverse istruzioni in modi diversi nello stesso intervallo
+di tempo. Nel caso in cui vengano utilizzate memorie istruzioni e dati
+diverse, quello del register file è l’unico conflitto presente in una
+pipeline di questo tipo.</p>
+<p>Tuttavia è anche un esempio di gestione di un particolare
+<strong>conflitto sui dati</strong>, ovvero una istruzione che dipende
+dal risultato di un’istruzione precedente che è ancora nella pipeline.
+Vi è però un ulteriore tipo di conflitto chiamato <strong>conflitto sul
+controllo</strong> quando vi è un tentativo di prendere una decisione
+sulla prossima istruzione da eseguire prima che la condizione sia
+valutata (il caso dei salti). Nei prossimi paragrafi affronteremo tali
+tipi di conflitti.</p>
+<h5 data-number="4.1.3.3.1" id="sec-3_arch_pipe-19"><span
+class="book-secnum">4.1.3.3.1 </span>Il conflitto sui dati</h5>
+<p>Si ha una <strong>dipendenza di dato</strong> (data dependence) tra
+due istruzioni consecutive ma non necessariamente adiacenti <span
+class="math inline">i_1, \ldots i_2</span> se <span
+class="math inline">i_2</span> ha bisogno del valore prodotto da <span
+class="math inline">i_1</span>. Se stiamo parlando di un registro
+scritto da <span class="math inline">i_1</span> e letto da <span
+class="math inline">i_2</span> parliamo di dipendenza dei dati fra lo
+stadio <span class="math inline">W</span> di <span
+class="math inline">i_1</span> e <span class="math inline">D</span> di
+<span class="math inline">i_2</span>. Se le istruzioni sono abbastanza
+distanziate, questa dipendenza non provoca problemi poiché la seconda
+istruzione troverà il dato appena scritto nel register file:</p>
+<p><img src="assets/expipe2-pipe-hazards-complete.0823cb50.svg"
+id="fig-expipe2-pipe-hazards-complete" loading="lazy" /></p>
+<p>Tuttavia, se le istruzioni sono vicine, tale dipendenza non è più
+soddisfacibile e quindi diventa un <strong>conflitto sui
+dati</strong>:</p>
+<p><img src="assets/expipe3-pipe-hazards-complete.40e6b626.svg"
+id="fig-expipe3-pipe-hazards-complete" loading="lazy" /></p>
+<h5 data-number="4.1.3.3.2" id="sec-3_arch_pipe-20"><span
+class="book-secnum">4.1.3.3.2 </span>Il conflitto sul controllo</h5>
+<p>Per alimentare la pipeline si deve prelevare un’istruzione ad ogni
+ciclo di clock, però la decisione relativa al salto condizionato non
+viene presa fino allo stadio M. Questo ritardo nel determinare
+l’istruzione corretta da prelevare viene chiamato conflitto di controllo
+o conflitto di salto condizionato. Questi conflitti sono statisticamente
+meno frequenti dei conflitti sui dati.</p>
+<p><img src="assets/expipe4-pipe-hazards-complete.5b6b5800.svg"
+id="fig-expipe4-pipe-hazards-complete" loading="lazy" /></p>
+<h4 data-number="4.1.3.4" id="sec-3_arch_pipe-21"><span
+class="book-secnum">4.1.3.4 </span>Soluzioni ai conflitti sui dati</h4>
+<p>Le soluzioni al conflitto sui dati sono molteplici e se ne possono
+impiegare diverse nello stesso momento. Riprendiamo il problema iniziale
+del conflitto di dati fra due istruzioni <code>sub</code>:</p>
+<p><img src="assets/expipe3-pipe-hazards-complete.40e6b626.svg"
+id="fig-expipe3-pipe-hazards-complete-2" loading="lazy" /></p>
+<h5 data-number="4.1.3.4.1" id="sec-3_arch_pipe-22"><span
+class="book-secnum">4.1.3.4.1 </span>La tecnica degli stalli
+hardware</h5>
+<p>È possibile risolvere il problema modificando i circuiti di controllo
+della CPU e fermando la seconda istruzione nello stadio D, dopo che è
+stata letta, fintanto che la prima non ha scritto nel register file.
+Questa soluzione viene chiamata <strong>tecnica degli stalli
+hardware</strong> e ciascun ciclo in cui l’istruzione rimane ferma è
+chiamato ciclo di stallo; si può notare che la seconda istruzione
+completa il proprio stadio D solo quando la prima scrive il valore
+richiesto nel register file:</p>
+<p><img src="assets/expipe3-pipe-sim-complete.06651468.svg"
+id="fig-expipe3-pipe-sim-complete" loading="lazy" /></p>
+<p>In generale, lo stallo di una istruzione viene inserito nello stadio
+D che rileva il conflitto. Nei due cicli di stallo, lo stadio D scriverà
+nella parte “segnali di controllo” del registro D/E solo valori nulli
+(corrispondenti di fatto ad una <code>nop</code>) in modo tale che, in
+questi due cicli, gli stadi successivi di fatto non lavorino. Lo stadio
+D potrà essere finalizzato<a href="#fn3" class="footnote-ref"
+id="fnref3" role="doc-noteref"><sup>3</sup></a> quando il dato sarà
+effettivamente pronto. Va da sé che l’istruzione successiva (la terza)
+pur iniziando il proprio caricamento non può terminarlo finché
+l’istruzione precedente non è passata allo stadio E.</p>
+<p><img src="assets/expipe6-pipe-sim-complete.c48448a1.svg"
+id="fig-expipe6-pipe-sim-complete" loading="lazy" /></p>
+<p>La tecnica deve ovviamente gestire anche dipendenze una attaccata
+all’altra (<em>back-to-back</em>):</p>
+<p><img src="assets/expipe7-pipe-sim-complete.e719cb21.svg"
+id="fig-expipe7-pipe-sim-complete" loading="lazy" /></p>
+<h5 data-number="4.1.3.4.2" id="sec-3_arch_pipe-23"><span
+class="book-secnum">4.1.3.4.2 </span>La tecnica delle <code>nop</code>
+software</h5>
+<p>Vi è un equivalente software alla tecnica degli stalli hardware che
+consiste nell’inserire (da parte del compilatore) delle istruzioni ‘nop’
+(no operation) fra quelle che hanno dipendenza:</p>
+<p><img src="assets/expipe5-pipe-sim-complete.24a3ac0a.svg"
+id="fig-expipe5-pipe-sim-complete" loading="lazy" /></p>
+<p>Questo inserimento di istruzioni viene fatto dal compilatore in fase
+di generazione del codice di due istruzioni con dipendenza. Si noti come
+l’effetto sia sempre quello di spostare lo stadio <code>D</code> della
+seconda istruzione al ciclo 4.</p>
+<p>In realtà se ci fossero altre istruzioni da eseguire dopo, ma con
+nessuna dipendenza con le due <code>sub</code> di cui stiamo parlando,
+queste potrebbero essere utilizzate al posto delle <code>nop</code>.
+Questa tecnica va sotto il nome di <strong>scheduling</strong> o
+<strong>riordino delle istruzioni</strong>. Ad esempio questa sequenza
+di istruzioni (che nel caso non siano utilizzati stalli hardware sarebbe
+scorretta):</p>
+<pre class="asm"><code>sub x2, x1, x3
+sub x3, x1, x2
+...
+add x4, x10,x11
+...
+add x7, x8, x9
+lw x16, 100(x18)
+lw x17, 200(x19)</code></pre>
+<p>può essere trasformata in una sequenza corretta (e comunque senza
+stalli) spostando le due <code>add</code> fra le due
+<code>sub</code>:</p>
+<pre class="asm"><code>sub x2, x1, x3 
+add x4, x10,x11
+add x7, x8, x9
+sub x3, x1, x2
+...
+lw x16, 100(x18)
+lw x17, 200(x19)</code></pre>
+<h5 data-number="4.1.3.4.3" id="sec-3_arch_pipe-24"><span
+class="book-secnum">4.1.3.4.3 </span>La tecnica della propagazione
+(forwarding)</h5>
+<p>Riprendiamo l’esempio iniziale del conflitto sui dati per fare alcune
+considerazioni:</p>
+<p><img src="assets/expipe3-pipe-hazards-complete.40e6b626.svg"
+id="fig-expipe3-pipe-hazards-complete-3" loading="lazy" /></p>
+<p>Il registro <code>x2</code> viene richiesto dalla seconda istruzione
+all’istante 2 ma in realtà è usato solo nel ciclo successivo per il
+calcolo dell’ALU; inoltre, nonostante venga scritto nel register file
+all’istante 4, il suo valore è sicuramente già noto all’inizio del ciclo
+di clock 3. Basterebbe propagare il valore dal registro E/M all’ingresso
+della ALU e avremmo risolto il problema senza introdurre stalli:</p>
+<p><img src="assets/expipe7b-pipe-hazards-complete.2d040243.svg"
+id="fig-expipe7b-pipe-hazards-complete" loading="lazy" /></p>
+<p>Questa tecnica, che utilizza risultati temporanei invece di attendere
+che i registri siano scritti, si chiama propagazione dei risultati
+(<strong>forwarding</strong>) o <strong>bypassing</strong>. È una
+tecnica hardware che ha bisogno di inserire un multiplexer agli ingressi
+dell’ALU per prelevare i dati in input da qualsiasi registro di
+pipeline; ad esempio in questo caso, il valore di forwarding arriva dal
+registro M/W:</p>
+<p><img src="assets/expipe8-pipe-hazards-complete.9c26f60b.svg"
+id="fig-expipe8-pipe-hazards-complete" loading="lazy" /></p>
+<p>Purtroppo però non è possibile risolvere tutti i problemi con questa
+tecnica; in particolare si consideri l’uso di un dato caricato dalla
+memoria; in questo caso non è possibile presentare in tempo alla ALU il
+valore caricato dalla memoria, anche ipotizzando che in ingresso alla
+ALU arrivino i valori dei registri di stadio successivi:</p>
+<p><img src="assets/expipe9-pipe-hazards-complete.2b3fcee7.svg"
+id="fig-expipe9-pipe-hazards-complete" loading="lazy" /></p>
+<p>Il fatto che anche la freccia di forwarding vada indietro nel tempo
+significa che è necessario comunque inserire uno stallo o una
+<code>nop</code> per ritardare l’esecuzione della <code>add</code> e
+propagare il valore dal registro interstadio alla ALU:</p>
+<p><img src="assets/expipe9-pipe-sim-complete.7f660cce.svg"
+id="fig-expipe9-pipe-sim-complete" loading="lazy" /></p>
+<aside class="book-callout book-callout-remark"><div class="book-callout-title">remark</div><div class="book-callout-body">
+<p>Nel caso di una istruzione <code>lw</code> abbiamo sempre considerato
+che l’accesso alla memoria (stadio <code>M</code>) termini in un ciclo.
+Tuttavia, come vedremo più avanti, questa è un’assunzione ottimistica
+del comportamento della memoria che può presentare un tempo di accesso
+significativamente più alto di 1 ciclo. Per risolvere questi casi il
+controllore della pipeline viene esteso in modo tale da introdurre
+stalli aggiuntivi fino a che il dato non è stato effettivamente
+letto.</p>
+</div></aside>
+<p>Interessante è il caso di copia tra locazioni di memoria, ovvero una
+sequenza di istruzioni <code>lw,sw</code>:</p>
+<p><img src="assets/expipe10-pipe-hazards-complete.4ac5cc3e.svg"
+id="fig-expipe10-pipe-hazards-complete" loading="lazy" /></p>
+<p>In questo caso nessun ciclo deve essere speso in stallo.</p>
+<h6 data-number="4.1.3.4.3.1" id="sec-3_arch_pipe-25"><span
+class="book-secnum">4.1.3.4.3.1 </span>Unità di controllo</h6>
+<p>Dal punto di vista implementativo, esiste una unità di controllo
+aggiuntiva (di forwarding) che date le istruzioni correntemente in
+esecuzione nella pipeline (stato della <strong>pipeline</strong>)
+determina, per ogni ingresso alla ALU e alla memoria, da quale registro
+interstadio leggere il dato; la figura successiva mostra un esempio di
+forwarding unit verso un ingresso della ALU:</p>
+<p><img
+src="assets/673737cb4a07d33484745602175ce8a49dd95f8df93f7133969b8d28bbe458a3.dff1b152.svg"
+loading="lazy" /></p>
+<p>Nel caso in cui nei registri E/M e M/W ci sia un valore relativo allo
+stesso registro (ad esempio nella sequenza <code>add x2, x1, x3</code>,
+<code>sub x2, x2, x4</code>, <code>add x5, x2, x6</code>) allora la
+forwarding unit prenderà quello più recente ovvero E/M.</p>
+<h4 data-number="4.1.3.5" id="sec-3_arch_pipe-26"><span
+class="book-secnum">4.1.3.5 </span>Soluzioni ai conflitti sul
+controllo</h4>
+<p>Riprendiamo l’architettura pipelined:</p>
+<p><img
+src="assets/d3d2ae7d42ba03abbacdcab19178b3a3fdc189ee8c048fab67e472f2a5a68200.8f853623.svg"
+loading="lazy" /></p>
+<p>Per alimentare la pipeline si deve prelevare un’istruzione ad ogni
+ciclo di clock. Tipicamente, il PC viene incrementato all’istruzione
+successiva nello stadio di fetch, ma, nel caso in cui venga letto un
+salto condizionato, la decisione relativa viene presa solo allo stadio M
+(disponibilità di <code>PCSrc</code>), ovvero 3 cicli più avanti. Cosa
+si fa con le istruzioni lette nel frattempo (e che già sono in transito)
+se il branch viene preso? Le tecniche utilizzabili per risolvere il
+problema sono:</p>
+<ul>
+<li><p>le istruzioni lette si portano a termine e via software
+(compilatore) si inseriscono 3 <code>nop</code> dopo ogni istruzione di
+salto condizionato<a href="#fn4" class="footnote-ref" id="fnref4"
+role="doc-noteref"><sup>4</sup></a>. Le 3 istruzioni successive sono
+chiamate branch delay slot.</p></li>
+<li><p>si annullano le istruzioni in transito lette dopo il branch (via
+hardware), ripartendo dal target del branch. Questo significa che sono
+comunque persi 3 cicli utili (cosiddetti di ritardo). Per ridurre tali
+ritardi da 3 a 1, si può spostare il calcolo dell’indirizzo e il
+confronto tra registri nello stadio D con effetto sul PC dallo stadio E.
+Ma, se il confronto viene spostato in D e immaginiamo che il processore
+già impieghi il forwarding allora questo dovrà prevedere dei cammini di
+propagazione aggiuntivi anche verso D.</p></li>
+</ul>
+<p>Vediamo un esempio in cui il branch viene preso e supponiamo che
+l’esecuzione del branch non sia ottimizzata e che non vi sia
+forwarding.</p>
+<p><img src="assets/expipe11-pipe-hazards-complete.b81380b3.svg"
+id="fig-expipe11-pipe-hazards-complete" loading="lazy" /></p>
+<p>Oltre ad un ciclo di stallo per la dipendenza di dati, siccome il
+branch viene calcolato nello stadio M, avremo che il target del branch
+viene letto con 3 cicli di ritardo. I cicli dal 4 al 6 sono persi a
+causa del fatto che la pipeline ha letto delle istruzioni che sono poi
+state annullate<a href="#fn5" class="footnote-ref" id="fnref5"
+role="doc-noteref"><sup>5</sup></a>; nei diagrammi temporali mostriamo i
+cicli persi dovuti all’annullamento delle istruzioni dopo il branch come
+se fossero degli stalli:</p>
+<p><img src="assets/expipe11-pipe-sim-complete.a553ef6f.svg"
+id="fig-expipe11-pipe-sim-complete" loading="lazy" /></p>
+<p>Anticipando il branch nello stadio di decode avremmo risparmiato ben
+due cicli di clock:</p>
+<p><img src="assets/expipe15-pipe-sim-complete.efb5b114.svg"
+id="fig-expipe15-pipe-sim-complete" loading="lazy" /></p>
+<p>Se avessimo anche introdotto il forwarding del valore di
+<code>x2</code>, avremmo perso un solo ciclo di clock:</p>
+<p><img src="assets/expipe12-pipe-sim-complete.9f776aa4.svg"
+id="fig-expipe12-pipe-sim-complete" loading="lazy" /></p>
+<aside class="book-callout book-callout-remark"><div class="book-callout-title">remark</div><div class="book-callout-body">
+<p>Possiamo adottare in maniera indipendente (e ortogonale)
+l’ottimizzazione dei branch e il forwarding dei dati ed è quello che
+faremo anche negli esercizi. Ovviamente anticipare il calcolo del branch
+senza tentare di fornirgli i dati il prima possibile tramite il
+forwarding è limitante in termini di prestazioni.</p>
+</div></aside>
+<p>Tuttavia, se non ci fosse una istruzione che separa la add e il
+branch, soffriremmo comunque di un ritardo fra la preparazione di
+<code>x2</code> e la lettura dello stesso dalla <code>beq</code>:</p>
+<p><img src="assets/expipe13-pipe-sim-complete.1e013f8a.svg"
+id="fig-expipe13-pipe-sim-complete" loading="lazy" /></p>
+<h3 data-number="4.1.4" id="sec-3_arch_pipe-27"><span
+class="book-secnum">4.1.4 </span>Criteri di misura delle
+prestazioni</h3>
+<p>Le considerazioni precedenti riguardanti gli stalli portano a
+definire alcune metriche per misurare le prestazioni di un’architettura
+pipeline; la prima è la <em>latenza</em>:</p>
+<aside class="book-callout book-callout-definition"><div class="book-callout-title">latenza</div><div class="book-callout-body">
+<p>La <strong>latenza di esecuzione</strong> <span
+class="math inline">\lambda</span> di un’istruzione è il numero di cicli
+che bisogna attendere per il completamento dell’istruzione stessa ovvero
+dalla sua fase di fetch alla sua fase di write back. Data una sequenza
+<span class="math inline">L</span> di istruzioni, definiamo la latenza
+totale <span class="math inline">\lambda_L</span> come il numero totale
+di cicli di clock che intercorrono fra lo stadio di fetch della prima
+istruzione di <span class="math inline">L</span> e lo stadio di
+write-back dell’ultima istruzione di <span
+class="math inline">L</span>.</p>
+<p>Ad esempio, in questa sequenza <span class="math inline">L</span> di
+3 istruzioni:</p>
+<p><img src="assets/expipe6-pipe-sim-complete.c48448a1.svg"
+id="fig-expipe6-pipe-sim-complete-2" loading="lazy" /></p>
+<p>la latenza <span class="math inline">\lambda_L</span> è di 9
+cicli.</p>
+<p>Per una sequenza <span class="math inline">L</span> di <span
+class="math inline">c_L</span> istruzioni in cui non ci sono stalli
+(ovvero <em>ideale</em>), si avrebbe <span class="math inline">\lambda_L
+= c_L + 4</span> poiché bisogna aspettare che la pipeline si svuoti
+eseguendo tutte le istruzioni.</p>
+</div></aside>
+<p>La seconda è i <em>cicli per istruzione</em>:</p>
+<aside class="book-callout book-callout-definition"><div class="book-callout-title">cicli per istruzione</div><div class="book-callout-body">
+<p>Per una sequenza <span class="math inline">L</span> di istruzioni i
+cicli per istruzione sono calcolabili come:</p>
+<p><span class="math display">
+\pi_L= \frac{\lambda_L}{c_L}
+</span></p>
+<p>dove, come sopra, <span class="math inline">c_L</span> è il numero di
+istruzioni nella sequenza.</p>
+<p>Si prenda ad esempio la sequenza:</p>
+<p><img src="assets/expipe6-pipe-sim-complete.c48448a1.svg"
+id="fig-expipe6-pipe-sim-complete-3" loading="lazy" /></p>
+<p>In questo caso impieghiamo 9 cicli per 3 istruzioni ovvero: <span
+class="math inline">\pi \simeq 3</span>.</p>
+</div></aside>
+<p>La terza è il <em>throughput</em>:</p>
+<aside class="book-callout book-callout-definition"><div class="book-callout-title">throughput</div><div class="book-callout-body">
+<p>Il <strong>throughput</strong> di esecuzione di una sequenza <span
+class="math inline">\tau_L</span> è il numero di istruzioni eseguite per
+unità di tempo e viene misurato in istruzioni al secondo. Esso è pari
+a:</p>
+<p><span class="math display">
+\tau_L = f_c / \pi_L
+</span></p>
+<p>dove <span class="math inline">f_c</span> è la frequenza del clock.
+Siccome per le architetture moderne questo numero può essere alto, si
+preferisce normalizzare per milioni o miliardi di istruzioni:</p>
+<p><span class="math display">
+\tau_L = f_c/(\pi_L * 10^6) ~~
+\textrm{[MIPS]}
+</span></p>
+<p>o</p>
+<p><span class="math display">
+\tau_L = f_c/(\pi_L * 10^9) ~~ \textrm{[GIPS]}
+</span></p>
+<p>Si prenda ad esempio la seguente sequenza, considerando <span
+class="math inline">f_c = 600MHz</span>:</p>
+<p><img src="assets/expipe6-pipe-sim-complete.c48448a1.svg"
+id="fig-expipe6-pipe-sim-complete-4" loading="lazy" /></p>
+<p>In questo caso il throughput puntuale <span
+class="math inline">\tau_L</span> misurato in MIPS è:</p>
+<p><span class="math display">
+\tau_L = 600 * 10^6 / (3*10^6) \simeq 200~\textrm{[MIPS]}
+</span></p>
+<p>Infine, se il processore è dotato di unità per il calcolo con la
+virgola (floating point unit) si parla di throughput in termini di
+<em>floating point operations per second</em> (FLOPS). Tuttavia, in
+questo corso assumeremo di avere a che fare solo con operazioni su
+numeri interi.</p>
+</div></aside>
+<p>In generale, quando <span class="math inline">L</span> è grande, si
+suole parlare di <em>cicli per istruzione</em> <span
+class="math inline">\pi_L</span> e throughput <span
+class="math inline">\tau_L</span> <em>asintotici</em> (in contrasto con
+<em>puntuali</em>). I cicli per istruzione asintotici per una sequenza
+di istruzioni senza stalli hanno una forma semplice, perché i 4 cicli
+persi per il completamento delle istruzioni della pipeline diventano non
+significanti:</p>
+<p><span class="math display">
+\pi_L = \lim_{|L| \rightarrow \infty} \frac{c_L + 4}{c_L} = 1
+</span></p>
+<p>Il throughput asintotico <span class="math inline">\tau_L</span> per
+tale sequenza sarebbe pari alla frequenza <span
+class="math inline">f_c</span>. Questo significa che un RISC-V a 600MHz,
+quando non ci sono stalli, può arrivare a 600MIPS.</p>
+<p>Tuttavia, come vedremo esso può essere radicalmente inferiore;
+supponiamo infatti di considerare il loop con <span
+class="math inline">n=2</span> istruzioni:</p>
+<pre class="asm"><code>loop:
+add x2, x9, x10
+beq x2, x1, loop</code></pre>
+<p>su una architettura pipeline con forwarding e con ottimizzazione del
+branch e ipotizziamo che vi sia un numero grande <span
+class="math inline">I</span> di iterazioni dello stesso. La simulazione
+produrrebbe (mostriamo solo le prime 3 iterazioni):</p>
+<p><img src="assets/expipe14-pipe-sim-complete.73af30b9.svg"
+id="fig-expipe14-pipe-sim-complete" loading="lazy" /></p>
+<p>Osserviamo che il numero di istruzioni eseguite sarà <span
+class="math inline">c_L = n \times I</span> mentre la latenza <span
+class="math inline">\lambda_L</span> sarà determinata dal numero di
+iterazioni <span class="math inline">I</span>, dal numero di istruzioni
+per iterazione <span class="math inline">n</span> (che in questo caso è
+2) e dal numero di stalli per iterazione <span
+class="math inline">s</span> che, in questo caso, è 2:</p>
+<ul>
+<li>cicli persi per le dipendenze dei dati: 1;</li>
+<li>cicli persi per il calcolo del branch: 1.</li>
+</ul>
+<p>Ai fini del calcolo asintotico, la latenza si può approssimare
+con:</p>
+<p><span class="math display">
+\lambda_L = c_L + s \times I + 4 = n \times I + s \times I + 4
+</span></p>
+<p>quindi i cicli per istruzione <span class="math inline">\pi_L</span>
+saranno:</p>
+<p><span class="math display">
+\pi_L = \lim_{|I| \rightarrow \infty} \frac{2 \times I + 2 \times I +
+4}{2 \times I} \simeq 2
+</span></p>
+<p>con un effetto drastico sul throughput che diventerebbe <span
+class="math inline">\frac{f_c}{2}</span>. Ovvero, per un RISC-V a 600MHz
+si avrebbero circa 300 MIPS invece che 600.</p>
+<p>Il fatto che vi siano stalli o meno nella stessa sequenza di
+istruzioni dipende dalla presenza o meno di ottimizzazioni
+architetturali quali il forwarding e/o l’anticipazione del branch allo
+stadio di decode. Per confrontare tali configurazioni è utile definire
+il concetto di speedup:</p>
+<aside class="book-callout book-callout-definition"><div class="book-callout-title">speedup</div><div class="book-callout-body">
+<p>Data una sequenza di istruzioni <span class="math inline">L</span> e
+due configurazioni di architetture, definiamo come
+<strong>speedup</strong> <span class="math inline">\sigma_{2,1}</span>
+della configurazione 2 sulla configurazione 1 la percentuale:</p>
+<p><span class="math display">
+\sigma_{2,1} = \frac{\lambda_{1,L} f_{c2}}{\lambda_{2,L} f_{c1}} - 1
+</span></p>
+<p>Se le due configurazioni hanno la stessa frequenza di clock,
+allora:</p>
+<p><span class="math display">
+\sigma_{2,1} = \frac{\pi_{1,L}}{\pi_{2,L}} - 1
+</span></p>
+</div></aside>
+<section id="footnotes" class="footnotes footnotes-end-of-document"
+role="doc-endnotes">
+<hr />
+<ol>
+<li id="fn1"><p>Una metafora per il datapath è la rete ferroviaria di un
+paese che viene riconfigurata periodicamente da uno o più controllori
+del traffico per i treni correntemente in circolazione.<a href="#fnref1"
+class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn2"><p>Nella maggioranza dei casi, quando non si hanno
+istruzioni di branch, sappiamo che l’indirizzo dell’istruzione
+successiva è sempre <code>PC+4</code>. Vedremo come gestire i branch fra
+poco.<a href="#fnref2" class="footnote-back"
+role="doc-backlink">↩︎</a></p></li>
+<li id="fn3"><p>Ovvero leggere effettivamente i registri aggiornati e
+scrivere nel registro interstadio D/E.<a href="#fnref3"
+class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn4"><p>In realtà è possibile evitare lo spreco delle nop con
+istruzioni che, eseguite incondizionatamente, fanno del lavoro
+effettivo.<a href="#fnref4" class="footnote-back"
+role="doc-backlink">↩︎</a></p></li>
+<li id="fn5"><p>Se il branch non fosse stato preso, non ci sarebbero
+stati cicli di clock persi.<a href="#fnref5" class="footnote-back"
+role="doc-backlink">↩︎</a></p></li>
+</ol>
+</section>

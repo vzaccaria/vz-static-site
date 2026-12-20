@@ -1,0 +1,4254 @@
+<h1 data-number="2" id="part-2"><span class="book-secnum">Parte 2 ·
+</span>Principi di logica digitale</h1>
+<p>Con il termine <em>digitale</em> si intende un sistema matematico
+dove le quantità su cui opera possono assumere solo un numero finito di
+valori discreti; in questo corso, come nei calcolatori moderni, ci
+limitiamo al caso <em>binario</em>, in cui i valori sono due. A seconda
+del campo di utilizzo di tali sistemi, questi due valori possono essere
+chiamati <em>0</em> e <em>1</em> oppure <em>falso</em> e <em>vero;</em>
+una quantità che può assumere un valore in questo insieme è chiamata
+<em>bit</em>, abbreviazione di <em>binary digit</em> (cifra
+binaria).</p>
+<p>I primi a studiare insiemi di due valori e le leggi che governano la
+loro combinazione furono i logici matematici<a href="#fn1"
+class="footnote-ref" id="fnref1"
+role="doc-noteref"><sup>1</sup></a>.</p>
+<p>Per tale motivo così come diciamo che la radice di due appartiene ai
+reali</p>
+<p><span class="math display">
+\sqrt{2} \in \mathbb{R}
+</span></p>
+<p>i valori <em>vero</em> e <em>falso</em> appartengono all’insieme dei
+valori <em>logici</em> <span class="math inline">\mathbb{B}</span>:</p>
+<p><span class="math display">
+\mathbb{B} = \{ \textrm{falso}, \textrm{vero} \}
+</span></p>
+<p>Si usa il nome <span class="math inline">\mathbb{B}</span> (insieme
+Booleano) per motivi derivanti dalle scoperte di George Boole (1815 -
+1864) nel campo della logica.</p>
+<p>In particolare, fu il primo a codificare <em>vero</em> con il valore
+numerico 1 e <em>falso</em> con il valore numerico 0<a href="#fn2"
+class="footnote-ref" id="fnref2" role="doc-noteref"><sup>2</sup></a>. Da
+qui in poi, quindi assumeremo</p>
+<p><span class="math display">
+\mathbb{B} = \{ 0, 1 \}
+</span></p>
+<p>Con <em>logica digitale</em> si intende lo studio di come la logica è
+usata nei dispositivi digitali per portare a termine un calcolo,
+tipicamente espresso sotto forma di <em>funzione logica</em> che al
+valore di <span class="math inline">n</span> bit in <em>ingresso</em>
+associa il valore di <span class="math inline">m</span> bit in
+<em>uscita</em>. Una generica funzione <span
+class="math inline">f</span> di questo tipo è indicata con la seguente
+notazione:</p>
+<p><span class="math display">
+f: \mathbb{B}^n \rightarrow \mathbb{B}^m
+</span></p>
+<p>Vedremo che esistono diversi modi per rappresentare (e maneggiare)
+queste funzioni, ma non solo; è possibile organizzare tali funzioni in
+due categorie, ovvero:</p>
+<ul>
+<li><p><em>funzioni combinatorie</em>; il calcolo delle <span
+class="math inline">m</span> uscite all’istante <span
+class="math inline">t</span> dipende solo dai valori degli <span
+class="math inline">n</span> ingressi all’istante <span
+class="math inline">t</span>.</p></li>
+<li><p><em>funzioni sequenziali</em>; il calcolo delle <span
+class="math inline">m</span> uscite all’istante <span
+class="math inline">t</span> dipende dai valori degli <span
+class="math inline">n</span> ingressi negli istanti <span
+class="math inline">t, t-1, \ldots</span>, cioè in generale dall’intera
+storia degli ingressi, riassunta da uno <em>stato</em> conservato in
+elementi di <em>memoria</em>. Vedremo che queste possono essere
+realizzate a partire da funzioni combinatorie e da particolari tecniche
+che fanno uso di retroazione ed elementi di memoria.</p></li>
+</ul>
+<p>Perché ci interessano tanto queste funzioni? Perché sono la base dei
+componenti fondamentali di un processore. Anche se ancora non conosciamo
+il significato dei blocchi mostrati in figura (e senza spoilerare il
+resto del corso), iniziamo a familiarizzarci con i loro nomi. Alcuni dei
+blocchi di calcolo aritmetico ALU e di instradamento dei dati
+(multiplexer) così come di decodifica delle istruzioni (control unit)
+sono funzioni combinatorie, mentre fra le funzioni sequenziali troviamo
+sia le componenti di memoria di un processore (registri) che alcuni
+blocchi che regolano il cadenzamento dell’accesso alla memoria e alle
+risorse condivise (macchine a stati):</p>
+<p><img
+src="assets/b9216fed4a1b321712320db9b08ae4ab4baccd5b31ab5399d784d9af715b0a6d.2c095fdc.svg"
+loading="lazy" /></p>
+<h2 data-number="2.1" id="sec-1_rl_fc-1"><span class="book-secnum">2.1
+</span>Funzioni combinatorie</h2>
+<h3 data-number="2.1.1" id="sec-1_rl_fc-2"><span
+class="book-secnum">2.1.1 </span>Introduzione</h3>
+<p>In questa parte analizzeremo le modalità con cui:</p>
+<ul>
+<li>esprimere una funzione logica combinatoria</li>
+<li>valutare il costo di implementazione della stessa</li>
+<li>minimizzare tale costo attraverso algoritmi consolidati</li>
+</ul>
+<h3 data-number="2.1.2" id="sec-1_rl_fc-3"><span
+class="book-secnum">2.1.2 </span>Rappresentazione di funzioni
+combinatorie</h3>
+<p>La rappresentazione della stessa funzione combinatoria può variare a
+seconda di ciò a cui siamo interessati. La rappresentazione tabellare dà
+una visione dettagliata del comportamento della funzione per ciascun
+input, mentre quella funzionale e a rete logica danno informazioni sulla
+struttura dell’implementazione. Da ultima, la rappresentazione algebrica
+è più comoda delle altre per operazioni di minimizzazione (della quale
+si parlerà nel dettaglio più avanti).</p>
+<h4 data-number="2.1.2.1" id="sec-1_rl_fc-4"><span
+class="book-secnum">2.1.2.1 </span>Rappresentazione tabellare</h4>
+<p>Anche detta ‘tabella della verità’, questa rappresentazione elenca
+tutte le combinazioni dei valori di ingresso e il corrispondente valore
+della funzione.</p>
+<p>In generale, la tabella di verità di una funzione a <span
+class="math inline">n</span> ingressi ha <span
+class="math inline">2^n</span> righe, che corrispondono a tutte le
+possibili configurazioni di ingresso. La tabella di verità ha due
+“gruppi” di colonne:</p>
+<ul>
+<li>colonne degli ingressi, le cui righe contengono tutte le
+combinazioni di valori delle variabili della funzione</li>
+<li>colonna dell’uscita, che riporta i corrispondenti valori assunti
+dalla funzione</li>
+</ul>
+<p>La convenzione che si usa per elencare tutte le combinazioni degli
+<span class="math inline">n</span> ingressi di una funzione è quella di
+partire da una combinazione di tutti 0 e far variare l’ultimo parametro
+ad ogni riga, il penultimo ad ogni due righe e così via. Ad esempio per
+rappresentare una funzione <span class="math inline">f</span> con tre
+parametri <span class="math inline">a,b,c</span> useremmo una tabella
+con quattro colonne:</p>
+<table>
+<thead>
+<tr>
+<th><span class="math inline">a</span></th>
+<th><span class="math inline">b</span></th>
+<th><span class="math inline">c</span></th>
+<th style="text-align: center;"><span
+class="math inline">f(a,b,c)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td style="text-align: center;">…</td>
+</tr>
+<tr>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td style="text-align: center;">…</td>
+</tr>
+<tr>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+<td style="text-align: center;">…</td>
+</tr>
+<tr>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+<td style="text-align: center;">…</td>
+</tr>
+<tr>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td style="text-align: center;">…</td>
+</tr>
+<tr>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+<td style="text-align: center;">…</td>
+</tr>
+<tr>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td style="text-align: center;">…</td>
+</tr>
+<tr>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+<td style="text-align: center;">…</td>
+</tr>
+</tbody>
+</table>
+<aside class="book-callout book-callout-remark"><div class="book-callout-title">remark</div><div class="book-callout-body">
+<p>La combinazione di valori binari delle variabili in ingresso è
+esattamente la <strong>rappresentazione binaria dell’indice</strong>
+della riga corrispondente, ove intendiamo che gli indici partono da 0
+(e.g., la prima riga ha indice 0, la seconda indice 1 e così via). Si
+ricorda che la <strong>rappresentazione binaria di un numero <span
+class="math inline">x</span> su <span class="math inline">n</span>
+bit</strong> è una sequenza di <span class="math inline">n</span> bit
+<span class="math inline">b_i</span> tali per cui:</p>
+<p><span class="math display">
+x = \sum_{i=0}^{n-1}
+b_{n-i-1} 2^i
+</span></p>
+<p>Ad esempio, il numero 3 è rappresentabile dai bit <span
+class="math inline">(b_0, b_1, b_2) = (0,1,1)</span> poiché</p>
+<p><span class="math display">
+3 = b_2 \cdot 2^0 + b_1 \cdot 2^1 + b_0 \cdot 2^2 = 1
+\cdot 1 + 1 \cdot 2 + 0 \cdot 4
+</span></p>
+</div></aside>
+<p>Esistono delle funzioni logiche fondamentali per la costruzione di
+circuiti complessi e che presenteremo sfruttando il formalismo della
+tabella della verità. La prima funzione combinatoria che introduciamo è
+chiamata <span class="math inline">\text{AND}</span>; questa prende due
+bit in ingresso e ne calcola uno solo in uscita<a href="#fn3"
+class="footnote-ref" id="fnref3"
+role="doc-noteref"><sup>3</sup></a>:</p>
+<p><span class="math display">
+\text{AND}: \mathbb{B}^2 \rightarrow \mathbb{B}
+</span></p>
+<p>Supponiamo di dare il nome <span class="math inline">a</span> e <span
+class="math inline">b</span> ai due parametri in ingresso della
+funzione. La forma tabellare avrà le prime due colonne associate ai
+valori degli ingressi e la terza associata al valore della (singola)
+uscita.</p>
+<table>
+<thead>
+<tr>
+<th><span class="math inline">a</span></th>
+<th><span class="math inline">b</span></th>
+<th style="text-align: center;"><span
+class="math inline">\text{AND}(a,b)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>0</td>
+<td style="text-align: center;">0</td>
+</tr>
+<tr>
+<td>0</td>
+<td>1</td>
+<td style="text-align: center;">0</td>
+</tr>
+<tr>
+<td>1</td>
+<td>0</td>
+<td style="text-align: center;">0</td>
+</tr>
+<tr>
+<td>1</td>
+<td>1</td>
+<td style="text-align: center;">1</td>
+</tr>
+</tbody>
+</table>
+<p>Come si vede dalla tabella, solo quando i due parametri in ingresso
+valgono esattamente 1 (vero) allora anche <span
+class="math inline">\text{AND}(a,b)</span> vale 1. Talvolta l’uso di
+questa funzione viene rappresentato in una delle seguenti forme
+infisse:</p>
+<p><span class="math display">
+a ~\text{AND} ~b ~~~~~ a \wedge b ~~~~~ a \cdot b ~~~~~ ab ~~~~~
+a~\&amp;\&amp;~b
+</span></p>
+<p>che stanno ad indicare che <span
+class="math inline">\text{AND}</span> è un <em>operatore logico</em>
+(simile alla moltiplicazione, per motivi che vedremo più avanti). È
+possibile generalizzare la definizione di <span
+class="math inline">\text{AND}</span> ad <span
+class="math inline">n</span> bit. Ad esempio un <span
+class="math inline">\text{AND}</span> su tre bit sarà caratterizzato
+dalla seguente tabella della verità</p>
+<table>
+<thead>
+<tr>
+<th><span class="math inline">a</span></th>
+<th><span class="math inline">b</span></th>
+<th><span class="math inline">c</span></th>
+<th style="text-align: center;"><span
+class="math inline">\text{AND}(a,b,c)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td style="text-align: center;">0</td>
+</tr>
+<tr>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td style="text-align: center;">0</td>
+</tr>
+<tr>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+<td style="text-align: center;">0</td>
+</tr>
+<tr>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+<td style="text-align: center;">0</td>
+</tr>
+<tr>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td style="text-align: center;">0</td>
+</tr>
+<tr>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+<td style="text-align: center;">0</td>
+</tr>
+<tr>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td style="text-align: center;">0</td>
+</tr>
+<tr>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+<td style="text-align: center;">1</td>
+</tr>
+</tbody>
+</table>
+<p>Ovvero vale 1 quando tutti gli <span class="math inline">n</span> bit
+in ingresso valgono 1.</p>
+<p>La seconda funzione logica elementare che vediamo è il <span
+class="math inline">\text{NOT}</span>; questa funzione, anch’essa un
+operatore logico, riceve un solo parametro in ingresso:</p>
+<p><span class="math display">
+\text{NOT}: \mathbb{B} \rightarrow \mathbb{B}
+</span></p>
+<p>invertendolo come mostrato nella sua tabella della verità:</p>
+<table>
+<thead>
+<tr>
+<th><span class="math inline">a</span></th>
+<th style="text-align: center;"><span
+class="math inline">\text{NOT}(a)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td style="text-align: center;">1</td>
+</tr>
+<tr>
+<td>1</td>
+<td style="text-align: center;">0</td>
+</tr>
+</tbody>
+</table>
+<p>Anche in questo caso, esistono forme alternative per la sua
+rappresentazione:</p>
+<p><span class="math display">
+\text{NOT}~a ~~~~~ !a ~~~~~ \neg a ~~~~~ \overline{a}
+</span></p>
+<p>Il terzo operatore logico che vediamo è l’operatore <span
+class="math inline">\text{OR}</span></p>
+<p><span class="math display">
+\text{OR}: \mathbb{B}^2 \rightarrow \mathbb{B}
+</span></p>
+<p>che ha la seguente tabella della verità:</p>
+<table>
+<thead>
+<tr>
+<th><span class="math inline">a</span></th>
+<th><span class="math inline">b</span></th>
+<th style="text-align: center;"><span
+class="math inline">\text{OR}(a,b)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>0</td>
+<td style="text-align: center;">0</td>
+</tr>
+<tr>
+<td>0</td>
+<td>1</td>
+<td style="text-align: center;">1</td>
+</tr>
+<tr>
+<td>1</td>
+<td>0</td>
+<td style="text-align: center;">1</td>
+</tr>
+<tr>
+<td>1</td>
+<td>1</td>
+<td style="text-align: center;">1</td>
+</tr>
+</tbody>
+</table>
+<p>Con le seguenti rappresentazioni alternative:</p>
+<p><span class="math display">
+a ~ \text{OR} ~b ~~~~~ a \vee b ~~~~~ a + b ~~~~~ a~\vert\vert~b
+</span></p>
+<p>Anche l’operatore <span class="math inline">\text{OR}</span> è
+generalizzabile su <span class="math inline">n</span> bit; il bit in
+uscita varrà 1 se almeno uno degli <span class="math inline">n</span>
+bit in ingresso è a 1.</p>
+<p>Le funzioni combinatorie possono avere anche più uscite; una funzione
+<span class="math inline">f</span> da <span class="math inline">n</span>
+bit in ingresso ad <span class="math inline">m</span> bit in uscita</p>
+<p><span class="math display">
+f: \mathbb{B}^{n} \rightarrow \mathbb{B}^{m}
+</span></p>
+<p>avrà una tabella della verità di <span class="math inline">2^n</span>
+righe e <span class="math inline">n+m</span> colonne.</p>
+<p>Ad esempio, questa è la tabella della verità di una funzione <span
+class="math inline">\mathbb{B}^{2} \rightarrow
+\mathbb{B}^{2}</span>:</p>
+<table>
+<thead>
+<tr>
+<th><span class="math inline">a</span></th>
+<th><span class="math inline">b</span></th>
+<th><span class="math inline">f_1</span></th>
+<th><span class="math inline">f_2</span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+</tr>
+<tr>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+</tr>
+</tbody>
+</table>
+<p>dove abbiamo usato una colonna differente per ciascuna uscita della
+funzione.</p>
+<h4 data-number="2.1.2.2" id="sec-1_rl_fc-5"><span
+class="book-secnum">2.1.2.2 </span>Rappresentazione funzionale</h4>
+<p>Per creare funzioni arbitrariamente complesse si compongono le
+funzioni elementari sfruttando la <em>composizione matematica di
+funzioni</em><a href="#fn4" class="footnote-ref" id="fnref4"
+role="doc-noteref"><sup>4</sup></a>. Anche queste funzioni composite
+possono essere rappresentate in termini di tabella della verità i cui
+valori, ovviamente, dipenderanno da come sono state composte le funzioni
+semplici.</p>
+<p>Come esempio consideriamo la funzione <span
+class="math inline">\text{NAND}: \mathbb{B}^2 \rightarrow
+\mathbb{B}</span> la cui espressione, a partire dagli operatori logici
+introdotti precedentemente, è:</p>
+<p><span class="math display">
+\text{NAND}(a,b) := \text{NOT}(\text{AND}(a,b))
+</span></p>
+<p>La sua tabella della verità viene calcolata negando il valore
+intermedio <span class="math inline">\text{AND}(a,b)</span> ed è la
+seguente (mostriamo in grigio il passo intermedio che comunque non
+farebbe parte della tabella della verità):</p>
+<table>
+<thead>
+<tr>
+<th><span class="math inline">a</span></th>
+<th><span class="math inline">b</span></th>
+<th style="text-align: center;"><span
+class="math inline">\color{gray}{\text{AND}(a,b)}</span></th>
+<th style="text-align: center;"><span
+class="math inline">\text{NOT}(\text{AND}(a,b))</span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>0</td>
+<td style="text-align: center;"><span
+class="math inline">\color{gray}{0}</span></td>
+<td style="text-align: center;">1</td>
+</tr>
+<tr>
+<td>0</td>
+<td>1</td>
+<td style="text-align: center;"><span
+class="math inline">\color{gray}{0}</span></td>
+<td style="text-align: center;">1</td>
+</tr>
+<tr>
+<td>1</td>
+<td>0</td>
+<td style="text-align: center;"><span
+class="math inline">\color{gray}{0}</span></td>
+<td style="text-align: center;">1</td>
+</tr>
+<tr>
+<td>1</td>
+<td>1</td>
+<td style="text-align: center;"><span
+class="math inline">\color{gray}{1}</span></td>
+<td style="text-align: center;">0</td>
+</tr>
+</tbody>
+</table>
+<aside class="book-callout book-callout-exercise"><div class="book-callout-title">exercise</div><div class="book-callout-body">
+<p>Ricavare la tabella della verità della funzione <span
+class="math inline">\text{NOR}</span> definita come <span
+class="math inline">\text{NOR}(a, b) : =
+\operatorname{NOT}\left(\operatorname{OR}\left(a,
+b\right)\right)</span></p>
+<table>
+<thead>
+<tr>
+<th><span class="math inline">a</span></th>
+<th><span class="math inline">b</span></th>
+<th><span class="math inline">\color{gray}{\text{OR}(a,b)}</span></th>
+<th><span class="math inline">\text{NOT}(\text{OR}(a,b))</span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>0</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>0</td>
+<td>1</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>1</td>
+<td>0</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>1</td>
+<td>1</td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<details class="book-callout book-callout-solution"><summary>Soluzione:</summary><div class="book-callout-body">
+<table>
+<thead>
+<tr>
+<th><span class="math inline">a</span></th>
+<th><span class="math inline">b</span></th>
+<th><span class="math inline">\color{gray}{\text{OR}(a,b)}</span></th>
+<th><span class="math inline">\text{NOT}(\text{OR}(a,b))</span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>0</td>
+<td><span class="math inline">\color{gray}{0}</span></td>
+<td>1</td>
+</tr>
+<tr>
+<td>0</td>
+<td>1</td>
+<td><span class="math inline">\color{gray}{1}</span></td>
+<td>0</td>
+</tr>
+<tr>
+<td>1</td>
+<td>0</td>
+<td><span class="math inline">\color{gray}{1}</span></td>
+<td>0</td>
+</tr>
+<tr>
+<td>1</td>
+<td>1</td>
+<td><span class="math inline">\color{gray}{1}</span></td>
+<td>0</td>
+</tr>
+</tbody>
+</table>
+</div></details>
+</div></aside>
+<aside class="book-callout book-callout-exercise"><div class="book-callout-title">exercise</div><div class="book-callout-body">
+<p>Ricavare la tabella della verità della funzione di <span
+class="math inline">\text{OR}</span> esclusivo, definita come <span
+class="math inline">\text{XOR}(a, b) : =
+\operatorname{OR}\left(\operatorname{AND}\left(\operatorname{NOT}\left(a\right),
+b\right), \operatorname{AND}\left(a,
+\operatorname{NOT}\left(b\right)\right)\right)</span></p>
+<table>
+<thead>
+<tr>
+<th><span class="math inline">a</span></th>
+<th><span class="math inline">b</span></th>
+<th><span class="math inline">\color{gray}{\text{NOT}(a)}</span></th>
+<th><span class="math inline">\color{gray}{\text{NOT}(b)}</span></th>
+<th><span
+class="math inline">\color{gray}{\text{AND}(\text{NOT}(a),b)}</span></th>
+<th><span
+class="math inline">\color{gray}{\text{AND}(a,\text{NOT}(b))}</span></th>
+<th><span class="math inline">\text{XOR}(a,b)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>0</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>0</td>
+<td>1</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>1</td>
+<td>0</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>1</td>
+<td>1</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<details class="book-callout book-callout-solution"><summary>Soluzione:</summary><div class="book-callout-body">
+<table>
+<thead>
+<tr>
+<th><span class="math inline">a</span></th>
+<th><span class="math inline">b</span></th>
+<th><span class="math inline">\color{gray}{\text{NOT}(a)}</span></th>
+<th><span class="math inline">\color{gray}{\text{NOT}(b)}</span></th>
+<th><span
+class="math inline">\color{gray}{\text{AND}(\text{NOT}(a),b)}</span></th>
+<th><span
+class="math inline">\color{gray}{\text{AND}(a,\text{NOT}(b))}</span></th>
+<th><span class="math inline">\text{XOR}(a,b)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>0</td>
+<td><span class="math inline">\color{gray}{1}</span></td>
+<td><span class="math inline">\color{gray}{1}</span></td>
+<td><span class="math inline">\color{gray}{0}</span></td>
+<td><span class="math inline">\color{gray}{0}</span></td>
+<td>0</td>
+</tr>
+<tr>
+<td>0</td>
+<td>1</td>
+<td><span class="math inline">\color{gray}{1}</span></td>
+<td><span class="math inline">\color{gray}{0}</span></td>
+<td><span class="math inline">\color{gray}{1}</span></td>
+<td><span class="math inline">\color{gray}{0}</span></td>
+<td>1</td>
+</tr>
+<tr>
+<td>1</td>
+<td>0</td>
+<td><span class="math inline">\color{gray}{0}</span></td>
+<td><span class="math inline">\color{gray}{1}</span></td>
+<td><span class="math inline">\color{gray}{0}</span></td>
+<td><span class="math inline">\color{gray}{1}</span></td>
+<td>1</td>
+</tr>
+<tr>
+<td>1</td>
+<td>1</td>
+<td><span class="math inline">\color{gray}{0}</span></td>
+<td><span class="math inline">\color{gray}{0}</span></td>
+<td><span class="math inline">\color{gray}{0}</span></td>
+<td><span class="math inline">\color{gray}{0}</span></td>
+<td>0</td>
+</tr>
+</tbody>
+</table>
+</div></details>
+</div></aside>
+<h4 data-number="2.1.2.3" id="sec-1_rl_fc-6"><span
+class="book-secnum">2.1.2.3 </span>Rappresentazione algebrica</h4>
+<p>Si può notare come la notazione puramente funzionale adottata risulti
+verbosa e che anche la tabella della verità, a meno di avere poche
+variabili in ingresso, sia uno strumento poco efficace.</p>
+<p>Un primo passo per risolvere questo problema è osservare che, in
+generale, tutte le funzioni si possono descrivere come espressioni che
+fanno uso degli operatori elementari descritti prima; una volta
+conosciuta la loro funzionalità possiamo usarli come mattoncini del lego
+per costruire funzioni complesse.</p>
+<p>La notazione infissa</p>
+<p><span class="math display">
+\text{AND}(a,b) =
+ab, \text{OR}(a,b) = a+b, \text{NOT}(a) = \bar{a}
+</span></p>
+<p>alleggerisce notevolmente la scrittura. Ad esempio, la funzione <span
+class="math inline">\text{XOR}(a,b)</span> in notazione infissa
+risulta:</p>
+<p><span class="math display">
+\text{XOR}(a,b) := \bar{a}b + a\bar{b}
+</span></p>
+<p>che è esattamente uguale a</p>
+<p><span class="math display">
+\text{XOR}(a,b) : =
+\text{OR}(\text{AND}(\text{NOT}(a),b),\text{AND}(a,\text{NOT}(b)))
+</span></p>
+<p>ma più leggibile; inoltre, essendo univoca, essa può sostituire una
+tabella della verità.</p>
+<p>Gli <em>operatori elementari</em> <span
+class="math inline">\text{AND}, \text{OR}, \text{NOT}</span> non hanno
+solo una funzione estetica; con i valori dell’insieme <span
+class="math inline">\mathbb{B}</span> essi costituiscono una struttura
+matematica chiamata <em>algebra Booleana<a href="#fn5"
+class="footnote-ref" id="fnref5"
+role="doc-noteref"><sup>5</sup></a></em>. È per questo che le
+espressioni come <span class="math inline">\text{XOR} :=
+\bar{a}b+a\bar{b}</span> sono chiamate <em>espressioni
+algebriche</em>.</p>
+<p>Usare l’algebra Booleana permette di</p>
+<ol type="1">
+<li><p>descrivere in maniera univoca una funzione attraverso una
+notazione più semplice (che compone gli operatori in espressioni più
+complesse)</p></li>
+<li><p>applicare una serie di equivalenze per rendere ancora più snella
+la rappresentazione stessa.</p></li>
+</ol>
+<p>Le equivalenze di cui parliamo sono le seguenti (verificabili
+attraverso le tabelle di verità introdotte prima; si noti la
+similitudine con l’anello degli interi <span
+class="math inline">\mathbb{Z}</span>):</p>
+<table>
+<thead>
+<tr>
+<th>Nome proprietà</th>
+<th>Equivalenza</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Commutatività</td>
+<td><span class="math inline">a + b = b + a</span></td>
+</tr>
+<tr>
+<td></td>
+<td><span class="math inline">ab = ba</span></td>
+</tr>
+<tr>
+<td>Associatività</td>
+<td><span class="math inline">(a + b) + c = a + (b + c)</span></td>
+</tr>
+<tr>
+<td></td>
+<td><span class="math inline">(ab)c = a(bc)</span></td>
+</tr>
+<tr>
+<td>Distributività <span class="math inline">\text{AND}</span></td>
+<td><span class="math inline">a(b + c) = ab + ac</span></td>
+</tr>
+<tr>
+<td>Elementi neutri</td>
+<td><span class="math inline">a + 0 = a</span></td>
+</tr>
+<tr>
+<td></td>
+<td><span class="math inline">a \cdot 1 = a</span></td>
+</tr>
+<tr>
+<td>Annientamento</td>
+<td><span class="math inline">a \cdot 0 = 0</span></td>
+</tr>
+<tr>
+<td>Cancellazione</td>
+<td><span class="math inline">\overline{\bar{a}} = a</span></td>
+</tr>
+</tbody>
+</table>
+<p>e queste altre, di cui non esiste una corrispondenza con gli
+interi:</p>
+<table>
+<thead>
+<tr>
+<th>Nome proprietà</th>
+<th>Equivalenza</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Distributività <span class="math inline">\text{OR}</span></td>
+<td><span class="math inline">a + (b \cdot c) = (a + b)\cdot
+(a+c)</span></td>
+</tr>
+<tr>
+<td>Complemento</td>
+<td><span class="math inline">a + \bar{a} = 1</span></td>
+</tr>
+<tr>
+<td></td>
+<td><span class="math inline">a \cdot \bar{a} = 0</span></td>
+</tr>
+<tr>
+<td>Idempotenza</td>
+<td><span class="math inline">a \cdot a =a</span></td>
+</tr>
+<tr>
+<td></td>
+<td><span class="math inline">a+a = a</span></td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Nome proprietà</th>
+<th>Equivalenza</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Assorbimento</td>
+<td><span class="math inline">a+(a\cdot b) = a</span></td>
+</tr>
+<tr>
+<td></td>
+<td><span class="math inline">a\cdot(a+b) = a</span></td>
+</tr>
+<tr>
+<td>Leggi di DeMorgan</td>
+<td><span class="math inline">\overline{a\cdot b} = \bar{a} +
+\bar{b}</span></td>
+</tr>
+<tr>
+<td></td>
+<td><span class="math inline">\overline{a+b} = \bar{a} \cdot
+\bar{b}</span></td>
+</tr>
+</tbody>
+</table>
+<aside class="book-callout book-callout-definition"><div class="book-callout-title">Tautologia e Contraddizione</div><div class="book-callout-body">
+<p>Una espressione Booleana è una <strong>Tautologia</strong> se è
+sempre vera indipendentemente dal valore delle sue variabili. Una
+espressione Booleana è una <strong>Contraddizione</strong> se è sempre
+falsa, indipendentemente dal valore delle sue variabili.</p>
+</div></aside>
+<p>Le espressioni booleane godono del principio di dualità, che possiamo
+enunciare come segue.</p>
+<aside class="book-callout book-callout-theorem"><div class="book-callout-title">Dualità</div><div class="book-callout-body">
+<p>Data una proprietà valida associata ad una espressione Booleana, è
+valida anche la proprietà ottenuta scambiando <span
+class="math inline">\text{AND}</span> con <span
+class="math inline">\text{OR}</span> e 1 con 0 (e viceversa).</p>
+</div></aside>
+<p>Come esempio di dualità, prendiamo <span class="math inline">a + 0 =
+a</span> (elemento neutro). In base a questo principio è valido anche
+<span class="math inline">a \cdot 1 = a</span>. Molte delle proprietà
+espresse nelle tabelle sopra sono state ricavate per dualità, tra cui,
+ad esempio, una delle due leggi di DeMorgan.</p>
+<aside class="book-callout book-callout-remark"><div class="book-callout-title">remark</div><div class="book-callout-body">
+<p>Un <em>interruttore</em> è un filo conduttore che può essere aperto
+(la corrente non passa) oppure chiuso (la corrente passa). Un
+<em>circuito</em> di interruttori è un combinato disposto di
+interruttori interconnessi ed ha, anche esso, un ingresso ed un’uscita.
+A seconda dello stato degli interruttori, tale circuito può far passare
+corrente dall’ingresso verso l’uscita oppure no.</p>
+<p>L’algebra appena introdotta è chiamata anche <em>algebra degli
+interruttori</em> o <em>algebra di commutazione</em> per le seguenti
+corrispondenze:</p>
+<ul>
+<li><p>Ad ogni espressione algebrica in cui la negazione compare solo
+sulle variabili corrisponde un circuito con un interruttore per ogni
+occorrenza di variabile: l’AND corrisponde a interruttori in serie, l’OR
+a interruttori in parallelo.</p></li>
+<li><p>Per un determinato valore delle variabili, se immaginiamo di
+chiudere gli interruttori dei letterali che valgono 1 (quelli di <span
+class="math inline">x</span> quando <span
+class="math inline">x=1</span>, quelli di <span
+class="math inline">\bar{x}</span> quando <span
+class="math inline">x=0</span>) e di lasciare aperti gli altri, allora
+il circuito complessivo farà passare corrente se e solo se l’espressione
+algebrica è vera.</p></li>
+</ul>
+<p>Ad esempio, il circuito corrispondente all’OR logico <span
+class="math inline">(a+b)</span> di due variabili è il seguente (si noti
+che questo circuito è chiuso quando almeno uno dei due interruttori
+<span class="math inline">a</span> oppure <span
+class="math inline">b</span> è chiuso):</p>
+<p><img src="assets/fig-switch-or.dd6f6cb3.svg" id="fig-switch-or"
+loading="lazy" /></p>
+<p>Data questa corrispondenza notevole, possiamo anche dimostrare
+l’equivalenza di circuiti, ad esempio questi due circuiti sono
+equivalenti proprio perché lo sono le espressioni algebriche
+corrispondenti:</p>
+<p><img src="assets/fig-switch-and-dist.2dbe3c95.svg"
+id="fig-switch-and-dist" loading="lazy" /></p>
+</div></aside>
+<p>I tre operatori logici elementari <span
+class="math inline">\text{AND}, \text{OR}, \text{NOT}</span>
+costituiscono un insieme funzionalmente completo (cioè consentono di
+rappresentare una qualunque funzione Booleana), ma non è l’insieme più
+piccolo di operatori che ha questa caratteristica. Infatti, dalle leggi
+di DeMorgan sappiamo che:</p>
+<p><span class="math display">
+a + b = \overline{\bar{a} \cdot \bar{b}}
+</span></p>
+<p>quindi riusciamo ad esprimere l’operatore <span
+class="math inline">\text{OR}</span> in termini di <span
+class="math inline">\text{AND}, \text{NOT}</span>. La stessa cosa si può
+dire per <span class="math inline">\text{OR}, \text{NOT}</span>. In
+realtà, esiste un insieme ancora più piccolo di operatori che è
+universale; questo è costituito dal solo operatore <span
+class="math inline">\text{NAND}</span>, infatti attraverso di esso
+possiamo costruire <span class="math inline">\text{AND}, \text{OR},
+\text{NOT}</span> che a loro volta sono funzionalmente completi:</p>
+<ul>
+<li><span class="math inline">\text{NAND}(a, a) = \overline{a \cdot a} =
+\bar{a} = \text{NOT}(a)</span></li>
+<li><span class="math inline">\text{NAND}(\text{NAND}(a, b),
+\text{NAND}(a, b)) = \overline{\overline{ab}\cdot \overline{ab}} =
+\overline{\overline{ab}} = ab = \text{AND}(a,b)</span></li>
+<li><span class="math inline">\text{NAND}(\text{NAND}(a, a),
+\text{NAND}(b, b)) = \overline{\bar{a} \cdot \bar{b}} = a + b =
+\text{OR}(a,b)</span></li>
+</ul>
+<aside class="book-callout book-callout-definition"><div class="book-callout-title">Definizione</div><div class="book-callout-body">
+<p>L’operatore <span class="math inline">\text{NAND}</span> è un
+operatore che da solo è funzionalmente completo. Esso è definito
+operatore <strong>universale</strong>.</p>
+</div></aside>
+<aside class="book-callout book-callout-exercise"><div class="book-callout-title">exercise</div><div class="book-callout-body">
+<p>Dimostrare che anche l’operatore <span
+class="math inline">\text{NOR}</span> è universale.</p>
+</div></aside>
+<h4 data-number="2.1.2.4" id="sec-1_rl_fc-7"><span
+class="book-secnum">2.1.2.4 </span>Rappresentazione come rete
+logica</h4>
+<p>L’ultimo tipo di rappresentazione che vedremo è quello a <em>rete
+logica</em>. È un formato grafico (invece che matematico) che ricalca
+l’implementazione (circuito elettronico) che realizza tale funzione; in
+un certo senso è un linguaggio intermedio fra quello algebrico e la
+rappresentazione di basso livello (transistor) della funzione stessa. In
+esso si rappresentano gli operatori logici come scatole di particolare
+forma e fili che rappresentano le variabili in ingresso/uscita. In un
+particolare istante, ciascun filo è caratterizzato da un valore binario
+(tipicamente, una tensione elettrica) che riproduce il valore delle
+variabili stesse. Il risultante flusso di informazioni che attraversa il
+circuito ricalca il modo in cui voi calcolereste il risultato di una
+funzione a partire dalla sua espressione algebrica/funzionale.</p>
+<p>La funzione <span class="math inline">\text{AND}</span> è
+visualizzata come una scatola che prende due segnali Booleani <span
+class="math inline">a, b</span> in ingresso (alla sua sinistra) e
+produce un segnale in uscita in base alla sua tabella della verità (filo
+in uscita a destra).</p>
+<p><img src="assets/fig-and.64d12b3a.svg" id="fig-and"
+loading="lazy" /></p>
+<p>I simboli degli altri operatori elementari sono i seguenti:</p>
+<p><img src="assets/fig-not-or.1f49610a.svg" id="fig-not-or"
+loading="lazy" /></p>
+<p>Creare rappresentazioni di funzioni complesse, una volta conosciuta
+la rappresentazione funzionale, è immediato considerando che i risultati
+delle funzioni più interne diventano i valori in ingresso di quelle più
+esterne.</p>
+<p>Ad esempio per <span class="math inline">\text{NAND}(a,b) :=
+\text{NOT}(\text{AND}(a,b))</span> abbiamo che ai valori in ingresso
+<span class="math inline">a,b</span> viene prima applicato un <span
+class="math inline">\text{AND}</span> e poi, al suo risultato, un <span
+class="math inline">\text{NOT}</span>. Visualmente l’uscita dell’<span
+class="math inline">\text{AND}</span> viene connessa all’ingresso del
+<span class="math inline">\text{NOT}</span>:</p>
+<p><img src="assets/fig-nand.acd41214.svg" id="fig-nand"
+loading="lazy" /></p>
+<p>In generale, un <span class="math inline">\text{NOT}</span> in
+ingresso/uscita ad una porta viene collassato in un singolo cerchio
+(eliminando il triangolo). Quindi è possibile trovare il <span
+class="math inline">\text{NAND}</span> rappresentato in questo modo:</p>
+<p><img src="assets/fig-tikz-reti-logiche.47c7a3f4.svg"
+id="fig-tikz-reti-logiche" loading="lazy" /></p>
+<p>Come ulteriore esempio, il diagramma della rete logica rappresentante
+la funzione</p>
+<p><span class="math display">
+\text{XOR}(a,b) : =
+\text{OR}(\text{AND}(\text{NOT}(a),b),\text{AND}(a,\text{NOT}(b)))
+</span></p>
+<p>è il seguente:</p>
+<p><img src="assets/fig-xor.a96da626.svg" id="fig-xor"
+loading="lazy" /></p>
+<p>Si noti come il fatto di utilizzare più volte una variabile (ad es.
+<span class="math inline">a</span>) implica una duplicazione all’interno
+della rete. Si noti inoltre che non esistono
+<strong>retroazioni</strong>, ovvero cammini chiusi che, seguendo i fili
+dall’uscita di una porta verso gli ingressi delle porte successive,
+ritornano a una porta già attraversata; per questo la rete si può sempre
+disegnare con tutti i fili orientati da sinistra a destra. Questa è una
+particolarità delle reti logiche di funzioni puramente combinatorie. Il
+diagramma della rete logica di sopra mostra interconnessioni interne fra
+le uscite di alcune porte e le entrate di altre. Queste sono chiamate
+<strong>segnali interni</strong> e corrispondono a valori delle
+sottoespressioni della funzione logica stessa (indicate come etichette
+sugli archi). Infine, le uscite della funzione sono i segnali designati
+come suoi risultati: spesso sono uscite di porte non collegate ad altre
+porte, ma un’uscita può anche alimentare altre porte o coincidere
+direttamente con un ingresso.</p>
+<h5 data-number="2.1.2.4.1" id="sec-1_rl_fc-8"><span
+class="book-secnum">2.1.2.4.1 </span>Ricavare l’espressione Booleana dal
+diagramma logico</h5>
+<p>Da un diagramma logico, è possibile ricavare la corrispondente
+espressione algebrica Booleana; supponiamo di avere questo diagramma in
+cui sono etichettati i segnali intermedi e in cui usiamo una porta <span
+class="math inline">\text{OR}</span> a 3 ingressi:</p>
+<p><img src="assets/fig-expr.6964ffc4.svg" id="fig-expr"
+loading="lazy" /></p>
+<p>Per determinare la funzione logica corrispondente si parte dal
+segnale di uscita <span class="math inline">u</span> esprimendolo in
+termini dei segnali interni che convergono su di esso, ovvero:</p>
+<p><span class="math display">
+u = p + \bar{c} + q
+</span></p>
+<p>Come passo successivo, si espandono le espressioni dei segnali
+intermedi <span class="math inline">p,q</span> per ottenere
+l’espressione del circuito corrispondente:</p>
+<p><span class="math display">
+p + \bar{c} + q = \bar{a}b + \bar{c} + c\bar{a}
+</span></p>
+<p>Si noti che, in un dato istante, il valore dell’uscita dipende dal
+valore degli ingressi in quell’istante.</p>
+<h5 data-number="2.1.2.4.2" id="sec-1_rl_fc-9"><span
+class="book-secnum">2.1.2.4.2 </span>Ricavare la tabella della verità
+dal diagramma logico</h5>
+<p>La tabella di verità di un circuito combinatorio può anche essere
+ricavata per <strong>simulazione</strong> del funzionamento del circuito
+logico stesso.</p>
+<p>Per simulare il funzionamento circuitale di una rete combinatoria, si
+ipotizzano dei valori agli ingressi, si calcolano i valori dei segnali
+intermedi considerate le tabelle della verità degli operatori elementari
+fino ad arrivare all’uscita.</p>
+<p>Per ricavare una tabella della verità, dovremo ripetere questo
+procedimento per tutte le <span class="math inline">2^n</span>
+combinazioni di ingressi; ad esempio, per il circuito descritto
+precedentemente avremo una tabella della verità con questa
+struttura:</p>
+<table>
+<thead>
+<tr>
+<th>a</th>
+<th>b</th>
+<th>c</th>
+<th>u</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>…</td>
+</tr>
+<tr>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td></td>
+</tr>
+<tr>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+<td></td>
+</tr>
+<tr>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+<td></td>
+</tr>
+<tr>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td></td>
+</tr>
+<tr>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+<td></td>
+</tr>
+<tr>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td></td>
+</tr>
+<tr>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>Per calcolare la prima riga, facciamo l’ipotesi che i valori degli
+ingressi siano <span class="math inline">a=0, b=0, c=0</span>. La
+simulazione consiste nel determinare i valori dei segnali intermedi
+partendo dagli ingressi:</p>
+<p><img src="assets/fig-expr-sim.8ec614df.svg" id="fig-expr-sim"
+loading="lazy" /></p>
+<p>Quindi per <span class="math inline">(a,b,c)=(0,0,0)</span> l’uscita
+sarà 1. Ripetendo l’operazione per tutti i valori della tripletta <span
+class="math inline">(a,b,c)</span> si ottiene il valore completo della
+tabella di verità.</p>
+<aside class="book-callout book-callout-exercise"><div class="book-callout-title">exercise</div><div class="book-callout-body">
+<p>Si ricavi tale tabella della verità.</p>
+<details class="book-callout book-callout-solution"><summary>Soluzione:</summary><div class="book-callout-body">
+<table>
+<thead>
+<tr>
+<th><span class="math inline">a</span></th>
+<th><span class="math inline">b</span></th>
+<th><span class="math inline">c</span></th>
+<th>u</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+</tr>
+<tr>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+</tr>
+<tr>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+</tr>
+<tr>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+</tr>
+<tr>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+</tr>
+<tr>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+</tr>
+<tr>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+</tr>
+<tr>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+</tr>
+</tbody>
+</table>
+</div></details>
+</div></aside>
+<h3 data-number="2.1.3" id="sec-1_rl_fc-10"><span
+class="book-secnum">2.1.3 </span>Principi di sintesi delle funzioni
+combinatorie</h3>
+<p>La sintesi di una funzione combinatoria dalla sua tabella di verità
+consiste nel ricavare l’espressione booleana corrispondente e la
+relativa rete logica (il circuito digitale).</p>
+<p>In generale però, per una data tabella delle verità, possono esistere
+più espressioni booleane (e quindi più circuiti) equivalenti, il che
+comporta tipicamente un ulteriore obiettivo per il processo di sintesi,
+ovvero quello di ricavare la <em>soluzione meno costosa</em>.</p>
+<p>Ad esempio, nella sezione <a href="#sec-1_rl_fc-6">Rappresentazione
+algebrica</a> (§<a href="#sec-1_rl_fc-6">2.1.2.3</a>) abbiamo visto che
+esistono delle uguaglianze fra espressioni dell’algebra Booleana come la
+proprietà distributiva:</p>
+<p><span class="math display">
+a(b+c) = ab + ac
+</span></p>
+<p>Siccome a ciascuna espressione Booleana corrisponde un circuito
+logico, questo significa che vi è una equivalenza, in termini di tabella
+della verità, anche fra questi due circuiti logici:</p>
+<p><img src="assets/fig-equiv.57295eae.svg" id="fig-equiv"
+loading="lazy" /></p>
+<p><img src="assets/fig-equiv2.3cb8c434.svg" id="fig-equiv2"
+loading="lazy" /></p>
+<p>Qual è la migliore? Sono tutte le alternative disponibili o ve ne
+sono altre? Come individuare immediatamente quella più promettente?</p>
+<p>Per risolvere questo problema abbiamo bisogno innanzitutto di
+definire il concetto di costo di una rete logica. Successivamente
+vedremo una procedura guidata, basata su regole dell’algebra Booleana,
+per trovare (“sintetizzare”) la soluzione migliore dal punto di vista
+del costo.</p>
+<h4 data-number="2.1.3.1" id="sec-1_rl_fc-11"><span
+class="book-secnum">2.1.3.1 </span>Costo e prestazioni di una rete
+logica</h4>
+<p>Il <strong>costo</strong> di una rete logica dipende
+dall’<strong>area di silicio</strong> occupata dalla sua implementazione
+elettronica. Questo dipende dalla libreria di componenti utilizzata per
+realizzare le singole porte logiche e, in minor misura, dalla
+congestione delle connessioni fra le porte logiche stesse.</p>
+<p>Le <strong>prestazioni</strong> di una rete logica sono inversamente
+proporzionali al <strong>ritardo di propagazione</strong> del calcolo
+nella rete stessa, ovvero il tempo intercorso fra la presentazione del
+valore attuale degli ingressi e la generazione di un valore valido in
+uscita.</p>
+<p>L’unica valutazione esatta di queste quantità è possibile solo dopo
+la realizzazione circuitale. Impraticabile se si stanno valutando
+alternative in fase progettuale<a href="#fn6" class="footnote-ref"
+id="fnref6" role="doc-noteref"><sup>6</sup></a>. A tal fine si lavora in
+termini di stime approssimate di tali quantità chiamate <em>cifre di
+merito</em> che devono essere rapide ma coerenti con i risultati
+attesi.</p>
+<h5 data-number="2.1.3.1.1" id="sec-1_rl_fc-12"><span
+class="book-secnum">2.1.3.1.1 </span>Stime del costo di una rete
+logica</h5>
+<p>Trascureremo qui il costo relativo alle connessioni (<em>wiring</em>)
+e considereremo solo il costo relativo alle porte logiche <span
+class="math inline">\text{AND}</span> e <span
+class="math inline">\text{OR}</span>. Escluderemo anche le porte <span
+class="math inline">\text{NOT}</span>, assumendo che ogni variabile sia
+disponibile sia diretta sia complementata: è una semplificazione del
+modello di costo, che riprenderemo con le reti a due livelli.</p>
+<p>Esistono diversi criteri:</p>
+<ul>
+<li><p>Criterio della <strong>cardinalità</strong>: ogni porta logica
+del circuito vale 1 e conta solo il numero di porte utilizzate.</p></li>
+<li><p>Criterio dei <strong>letterali</strong>: conta il numero totale
+di lettere usate nella formula.</p></li>
+<li><p>Criterio del <strong>numero di input</strong>: conta il numero di
+input alle porte. In pratica ogni porta logica con <span
+class="math inline">n</span> ingressi vale <span
+class="math inline">n</span>. È un criterio meno approssimato dei
+letterali perché considera, ad esempio, un singolo <span
+class="math inline">\text{AND}</span> a 3 ingressi diverso da due <span
+class="math inline">\text{AND}</span> a due ingressi:</p>
+<p><span class="math display">
+\textrm{costo}(abc) \neq
+\textrm{costo}((ab)c)
+</span></p>
+<p>È meno approssimato anche della cardinalità perché anche se un
+circuito è costituito da tre porte il loro costo può essere
+differente</p>
+<p><span class="math display">
+\textrm{costo}(abe+cdf) \neq \textrm{costo}(ab+cd)
+</span></p></li>
+</ul>
+<p>Per l’esempio <span class="math inline">a(b+c)</span> vs <span
+class="math inline">ab+ac</span> avremmo</p>
+<table>
+<thead>
+<tr>
+<th>criterio</th>
+<th><span class="math inline">a(b+c)</span></th>
+<th><span class="math inline">ab+ac</span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>cardinalità</td>
+<td>2</td>
+<td>3</td>
+</tr>
+<tr>
+<td>letterali</td>
+<td>3</td>
+<td>4</td>
+</tr>
+<tr>
+<td>numero di input</td>
+<td>4</td>
+<td>6</td>
+</tr>
+</tbody>
+</table>
+<h5 data-number="2.1.3.1.2" id="sec-1_rl_fc-13"><span
+class="book-secnum">2.1.3.1.2 </span>Stime del ritardo di una rete
+logica</h5>
+<p>Nella realizzazione pratica di un circuito, il cambiamento del valore
+di un segnale verso le uscite si propaga con una velocità che
+tipicamente dipende dalle caratteristiche elettriche dei componenti
+utilizzati ovvero dalla presenza di capacità e resistenze (RC) presenti
+nel circuito. Il fenomeno è dovuto sia alla presenza di fili non ideali
+che collegano le porte, sia alle non-idealità dei transistor utilizzati
+per l’implementazione delle porte stesse. Si suggerisce di visitare i
+seguenti link per una simulazione circuitale intuitiva di una porta
+<span class="math inline">\text{NOT}</span> in tecnologia CMOS:</p>
+<ul>
+<li><a
+href="https://www.falstad.com/circuit/circuitjs.html?ctz=CQAgjCDMCmC0aRAJgHSQOxIBxIKxbAE4kkAGXMXANhFyVttNrjDACgAzZTcAFl6iQaYfuHApcIUilJJO3ekl5NIQ5MqnjJ02WwDug4VRVqi9UvsPhiVkgIsGkPEQKf0zUy2+uKeSphYAslYeykweTKi4bABKIdhWWAGaGtqa0tEA5rbUtlhY6V7ONmQFEWwAxsikZSU1yLnhMqQtrW1tYCwQ0mBYkFi4hIQ4hJCU6LzoUs3s2aUNNPPYBQFsAE7Vte6iEeAtbAAyfAIehMI2yRwAhgA2AM7QDBYA9nsgVPYgysNPMnia7hUbFeNA+KVIP20KAgMLYQA">Esempio
+1</a> - La lunghezza del filo in ingresso all’invertitore determina una
+resistenza e capacità che influenzano il transitorio in uscita (porta
+ideale).</li>
+<li><a
+href="https://www.falstad.com/circuit/circuitjs.html?ctz=CQAgjOCmC0YEzgHQGY4BZ4AY6bATjAFYA2QuBQzEQkZADmpjDACgAzEctcNbuOhmF7gkNTImztO6TgHYE-BnHkgqYRGIlwWAd04DwxKos6YGmFgFl9Ss7TKnznDbpvh+bvMVUsAxtO4vT281CUxwiMjIsCYIaDREPCTklOTZbnFw1n8THCUZPNUkKJLo2JAE1Lx+QlkhTFrVMNY9Lh4+ArsLVs78vhVut0Lckh8cg1RjGUmi9VL5mNg4uYE4egxsWWIhZEImTSzXXIMTGYsAJWC3NCcqNCoxIvFCFgAZAMdDYy6itgBDAA2AGdINQfABzNwzU7EW4sABOHyCbSEGWoCI+ygU0xwRReAHtwMgQMQ0fc8IIqJkIngtiQ4I8EGBicgWITiaSiuTKU0IHyWEA">Esempio
+2</a> - La non-idealità degli interruttori è modellata con alcune
+resistenze e capacità che influenzano il transitorio dell’uscita della
+porta.</li>
+</ul>
+<p>Il ritardo di propagazione dei segnali in un circuito combinatorio è
+una misura dei transitori e può essere scomposto in ritardi dei fili e
+ritardi intrinseci delle porte.</p>
+<p>Consideriamo questo circuito dove annotiamo con <span
+class="math inline">\epsilon</span> i ritardi sui fili e <span
+class="math inline">\Delta t</span> quelli sulle porte:</p>
+<p><img src="assets/fig-delay.691da13c.svg" id="fig-delay"
+loading="lazy" /></p>
+<p>Ad esempio, il cambiamento sull’ingresso <span
+class="math inline">a</span>, impiegando <span
+class="math inline">\epsilon</span> tempo per arrivare all’ingresso
+dell’<span class="math inline">\text{AND}</span> e <span
+class="math inline">\Delta t</span> per passare attraverso l’<span
+class="math inline">\text{AND}</span> stesso, impiegherà <span
+class="math inline">\epsilon + \Delta t</span>.</p>
+<p>Se consideriamo i ritardi sui fili (come <span
+class="math inline">\epsilon</span>) trascurabili avremo:</p>
+<ul>
+<li>il ritardo <span class="math inline">r</span> relativo ad <span
+class="math inline">a</span> sarà semplicemente <span
+class="math inline">\Delta t</span> <span class="math display">
+r(a) = \Delta t
+</span></li>
+<li>i cambiamenti sui segnali <span class="math inline">b,c</span> che
+dovranno passare attraverso due porte, con un ritardo complessivo di
+<span class="math inline">2\Delta t</span> <span class="math display">
+r(b) = 2\Delta t, r(c) = 2\Delta t
+</span></li>
+</ul>
+<p>Il ritardo di propagazione complessivo <span
+class="math inline">R</span> del circuito è, in questo modello, pari al
+massimo di tutti i ritardi calcolabili dagli ingressi:</p>
+<p><span class="math display">
+R =
+\textrm{max}_i r(i)
+</span></p>
+<p>Le porte logiche che provocano <span class="math inline">R</span> si
+dicono far parte del <em>percorso critico</em> del circuito. Di fatto,
+se <span class="math inline">\Delta t</span> è costante per tutte le
+porte, <span class="math inline">R</span> è <span
+class="math inline">\Delta t*n</span> dove <span
+class="math inline">n</span> è il numero di porte sul cammino
+critico.</p>
+<h4 data-number="2.1.3.2" id="sec-1_rl_fc-14"><span
+class="book-secnum">2.1.3.2 </span>Forme POS e SOP</h4>
+<p>Assumiamo che la struttura del circuito sia <em>a due livelli</em>,
+ovvero, il numero di porte attraverso le quali un valore degli ingressi
+si propaga alle uscite può essere al massimo due<a href="#fn7"
+class="footnote-ref" id="fnref7" role="doc-noteref"><sup>7</sup></a>.
+Sotto queste assunzioni, data una funzione Booleana, vedremo che essa
+può essere rappresentata con varie espressioni equivalenti; alcune di
+queste ricadono in due strutture regolari:</p>
+<ul>
+<li><p>Somma di prodotti (SOP). Come dice il nome è fatta di una somma
+ripetuta di monomi (chiamati <em>termini</em>) nelle variabili della
+funzione stessa; ad esempio <span class="math inline">(ac + cb)</span> è
+una SOP mentre <span class="math inline">(a+b)c</span> non lo
+è.</p></li>
+<li><p>Prodotto di somme (POS). È il duale della forma precedente. Ad
+esempio <span class="math inline">(x+y)(z+a)</span> è una POS mentre
+<span class="math inline">xz+xa+yz+ya</span> non lo è. I moltiplicandi
+in questo caso sono chiamati anch’essi termini.</p></li>
+</ul>
+<p>Per una forma POS o SOP con almeno due termini, il calcolo del costo
+è più facile. Adottando il criterio della cardinalità, e considerato
+l’insieme di termini <span class="math inline">P</span>, il costo,
+ovvero il numero di porte logiche AND/OR utilizzate, sarà</p>
+<p><span class="math display">
+|P| - |P_1| + 1
+</span></p>
+<p>dove <span class="math inline">P_1</span> è un sottoinsieme di <span
+class="math inline">P</span> corrispondente ai termini con un solo
+letterale (di fatto essi non corrispondono a nessuna porta). Quando
+invece adottiamo il criterio dei letterali, il costo è il seguente:</p>
+<p><span class="math display">
+(\sum_{p \in P} l(p))
+</span></p>
+<p>dove <span class="math inline">l(p)</span> è il numero di letterali
+del singolo termine. Infine, per il criterio “numero di input”, per una
+SOP è possibile calcolarlo come</p>
+<p><span class="math display">
+\sum_{p \in P} (l^*(p) + 1)
+</span></p>
+<p>dove <span class="math inline">l^{*}(p)</span> vale 0 se <span
+class="math inline">p</span> ha un solo letterale, altrimenti <span
+class="math inline">l^*(p) = l(p)</span>. Con un solo termine <span
+class="math inline">p</span> la porta finale manca: la cardinalità vale
+<span class="math inline">1-|P_1|</span> e il numero di input vale <span
+class="math inline">l^*(p)</span>; per esempio <span
+class="math inline">b</span> costa 0 porte e 0 input.</p>
+<p>La soluzione iniziale al problema di determinare l’espressione
+ottimale di una funzione a partire dalla tabella di verità consiste nel
+ricorso alle <strong>forme canoniche</strong>.</p>
+<p>Una forma canonica è una particolare SOP (o POS) in cui tutti i
+prodotti (o somme nel caso di POS) sono <strong>mintermini</strong> (o
+<strong>maxtermini</strong> nel caso di POS).</p>
+<p>Essa è derivata direttamente dall’applicazione ripetuta della
+<em>espansione di Boole</em>.</p>
+<h5 data-number="2.1.3.2.1" id="sec-1_rl_fc-15"><span
+class="book-secnum">2.1.3.2.1 </span>Prima forma canonica</h5>
+<p>Prima di definire la prima forma canonica, introduciamo l’espansione
+di Boole. Essa è sempre definita rispetto ad una variabile.</p>
+<aside class="book-callout book-callout-definition"><div class="book-callout-title">Espansione di Boole rispetto ad una variabile</div><div class="book-callout-body">
+<p>Una funzione ad <span class="math inline">n</span> bit <span
+class="math inline">f</span> può essere espansa rispetto alla variabile
+<span class="math inline">x_0</span> come</p>
+<p><span class="math display">
+f(x_0, x_1, \ldots x_{n-1}) = \overline{x_0} f(0,x_1, \ldots x_{n-1}) +
+x_0 f(1,x_1,
+\ldots x_{n-1})
+</span></p>
+<p>dove i termini <span class="math inline">f_{x_0} = f(1,x_1, \ldots
+x_{n-1})</span> ed <span
+class="math inline">f_{\overline{x_0}}=f(0,x_1,\ldots x_{n-1})</span>
+sono chiamati <em>cofattori</em>.</p>
+<p>Ripetendo questa operazione per tutte le variabili, si ottiene la
+forma canonica della funzione.</p>
+</div></aside>
+<p>Ad esempio una funzione a due variabili può essere espansa secondo
+Boole come:</p>
+<p><span class="math display">
+f(x_0, x_1) = \overline{x_0} f(0,x_1) + x_0 f(1,x_1) =
+\underbrace{\overline{x_0}\overline{x_1}}_{m_0}f(0,0) +
+\underbrace{\overline{x_0}x_1}_{m_1}f(0,1) +
+\underbrace{x_0\overline{x_1}}_{m_2}f(1,0) +
+\underbrace{x_0x_1}_{m_3}f(1,1)
+</span></p>
+<p>Che è l’espressione generale di una forma canonica in due variabili
+ove ciascun <span class="math inline">m_i</span> è chiamato
+<strong>mintermine</strong>.</p>
+<p>In questo caso, i cofattori della espressione completamente espansa
+sono chiamati <em>discriminanti</em> mentre i prodotti delle variabili
+sono chiamati <em>mintermini</em>. Fissata una funzione, questa sarà
+esprimibile come la somma (SOP) di tutti e soli i mintermini
+corrispondenti agli 1 (i discriminanti) della funzione.</p>
+<aside class="book-callout book-callout-definition"><div class="book-callout-title">mintermine</div><div class="book-callout-body">
+<p>Un <strong>mintermine</strong> <span
+class="math inline">m_i</span>:</p>
+<ul>
+<li><p>è una funzione booleana a <span class="math inline">n</span>
+ingressi</p></li>
+<li><p>vale 1 in corrispondenza della sola configurazione di ingresso
+che vale <span class="math inline">i</span> (in codifica
+binaria).</p></li>
+<li><p>corrisponde al prodotto di <span class="math inline">n</span>
+letterali, ciascuno dei quali compare nella forma <span
+class="math inline">x</span> se nella corrispondente configurazione di
+ingresso ha valore 1, nella forma <span
+class="math inline">\overline{x}</span> se ha valore 0.</p></li>
+</ul>
+<p>Data una funzione ad n ingressi, possiamo avere fino a <span
+class="math inline">2^n</span> mintermini ed ogni mintermine è
+rappresentabile con un <span class="math inline">\text{AND}</span> ad
+<span class="math inline">n</span> ingressi.</p>
+</div></aside>
+<aside class="book-callout book-callout-definition"><div class="book-callout-title">forma canonica</div><div class="book-callout-body">
+<p>Per ogni funzione booleana <span class="math inline">f</span>, esiste
+uno ed uno solo insieme di mintermini che la rappresenta. La somma di
+questi mintermini è una SOP e costituisce la <strong>prima forma
+canonica</strong> di <span class="math inline">f</span>.</p>
+</div></aside>
+<p>Le funzioni in forma canonica possono essere rappresentate anche
+tramite il loro cosiddetto <span
+class="math inline">\text{ON}_{\text{set}}</span> (una forma alternativa
+rispetto a tutte quelle introdotte precedentemente).</p>
+<aside class="book-callout book-callout-definition"><div class="book-callout-title"><span class="math inline">ON<sub>set</sub></span></div><div class="book-callout-body">
+<p>L’<span class="math inline">\text{ON}_{\text{set}}</span> di una
+funzione è l’insieme degli indici dei mintermini della funzione stessa.
+Ad esempio per</p>
+<table>
+<thead>
+<tr>
+<th><span class="math inline">a</span></th>
+<th><span class="math inline">b</span></th>
+<th><span class="math inline">f(a,b)</span></th>
+<th>indice mintermine</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>0</td>
+<td>1</td>
+<td>1 <span class="math inline">\rightarrow</span></td>
+<td>1</td>
+</tr>
+<tr>
+<td>1</td>
+<td>0</td>
+<td>1 <span class="math inline">\rightarrow</span></td>
+<td>2</td>
+</tr>
+<tr>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>3</td>
+</tr>
+</tbody>
+</table>
+<p>avremo che</p>
+<p><span class="math display">
+f(a,b) = \text{ON}_{\text{set}}(1,2)
+</span></p>
+</div></aside>
+<p>Consideriamo la seguente funzione;</p>
+<table>
+<thead>
+<tr>
+<th><span class="math inline">a</span></th>
+<th><span class="math inline">b</span></th>
+<th style="text-align: center;"><span
+class="math inline">f(a,b)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>0</td>
+<td style="text-align: center;">0</td>
+</tr>
+<tr>
+<td>0</td>
+<td>1</td>
+<td style="text-align: center;">1</td>
+</tr>
+<tr>
+<td>1</td>
+<td>0</td>
+<td style="text-align: center;">0</td>
+</tr>
+<tr>
+<td>1</td>
+<td>1</td>
+<td style="text-align: center;">1</td>
+</tr>
+</tbody>
+</table>
+<p>ha la seguente forma canonica:</p>
+<p><span class="math display">
+f(a, b) = \overline{a}\overline{b}\cdot 0 + \overline{a}b \cdot 1 +
+a\overline{b}\cdot 0 + ab \cdot 1
+</span></p>
+<p>ovvero</p>
+<p><span class="math display">
+f(a, b) = \underbrace{\overline{a}b}_{m_1}  + \underbrace{ab}_{m_3} =
+\text{ON}_{\text{set}}(1,3)
+</span></p>
+<p>È la forma con la cardinalità o il numero di letterali inferiore?
+Ovviamente no, poiché è possibile un’ulteriore semplificazione
+applicando l’inverso della proprietà distributiva e la proprietà del
+complemento:</p>
+<p><span class="math display">
+\begin{aligned}
+&amp; \bar{a}b + ab &amp; \\
+= &amp; (\bar{a} + a)b &amp; [\text{inv. distributiva}] \\   
+= &amp; b &amp; [\text{complemento}]
+\end{aligned}
+</span></p>
+<p>In questo caso possiamo fare il seguente confronto in termini di
+costo fra l’espressione di partenza e quella di arrivo:</p>
+<table>
+<thead>
+<tr>
+<th>criterio</th>
+<th><span class="math inline">\bar{a}b + ab</span></th>
+<th><span class="math inline">b</span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>cardinalità</td>
+<td>3</td>
+<td>0</td>
+</tr>
+<tr>
+<td>letterali</td>
+<td>4</td>
+<td>1</td>
+</tr>
+<tr>
+<td>numero di input</td>
+<td>6</td>
+<td>0</td>
+</tr>
+</tbody>
+</table>
+<p>Come si vede c’è stata una riduzione di costo sotto tutti i
+criteri.</p>
+<aside class="book-callout book-callout-remark"><div class="book-callout-title">remark</div><div class="book-callout-body">
+<p>Si noti che l’espressione precedente non è più in prima forma
+canonica poiché non sono presenti mintermini. Un mintermine è tale solo
+se tutte le variabili della funzione sono presenti. <span
+class="math inline">b</span> non è un mintermine di <span
+class="math inline">f</span> poiché non contiene <span
+class="math inline">a</span>.</p>
+</div></aside>
+<h5 data-number="2.1.3.2.2" id="sec-1_rl_fc-16"><span
+class="book-secnum">2.1.3.2.2 </span>Seconda forma canonica</h5>
+<p>L’espressione della funzione è il prodotto logico di tutti (e soli) i
+termini somma delle variabili di ingresso corrispondenti agli 0 della
+funzione. I termini somma sono chiamati <strong>maxtermini</strong>.</p>
+<aside class="book-callout book-callout-definition"><div class="book-callout-title">maxtermine</div><div class="book-callout-body">
+<p>Un <strong>maxtermine</strong> <span class="math inline">M_i</span> è
+una funzione booleana a <span class="math inline">n</span> ingressi che
+vale 0 in corrispondenza della sola configurazione di ingresso che vale
+<span class="math inline">i</span>. Esso corrisponde alla somma di <span
+class="math inline">n</span> letterali, ciascuno dei quali compare nella
+forma <span class="math inline">\overline{x}</span> se nella
+corrispondente configurazione di ingresso ha valore 1, nella forma <span
+class="math inline">x</span> se ha valore 0. Data una funzione ad <span
+class="math inline">n</span> ingressi, possiamo avere fino a <span
+class="math inline">2^n</span> maxtermini ed ogni maxtermine è
+rappresentabile con un <span class="math inline">\text{OR}</span> ad
+<span class="math inline">n</span> ingressi.</p>
+</div></aside>
+<p>Consideriamo ancora la funzione e individuiamo le righe in cui questa
+è 0 (ovvero la prima e la terza):</p>
+<table>
+<thead>
+<tr>
+<th><span class="math inline">a</span></th>
+<th><span class="math inline">b</span></th>
+<th style="text-align: center;"><span
+class="math inline">f(a,b)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>0</td>
+<td style="text-align: center;">0</td>
+</tr>
+<tr>
+<td>0</td>
+<td>1</td>
+<td style="text-align: center;">1</td>
+</tr>
+<tr>
+<td>1</td>
+<td>0</td>
+<td style="text-align: center;">0</td>
+</tr>
+<tr>
+<td>1</td>
+<td>1</td>
+<td style="text-align: center;">1</td>
+</tr>
+</tbody>
+</table>
+<p>Avremo quindi due maxtermini <span class="math inline">M_0</span> ed
+<span class="math inline">M_2</span>; la funzione sarà 0 quando o l’uno
+o l’altro maxtermine sono zero:</p>
+<table>
+<thead>
+<tr>
+<th><span class="math inline">a</span></th>
+<th><span class="math inline">b</span></th>
+<th style="text-align: center;"><span
+class="math inline">f(a,b)</span></th>
+<th style="text-align: center;"><span
+class="math inline">M_0(a,b)</span></th>
+<th style="text-align: center;"><span
+class="math inline">M_2(a,b)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">1</td>
+</tr>
+<tr>
+<td>0</td>
+<td>1</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">1</td>
+</tr>
+<tr>
+<td>1</td>
+<td>0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">0</td>
+</tr>
+<tr>
+<td>1</td>
+<td>1</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">1</td>
+</tr>
+</tbody>
+</table>
+<p>Quindi</p>
+<p><span class="math display">
+f(a,b) = M_0(a,b) \cdot M_2(a,b)
+</span></p>
+<p>Che espressione hanno i due maxtermini? <span
+class="math inline">M_0</span> non è vero quando <span
+class="math inline">a</span> non è vero e <span
+class="math inline">b</span> non è vero quindi:</p>
+<p><span class="math display">
+M_0(a,b) = \overline{\bar{a}\bar{b}} = a + b
+</span></p>
+<p><span class="math inline">M_2</span> non è vero quando <span
+class="math inline">a</span> è vero e <span class="math inline">b</span>
+non è vero:</p>
+<p><span class="math display">
+M_2(a,b) = \overline{a \bar{b}} = \bar{a} + b
+</span></p>
+<p>Quindi <span class="math inline">f</span> sarà il seguente prodotto
+di somme:</p>
+<p><span class="math display">
+f(a,b) = (a+b)(\bar{a}+b)
+</span></p>
+<aside class="book-callout book-callout-exercise"><div class="book-callout-title">exercise</div><div class="book-callout-body">
+<p>Dimostrare che <span class="math inline">\left(a + b\right) \cdot
+\left(\overline{a} + b\right)</span> è uguale a <span
+class="math inline">b</span></p>
+</div></aside>
+<aside class="book-callout book-callout-example"><div class="book-callout-title">funzione di maggioranza</div><div class="book-callout-body">
+<p>Si consideri una funzione combinatoria dotata di 3 ingressi <span
+class="math inline">a,b,c</span> e di un’uscita <span
+class="math inline">f</span>, funzionante come segue:</p>
+<ul>
+<li>Se la maggioranza degli ingressi vale 0, l’uscita vale 0</li>
+<li>Se la maggioranza degli ingressi vale 1, l’uscita vale 1</li>
+</ul>
+<p>Ricavare la tabella della verità, la sintesi in prima forma canonica
+e l’eventuale semplificazione.</p>
+<p><em>Soluzione</em>: la tabella della verità è la seguente</p>
+<table>
+<thead>
+<tr>
+<th><span class="math inline">a</span></th>
+<th><span class="math inline">b</span></th>
+<th><span class="math inline">c</span></th>
+<th style="text-align: center;"><span
+class="math inline">f(a,b,c)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td style="text-align: center;">0</td>
+</tr>
+<tr>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td style="text-align: center;">0</td>
+</tr>
+<tr>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+<td style="text-align: center;">0</td>
+</tr>
+<tr>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+<td style="text-align: center;">1</td>
+</tr>
+<tr>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td style="text-align: center;">0</td>
+</tr>
+<tr>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+<td style="text-align: center;">1</td>
+</tr>
+<tr>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td style="text-align: center;">1</td>
+</tr>
+<tr>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+<td style="text-align: center;">1</td>
+</tr>
+</tbody>
+</table>
+<p>Da dove si ricavano i mintermini <span class="math inline">m_3, m_5,
+m_6</span> ed <span class="math inline">m_7</span>. La funzione in forma
+canonica è quindi:</p>
+<p><span class="math display">
+f(a,b,c) = \bar{a}bc + a\bar{b}c + ab\bar{c}+abc
+</span></p>
+<p>È possibile effettuare le seguenti semplificazioni:</p>
+<p><span class="math display">
+\begin{aligned}
+&amp; \bar{a}bc + a\bar{b}c + ab\bar{c}+abc  \\
+= &amp; \bar{a}bc + abc + a\bar{b}c + abc + ab\bar{c}+abc &amp;
+[\text{idempotenza}] \\   
+= &amp; bc(\bar{a} + a) + ac(\bar{b} + b) + ab(\bar{c}+c) &amp;
+[\text{distributiva}] \\   
+= &amp; bc + ac + ab &amp; [\text{complemento}] \\
+\end{aligned}
+</span></p>
+</div></aside>
+<aside class="book-callout book-callout-exercise"><div class="book-callout-title">exercise</div><div class="book-callout-body">
+<p>Si ricavi la tabella della verità ed il circuito in seconda forma
+canonica della funzione <span class="math inline">f(a, b) =
+\operatorname{NOT}\left(\operatorname{OR}\left(a,
+b\right)\right)</span>.</p>
+</div></aside>
+<aside class="book-callout book-callout-remark"><div class="book-callout-title">remark</div><div class="book-callout-body">
+<p>Se in una espressione SOP alcuni termini prodotto non contengono
+tutte le variabili, li si può completare con le variabili mancanti
+utilizzando la proprietà del complemento in senso opposto, ad
+esempio:</p>
+<p><span class="math display">
+\begin{aligned}
+&amp; &amp; f(a,b,c,d) \\
+&amp; = &amp; ac + cb + \bar{a}\bar{b}\bar{c} \\
+&amp; = &amp; a(b+\bar{b})c(d+\bar{d}) + (a+\bar{a})cb(d+\bar{d}) +
+\bar{a}\bar{b}\bar{c}(d + \bar{d}) \\
+&amp; = &amp; \bar{a}\bar{b}\bar{c}\bar{d} + \bar{a}\bar{b}\bar{c} d +
+\bar{a} b c \bar{d} + \bar{a} b c d + a \bar{b} c \bar{d} + a \bar{b} c
+d + abc \bar{d} + abcd
+\end{aligned}
+</span></p>
+<p>L’ultima espressione è effettivamente composta tutta da mintermini
+della funzione originaria</p>
+</div></aside>
+<h3 data-number="2.1.4" id="sec-1_rl_fc-17"><span
+class="book-secnum">2.1.4 </span>Minimizzazione con il metodo di
+Karnaugh</h3>
+<p>In questa sezione, vedremo come ridurre il costo di una (o più)
+funzione(i) booleana(e) espressa(e) in forma di Somma di Prodotti (SOP),
+in generale partendo dalla prima forma canonica. Ci concentreremo su SOP
+poiché la POS è duale ed i principi sono gli stessi.</p>
+<p>I metodi che vedremo mirano a minimizzare tutti i criteri di costo
+esposti precedentemente, ipotizzando che il circuito sia implementato su
+due livelli. Il primo metodo è quello di Karnaugh e fornisce una
+soluzione ottima al problema.</p>
+<h4 data-number="2.1.4.1" id="sec-1_rl_fc-18"><span
+class="book-secnum">2.1.4.1 </span>Introduzione al metodo</h4>
+<p>Questo metodo si propone di identificare forme minime a due livelli
+applicando la regola di riduzione <em>distributiva + neutro</em>
+(dn)</p>
+<div id="eq-fc-reduction" class="book-eq">
+<p><span class="math display">
+a z + \bar{a} z = (a + \bar{a}) z = z
+\tag{1}</span></p>
+</div>
+<p>con <span class="math inline">z</span> termine prodotto di <span
+class="math inline">n-1</span> variabili.</p>
+<aside class="book-callout book-callout-example"><div class="book-callout-title">Esempio</div><div class="book-callout-body">
+<p>Si consideri</p>
+<p><span class="math display">
+abc\bar{d} + a\bar{b} c \bar{d}
+</span></p>
+<p>Applicando la regola di riduzione [dn] si ottiene</p>
+<p><span class="math display">
+(b + \bar{b})ac\bar{d} = ac\bar{d}
+</span></p>
+</div></aside>
+<aside class="book-callout book-callout-example"><div class="book-callout-title">Esempio</div><div class="book-callout-body">
+<p>Si consideri</p>
+<p><span class="math display">
+ab\bar{c}\bar{d}+ab\bar{c} d + abc\bar{d} +abcd
+</span></p>
+<p>È possibile semplificare questa espressione applicando ripetutamente
+[dn]:</p>
+<p><span class="math display">
+\begin{aligned}
+&amp; ab\bar{c}\bar{d}+ab\bar{c} d + abc\bar{d} +abcd &amp; \\
+= &amp; ab\bar{c} + abc &amp; [\text{dn}] \\
+= &amp; ab &amp; [\text{dn}]
+\end{aligned}
+</span></p>
+</div></aside>
+<p>La applicazione della regola è su un numero di termini pari a <span
+class="math inline">2^k</span> ovvero <span class="math inline">2, 4,
+8</span>. Al più, tali espressioni possono banalizzarsi in semplici
+prodotti o costanti.</p>
+<p>La formula di riduzione [dn] potrebbe essere facilmente applicata
+direttamente alle espressioni Booleane. Il problema però consiste
+nell’identificare:</p>
+<ol type="1">
+<li><p>tutti i termini su cui applicare la riduzione, e non è sempre
+immediato identificarli</p></li>
+<li><p>tutti i termini che partecipano a più riduzioni
+contemporaneamente e replicarli (si veda esempio sotto)</p></li>
+</ol>
+<aside class="book-callout book-callout-example"><div class="book-callout-title">replicazione di termini</div><div class="book-callout-body">
+<p>Si consideri la funzione</p>
+<p><span class="math display">
+f(a,b) = \bar{a} b + ab + a\bar{b}
+</span></p>
+<p>Senza replicazione potremmo semplificare nelle seguenti due
+espressioni <span class="math inline">b + a\bar{b}</span> oppure <span
+class="math inline">b\bar{a} + a</span>. Invece replicando si
+ottiene</p>
+<p><span class="math display">
+\begin{aligned}
+&amp; \bar{a} b + ab + a\bar{b} &amp; \\
+= &amp; \bar{a} b + ab + ab + a\bar{b} &amp; [\text{idempotenza}] \\
+= &amp; (\bar{a} + a ) b + a (b + \bar{b}) &amp; \\
+= &amp; a + b &amp;
+\end{aligned}
+</span></p>
+</div></aside>
+<p>Il metodo di Karnaugh è un metodo grafico (anche chiamato <em>Mappa
+di Karnaugh</em>); la sua applicazione:</p>
+<ul>
+<li>è semplice per un numero di variabili fino a 4</li>
+<li>risulta complesso per un numero di variabili da 5 a 6.</li>
+<li>è praticamente inattuabile per un numero di variabili superiore a
+6.</li>
+</ul>
+<p>Una mappa di Karnaugh è uno schema deducibile dalla rappresentazione
+geometrica delle configurazioni binarie dei termini prodotto.</p>
+<aside class="book-callout book-callout-definition"><div class="book-callout-title">Definizione</div><div class="book-callout-body">
+<p>Dato un <em>mintermine</em> di una funzione <span
+class="math inline">f</span> di <span class="math inline">n</span>
+variabili la sua <strong>rappresentazione geometrica</strong> è un
+vettore di <span class="math inline">n</span> bit dove ciascun bit è 1
+se nel mintermine la corrispondente variabile compare non-negata, 0 se
+compare negata.</p>
+<p>Ad esempio,</p>
+<ul>
+<li>il termine prodotto <span class="math inline">abc\bar{d}</span>
+della funzione <span class="math inline">f(a,b,c,d)</span> ha una
+rappresentazione geometrica pari a <span
+class="math inline">1110</span></li>
+<li>il termine prodotto <span class="math inline">a\bar{b} c
+\bar{d}</span> ha una rappresentazione geometrica pari a <span
+class="math inline">1010</span>.</li>
+</ul>
+</div></aside>
+<p>Parliamo di geometria poiché le configurazioni binarie sono dotate di
+una distanza particolare, chiamata distanza di Hamming:</p>
+<aside class="book-callout book-callout-definition"><div class="book-callout-title">distanza di Hamming</div><div class="book-callout-body">
+<p>Dati due vettori <span class="math inline">v_1, v_2</span> di <span
+class="math inline">n</span> bit ciascuno, la distanza di Hamming <span
+class="math inline">d(v_1, v_2)</span> è il numero di bit differenti a
+parità di coordinata. Ad esempio:</p>
+<p><span class="math display">
+d(01001, 10101) = 3
+</span></p>
+</div></aside>
+<p>L’applicazione della regola di riduzione [dn] consiste
+nell’identificare le rappresentazioni geometriche associate ai
+mintermini di una funzione che sono a distanza di Hamming unitaria
+perché questo riflette proprio le premesse della [dn].</p>
+<aside class="book-callout book-callout-example"><div class="book-callout-title">Esempio</div><div class="book-callout-body">
+<p>Abbiamo visto prima che da <span class="math inline">abc\bar{d} +
+a\bar{b} c \bar{d}</span> applicando la regola di riduzione [dn] si
+ottiene <span class="math inline">(b + \bar{b})ac\bar{d} =
+ac\bar{d}</span></p>
+<p>Questa riduzione è possibile <strong>se e solo se le rappresentazioni
+geometriche dei mintermini di partenza hanno distanza di Hamming pari a
+1</strong>. Infatti:</p>
+<ul>
+<li><span class="math inline">abc\bar{d} \rightarrow 1110</span></li>
+<li><span class="math inline">a\bar{b} c \bar{d} \rightarrow
+1010</span></li>
+<li><span class="math inline">d(1110, 1010)=1</span></li>
+</ul>
+<p>Il metodo di Karnaugh richiede di identificare velocemente i
+mintermini a distanza di Hamming unitaria.</p>
+</div></aside>
+<p>Per far questo bisogna organizzare i dati della funzione in modo tale
+che questi mintermini siano visibili e vicini. Lo scopo della mappa di
+Karnaugh è proprio questo.</p>
+<h4 data-number="2.1.4.2" id="sec-1_rl_fc-19"><span
+class="book-secnum">2.1.4.2 </span>La mappa di Karnaugh</h4>
+<p>Una mappa di Karnaugh per una funzione <span
+class="math inline">f</span> di <span class="math inline">n</span>
+variabili è una griglia (mappa) con <span class="math inline">2^n</span>
+caselle. Le celle rappresentano i valori della funzione stessa mentre le
+righe e le colonne rappresentano i valori possibili degli ingressi; ad
+esempio per la funzione</p>
+<p><span class="math display">
+f(a,b) = \text{ON}_{\text{set}}(1,2)
+</span></p>
+<p>avremo la seguente mappa</p>
+<table>
+<thead>
+<tr>
+<th><span class="math inline">a</span></th>
+<th><span class="math inline">b</span></th>
+<th><span class="math inline">f(a,b)</span></th>
+<th>indice mintermine</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>0</td>
+<td>1</td>
+<td>1 <span class="math inline">\rightarrow</span></td>
+<td>1</td>
+</tr>
+<tr>
+<td>1</td>
+<td>0</td>
+<td>1 <span class="math inline">\rightarrow</span></td>
+<td>2</td>
+</tr>
+<tr>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>3</td>
+</tr>
+</tbody>
+</table>
+<p><img src="assets/fig-kmap-la-mappa-di-karnaugh.0cecb350.svg"
+id="fig-kmap-la-mappa-di-karnaugh" loading="lazy" /></p>
+<p>Quando il numero di variabili è maggiore di due bisogna raggruppare
+le variabili in due insiemi e considerare le possibili combinazioni
+ordinate in maniera particolare.</p>
+<p>Ad esempio, si consideri la funzione</p>
+<table>
+<thead>
+<tr>
+<th>a</th>
+<th>b</th>
+<th>c</th>
+<th>f</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+</tr>
+<tr>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+</tr>
+<tr>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+</tr>
+<tr>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+</tr>
+<tr>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+</tr>
+<tr>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+</tr>
+</tbody>
+</table>
+<p>Come organizzare i mintermini per identificare le opportunità di
+applicare la regola [dn]?</p>
+<p>corrispondente a <span
+class="math inline">\text{ON}_{\text{set}}(1,3,4,5,6)</span>. La sua
+mappa sarà una griglia di 8 celle organizzate raggruppando <span
+class="math inline">c</span> e <span class="math inline">b</span>
+insieme (i cui valori saranno rappresentati sulle colonne) mentre i
+valori di <span class="math inline">a</span> saranno rappresentati sulle
+righe:</p>
+<p><img src="assets/fig-kmap-esempio.232bfc48.svg" id="fig-kmap-esempio"
+loading="lazy" /></p>
+<p>L’ordinamento delle coordinate raggruppate sulle stesse colonne
+(righe) mantiene la distanza di Hamming unitaria e non coincide con la
+numerazione consecutiva. In particolare, muovendosi lungo le righe o le
+colonne le configurazioni cambiano di un solo bit.</p>
+<p>Si noti che è quindi possibile associare una posizione a ciascun
+mintermine della funzione stessa. Ad esempio, per una funzione di 4
+variabili <span class="math inline">f(a,b,c,d)</span> raggrupperemo
+<span class="math inline">ab</span> e <span
+class="math inline">cd</span>; e la posizione di ciascun mintermine
+nella griglia sarà la seguente:</p>
+<p><img src="assets/fig-kmap-posizione-dei-mintermini.4ceb148f.svg"
+id="fig-kmap-posizione-dei-mintermini" loading="lazy" /></p>
+<p>Ad esempio, per la funzione <span
+class="math inline">f=\text{ON}_{\text{set}}(0,1,2,4,5,9,10,11,13,15)</span>
+avremo</p>
+<p><img src="assets/fig-kmap-posizione-mintermini-esempio.2fe032b5.svg"
+id="fig-kmap-posizione-mintermini-esempio" loading="lazy" /></p>
+<aside class="book-callout book-callout-remark"><div class="book-callout-title">remark</div><div class="book-callout-body">
+<p>Muovendosi lungo le righe o le colonne le configurazioni cambiano di
+un solo bit. Questo accade anche per le configurazioni nelle colonne (e
+righe) ai bordi della matrice.</p>
+</div></aside>
+<h4 data-number="2.1.4.3" id="sec-1_rl_fc-20"><span
+class="book-secnum">2.1.4.3 </span>Implicanti e raggruppamenti</h4>
+<p>A questo punto siamo quasi pronti a sfruttare la mappa per
+minimizzare la funzione; abbiamo bisogno prima di un’altra
+definizione:</p>
+<aside class="book-callout book-callout-definition"><div class="book-callout-title">implicante</div><div class="book-callout-body">
+<p>Un <strong>implicante</strong> di <span class="math inline">f</span>
+è un termine prodotto di letterali (anche di tutte le variabili) che
+vale 1 solo dove anche <span class="math inline">f</span> vale 1, cioè
+<span class="math inline">p=1 \Rightarrow f=1</span>. L’insieme degli
+implicanti validi di una funzione è un sovrainsieme dei mintermini.</p>
+</div></aside>
+<p>Ad esempio, supponiamo di avere</p>
+<p><span class="math display">
+f(a,b,c,d)=\bar{a} \bar{b} \bar{c} \bar{d} + \bar{a} b \bar{c} \bar{d}
+\ldots
+</span></p>
+<p>Dall’applicazione della regola <a href="#eq-fc-reduction"
+class="book-eqref">(1)</a> sappiamo che la somma dei primi due
+mintermini mostrati (ovvero i mintermini 0 e 4) è <span
+class="math inline">\bar{a}\bar{c} \bar{d}</span>. Possiamo dire che
+l’implicante <span class="math inline">\bar{a} \bar{c} \bar{d}</span>
+<strong>copre</strong> entrambi i mintermini poiché è vero solo quando
+almeno uno dei due è vero. In termini di mappa di Karnaugh, a ciascun
+implicante è associabile un <em>raggruppamento rettangolare</em> che
+evidenzia i mintermini coperti dall’implicante stesso. In questo
+caso:</p>
+<p><img src="assets/fig-kmap-implicante.1beda58e.svg"
+id="fig-kmap-implicante" loading="lazy" /></p>
+<p>Un raggruppamento rettangolare valido non contiene alcuno 0 e ha
+dimensioni <span class="math inline">r \times s</span>, dove <span
+class="math inline">r</span> e <span class="math inline">s</span> sono
+potenze di 2; le sue celle sono adiacenti per lato, anche attraverso i
+bordi opposti della mappa (mai in diagonale), e raggruppamenti diversi
+possono sovrapporsi. Se il raggruppamento è di <span
+class="math inline">2^k</span> celle, allora l’implicante corrispondente
+è costituito da <span class="math inline">N-k</span> letterali dove
+<span class="math inline">N</span> è il numero delle variabili della
+funzione.</p>
+<p>Dato un raggruppamento è possibile ricavare l’implicante
+corrispondente identificando le variabili che non cambiano mai di valore
+e riportando ogni variabile in modo naturale (esempio: <span
+class="math inline">a</span>) se il valore che essa assume è 1 o in modo
+complementato (esempio: <span class="math inline">\bar{a}</span>) se il
+valore da essa assunto è 0.</p>
+<p>Ad esempio, consideriamo il seguente raggruppamento:</p>
+<p><img src="assets/fig-kmap-esempio-2.9b68e9c3.svg"
+id="fig-kmap-esempio-2" loading="lazy" /></p>
+<p>Siccome le variabili che non cambiano valore sono <span
+class="math inline">a=0</span> e <span class="math inline">c=0</span>,
+l’implicante corrispondente è <span class="math inline">\bar{a} \cdot
+\bar{c}</span>.</p>
+<aside class="book-callout book-callout-definition"><div class="book-callout-title">implicante primo</div><div class="book-callout-body">
+<p>Un implicante è detto <strong>primo</strong> se il raggruppamento
+corrispondente non è contenuto in nessun altro raggruppamento valido
+(non si può eliminare alcun letterale ottenendo ancora un
+implicante)</p>
+</div></aside>
+<aside class="book-callout book-callout-definition"><div class="book-callout-title">implicante primo essenziale</div><div class="book-callout-body">
+<p>Un implicante primo è detto <strong>essenziale</strong>, se è l’unico
+a contenere alcuni mintermini (ovvero copre almeno un 1 della funzione
+non coperto da nessun altro implicante primo).</p>
+</div></aside>
+<p>Consideriamo la seguente mappa di Karnaugh e individuiamo gli
+implicanti primi ed essenziali:</p>
+<p><img
+src="assets/fig-kmap-esempio-implicanti-primi-ed-essenziali.049cb32e.svg"
+id="fig-kmap-esempio-implicanti-primi-ed-essenziali"
+loading="lazy" /></p>
+<p>Possiamo dire che questi raggruppamenti sono gli unici implicanti
+primi essenziali</p>
+<p><img
+src="assets/fig-kmap-esempio-implicanti-primi-essenziali.0567bfe2.svg"
+id="fig-kmap-esempio-implicanti-primi-essenziali" loading="lazy" /></p>
+<p>mentre gli altri raggruppamenti sono solamente primi.</p>
+<h4 data-number="2.1.4.4" id="sec-1_rl_fc-21"><span
+class="book-secnum">2.1.4.4 </span>Definizione del metodo di
+Karnaugh</h4>
+<aside class="book-callout book-callout-definition"><div class="book-callout-title">copertura</div><div class="book-callout-body">
+<p>Una <strong>copertura</strong> è un sottoinsieme degli implicanti
+identificati tale per cui nessun 1 della funzione rimane scoperto e
+tutti gli zeri rimangono scoperti.</p>
+</div></aside>
+<p>Lo scopo del metodo di Karnaugh è identificare l’espressione SOP di
+una funzione <span class="math inline">f</span> che includa il numero
+minimo di implicanti e – a parità di numero – quelli col minimo numero
+di letterali (definita anche <strong>forma minima</strong>) che siano
+una copertura della funzione.</p>
+<p>Esiste sicuramente almeno una forma minima costituita da un insieme
+di implicanti primi e questo, ovviamente, deve includere anche tutti gli
+implicanti primi essenziali. Come vedremo, non necessariamente esiste
+una sola forma minima; tuttavia, nel caso in cui la forma minima sia
+costituita da soli implicanti essenziali, allora è unica.</p>
+<aside class="book-callout book-callout-definition"><div class="book-callout-title">metodo di Karnaugh</div><div class="book-callout-body">
+<p>Per identificare la forma minima di una funzione <span
+class="math inline">f</span> si procede secondo questo schema:</p>
+<ol type="1">
+<li>creare la mappa di Karnaugh di <span
+class="math inline">f</span></li>
+<li>individuare l’insieme <span class="math inline">G</span> di
+raggruppamenti corrispondenti a implicanti primi</li>
+<li>scegliere un sottoinsieme <span class="math inline">G&#39; \subseteq
+G</span> che
+<ul>
+<li>contiene tutti gli implicanti primi essenziali</li>
+<li>non contiene implicanti primi totalmente coperti da un’unione di
+quelli essenziali</li>
+<li>sia, in termini di dimensione, il più piccolo dei sottoinsiemi che
+rispetta le condizioni precedenti ma copra tutti gli uni della funzione
+e, a parità di dimensione, abbia il minor numero totale di
+letterali</li>
+</ul></li>
+<li>la forma minima della funzione sarà la somma di tutti gli implicanti
+i cui raggruppamenti sono contenuti in <span
+class="math inline">G&#39;</span></li>
+</ol>
+</div></aside>
+<p>Guardiamo ora nel dettaglio un esempio di applicazione del metodo. Si
+consideri questa funzione:</p>
+<p><span class="math display">
+f(a,b,c,d) = \text{ON}_{\text{set}}(0,1,2,4,5,9,10,11,13,15)
+</span></p>
+<p>Al passo 1, creiamo la mappa per <span
+class="math inline">f</span></p>
+<p><img src="assets/fig-kmap-esempio-passo-1.03621a2d.svg"
+id="fig-kmap-esempio-passo-1" loading="lazy" /></p>
+<p>Al passo 2, individuiamo gli implicanti primi</p>
+<p><img src="assets/fig-kmap-esempio-passo-2.a395a07b.svg"
+id="fig-kmap-esempio-passo-2" loading="lazy" /></p>
+<p>Dove la seguente tabella indica l’insieme degli implicanti <span
+class="math inline">G</span> e la loro essenzialità:</p>
+<table>
+<tbody>
+<tr>
+<td style="text-align: center;">colore</td>
+<td style="text-align: center;">implicante</td>
+<td style="text-align: center;">essenziale</td>
+</tr>
+<tr>
+<td style="text-align: center;"><span
+class="math inline">\color{cyan}{\bullet}</span></td>
+<td style="text-align: center;"><span
+class="math inline">\bar{a}\bar{c}</span></td>
+<td style="text-align: center;"><span
+class="math inline">\checkmark</span></td>
+</tr>
+<tr>
+<td style="text-align: center;"><span
+class="math inline">\color{blue}{\bullet}</span></td>
+<td style="text-align: center;"><span
+class="math inline">\bar{c}d</span></td>
+<td style="text-align: center;"></td>
+</tr>
+<tr>
+<td style="text-align: center;"><span
+class="math inline">\color{magenta}{\bullet}</span></td>
+<td style="text-align: center;"><span class="math inline">ad</span></td>
+<td style="text-align: center;"><span
+class="math inline">\checkmark</span></td>
+</tr>
+<tr>
+<td style="text-align: center;"><span
+class="math inline">\color{red}{\bullet}</span></td>
+<td style="text-align: center;"><span
+class="math inline">\bar{a}\bar{b}\bar{d}</span></td>
+<td style="text-align: center;"></td>
+</tr>
+<tr>
+<td style="text-align: center;"><span
+class="math inline">\color{green}{\bullet}</span></td>
+<td style="text-align: center;"><span
+class="math inline">\bar{b}c\bar{d}</span></td>
+<td style="text-align: center;"></td>
+</tr>
+<tr>
+<td style="text-align: center;"><span
+class="math inline">\color{yellow}{\bullet}</span></td>
+<td style="text-align: center;"><span
+class="math inline">ca\bar{b}</span></td>
+<td style="text-align: center;"></td>
+</tr>
+</tbody>
+</table>
+<p>Per la scelta del passo 3, sappiamo che <span
+class="math inline">G&#39;</span> conterrà <span
+class="math inline">\{\bar{a}\bar{c}, ad \}</span> (poiché essenziali)
+ma non è completo. Tuttavia, si nota che <span
+class="math inline">\bar{b}c\bar{d}</span> copre tutti gli uni rimanenti
+senza bisogno di altri implicanti:</p>
+<p>Quindi l’insieme minimo di implicanti è <span
+class="math inline">G&#39; = \{ \bar{a}\bar{c}, ad,
+\bar{b}c\bar{d}\}</span>. La forma minima SOP è <span
+class="math inline">f(a,b,c,d) = \bar{a}\bar{c} + ad +
+\bar{b}c\bar{d}</span>. Nella mappa seguente restano soltanto gli uni
+non coperti dagli essenziali (mintermini 2 e 10), con i tre implicanti
+primi che li contengono: <span
+class="math inline">\bar{b}c\bar{d}</span> (verde) è l’unico che li
+copre entrambi.</p>
+<p><img src="assets/fig-kmap-esempio-passo-3.f1a5112e.svg"
+id="fig-kmap-esempio-passo-3" loading="lazy" /></p>
+<p>Guardiamo ora un esempio in cui la copertura minima non è unica, in
+cui marchiamo direttamente gli 8 implicanti primi:</p>
+<p><span class="math display">
+f(a,b,c,d) = \text{ON}_{\text{set}}(0,2,4,5,10,11,13,15)
+</span></p>
+<p><img
+src="assets/fig-kmap-definizione-del-metodo-di-karnaugh.f2990e4a.svg"
+id="fig-kmap-definizione-del-metodo-di-karnaugh" loading="lazy" /></p>
+<p>Che corrispondono alle seguenti espressioni:</p>
+<p><span class="math display">
+\{ \bar{a}\bar{c}\bar{d}, b\bar{c}d, acd, \bar{b}c\bar{d},
+\bar{a}\bar{b}\bar{d}, \bar{a}b\bar{c}, abd, a\bar{b}c \}
+</span></p>
+<p>In questo caso ci sono due forme minime con lo stesso numero di
+implicanti e lo stesso numero di letterali; non ci sono comunque
+implicanti essenziali. La prima forma minima è:</p>
+<p><span class="math display">
+f(a,b,c,d) = \bar{a}\bar{c}\bar{d} + b\bar{c}d + acd+ \bar{b}c\bar{d}
+</span></p>
+<p>corrispondente a:</p>
+<p><img
+src="assets/fig-kmap-definizione-del-metodo-di-karnaugh-2.f1f4fc7a.svg"
+id="fig-kmap-definizione-del-metodo-di-karnaugh-2" loading="lazy" /></p>
+<p>mentre la seconda è:</p>
+<p><span class="math display">
+f(a,b,c,d) = \bar{a}\bar{b}\bar{d} + \bar{a}b\bar{c} + abd + a\bar{b}c
+</span></p>
+<p>corrispondente a:</p>
+<p><img
+src="assets/fig-kmap-definizione-del-metodo-di-karnaugh-3.bf4db00a.svg"
+id="fig-kmap-definizione-del-metodo-di-karnaugh-3" loading="lazy" /></p>
+<h4 data-number="2.1.4.5" id="sec-1_rl_fc-22"><span
+class="book-secnum">2.1.4.5 </span>Condizioni di indifferenza</h4>
+<p>La specifica di un progetto (la descrizione di quello che si vuole
+progettare) contiene, spesso, delle condizioni di indifferenza
+sull’uscita (denominate anche <em>don’t care set</em> o <span
+class="math inline">\text{DC}_{\text{set}}</span>). Le condizioni di
+indifferenza corrispondono a configurazioni di ingresso per le quali il
+valore dell’uscita non è noto e non è neppure di interesse sapere quanto
+può valere.</p>
+<p>Questo accade quando:</p>
+<ul>
+<li>Le configurazioni di ingresso non si presentano mai; e/o</li>
+<li>Le configurazioni di ingresso impediscono all’uscita della rete in
+fase di progetto di essere osservata.</li>
+</ul>
+<p>Sulla tabella delle verità (o in una mappa di Karnaugh) il valore non
+specificato della funzione si indica con il simbolo “-” (o anche
+“x”).</p>
+<p>Le condizioni di indifferenza sono gradi di libertà nel processo di
+sintesi. In fase di sintesi, ai valori non specificati si può assegnare
+indifferentemente il valore 0 oppure 1 a seconda di quanto conviene per
+minimizzare la funzione. Una condizione di indifferenza non deve
+necessariamente essere coperta da un implicante (forma SOP), ma può
+esserlo se questo conviene cioè se consente:</p>
+<ol type="1">
+<li>o di ridurre il numero degli implicanti;</li>
+<li>o di ridurre il numero dei letterali degli implicanti
+esistenti.</li>
+</ol>
+<p>Supponiamo di avere una mappa di questo tipo:</p>
+<p><img
+src="assets/fig-kmap-esempio-condizioni-di-indifferenza.0350ffce.svg"
+id="fig-kmap-esempio-condizioni-di-indifferenza" loading="lazy" /></p>
+<p>Possiamo individuare questi implicanti, dove indichiamo con
+‘non-implicante’ primo tutti quegli implicanti che sono formati solo da
+condizioni di indifferenza (ovvero inutili):</p>
+<table>
+<tbody>
+<tr>
+<td>nome</td>
+<td style="text-align: center;">colore</td>
+<td style="text-align: center;">implicante</td>
+<td style="text-align: center;">essenziale</td>
+<td style="text-align: center;">non-implicante</td>
+</tr>
+<tr>
+<td><span class="math inline">p_1</span></td>
+<td style="text-align: center;"><span
+class="math inline">\color{cyan}{\bullet}</span></td>
+<td style="text-align: center;"><span
+class="math inline">\bar{a}\bar{c}</span></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+</tr>
+<tr>
+<td><span class="math inline">p_2</span></td>
+<td style="text-align: center;"><span
+class="math inline">\color{blue}{\bullet}</span></td>
+<td style="text-align: center;"><span
+class="math inline">\bar{c}d</span></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"><span
+class="math inline">\checkmark</span></td>
+</tr>
+<tr>
+<td><span class="math inline">p_3</span></td>
+<td style="text-align: center;"><span
+class="math inline">\color{magenta}{\bullet}</span></td>
+<td style="text-align: center;"><span class="math inline">ad</span></td>
+<td style="text-align: center;"><span
+class="math inline">\checkmark</span></td>
+<td style="text-align: center;"></td>
+</tr>
+<tr>
+<td><span class="math inline">p_4</span></td>
+<td style="text-align: center;"><span
+class="math inline">\color{red}{\bullet}</span></td>
+<td style="text-align: center;"><span
+class="math inline">\bar{a}\bar{b}\bar{d}</span></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+</tr>
+<tr>
+<td><span class="math inline">p_5</span></td>
+<td style="text-align: center;"><span
+class="math inline">\color{green}{\bullet}</span></td>
+<td style="text-align: center;"><span
+class="math inline">\bar{b}c\bar{d}</span></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+</tr>
+<tr>
+<td><span class="math inline">p_6</span></td>
+<td style="text-align: center;"><span
+class="math inline">\color{yellow}{\bullet}</span></td>
+<td style="text-align: center;"><span
+class="math inline">ca\bar{b}</span></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+</tr>
+</tbody>
+</table>
+<p>La copertura minima a questo punto conterrà sicuramente <span
+class="math inline">p_3</span>; procederemo a togliere <span
+class="math inline">p_3</span> (e <span class="math inline">p_2</span>
+poiché inutile) e i mintermini che copre per capire osservando se
+vengono a crearsi altre condizioni di essenzialità. Noteremo che
+rimangono quattro implicanti per coprire tre mintermini, ma non c’è
+nessun implicante essenziale.</p>
+<p><img
+src="assets/fig-kmap-condizioni-di-indifferenza-esempio.d9a3f974.svg"
+id="fig-kmap-condizioni-di-indifferenza-esempio" loading="lazy" /></p>
+<p>Il problema è il seguente: quale sottoinsieme di <span
+class="math inline">\{p_1, p_4, p_5, p_6\}</span> prendiamo per coprire
+tutti i mintermini? Se, dopo aver tolto anche gli implicanti dominati,
+restasse una tabella in cui nessuna scelta è obbligata, questa si
+chiamerebbe <em>nucleo ciclico</em> (cyclic core); qui, per illustrare
+il metodo, applichiamo la ricerca direttamente all’insieme <span
+class="math inline">\{p_1, p_4, p_5, p_6\}</span>. Per ricavare il
+sottoinsieme, consideriamo ciascun implicante con il suo costo, ovvero
+il numero di letterali:</p>
+<p><span class="math display">
+\{(p_1, 2), (p_4,3), (p_5,3), (p_6,3)\}
+</span></p>
+<p>e ragioniamo partendo da <span class="math inline">p_1</span><a
+href="#fn8" class="footnote-ref" id="fnref8"
+role="doc-noteref"><sup>8</sup></a>; se facesse parte della soluzione,
+quali sarebbero i costi delle soluzioni finali? e se non ne facesse
+parte? Lo schema di decisione è visualizzabile attraverso un
+<em>diagramma ad albero di decisione</em>, dove gli archi indicano se
+stiamo prendendo (box verde) oppure no (box rosso) un implicante ed il
+costo totale di letterali fino a quel punto; ad ogni livello di
+profondità del diagramma corrisponderà quindi la scelta di implicante
+mentre la foglia dell’albero rappresenterà quali implicanti sono stati
+scelti per arrivare fino a lì:</p>
+<p><img src="assets/fig-bbound.346b6f15.svg" id="fig-bbound"
+style="width: min(100%, 100%);" loading="lazy" /></p>
+<p>Partendo da <span class="math inline">p_1</span>, per alcune strade
+non si arriverà a nessuna soluzione (ad esempio prendendo <span
+class="math inline">\{p_1,p_4\}</span> si otterrebbe una copertura
+invalida) per altre invece si arriverà ad una foglia con il relativo
+costo della soluzione. Analizzando tutte le possibili strade (da
+sinistra) è possibile individuare che l’insieme <span
+class="math inline">\{ p_1, p_5 \}</span> rappresenta una soluzione di
+costo minimo in termini di letterali (ovvero 3 + 2 = 5)<a href="#fn9"
+class="footnote-ref" id="fnref9"
+role="doc-noteref"><sup>9</sup></a>.</p>
+<p>Scegliendo <span class="math inline">p_1 = \bar{a}\bar{c}</span> e
+<span class="math inline">p_5=\bar{b}c\bar{d}</span> possiamo quindi
+coprire la funzione con il numero minore di implicanti e letterali,
+ovvero:</p>
+<p><span class="math display">
+f(a,b,c,d) = ad + \bar{a}\bar{c} + \bar{b}c\bar{d}
+</span></p>
+<p>Si noti che questa funzione in, ad esempio, <span
+class="math inline">(a,b,c,d) = (0,0,0,1)</span> vale 1 ma anche se
+fosse stato 0 sarebbe andato bene essendo la specifica un <em>don’t
+care</em>.</p>
+<aside class="book-callout book-callout-example"><div class="book-callout-title">Esempio</div><div class="book-callout-body">
+<p>Si vuole sintetizzare una funzione con quattro ingressi <span
+class="math inline">a,b,c,d</span> e un’uscita <span
+class="math inline">f</span>. Gli ingressi rappresentano cifre decimali
+codificate in codice BCD<a href="#fn10" class="footnote-ref"
+id="fnref10" role="doc-noteref"><sup>10</sup></a>; l’uscita deve valere
+1 se e solo se la cifra in ingresso è minore o uguale a 3 oppure
+maggiore o uguale a 8. Essendo gli ingressi in codifica BCD, risulta
+che, delle 16 possibili configurazioni degli ingressi solo 10 potranno
+effettivamente presentarsi. In corrispondenza delle altre 6
+configurazioni (da 1010 a 1111) non interessa il valore che la funzione
+può assumere.</p>
+<p>La tabella della verità della funzione è la seguente:</p>
+<table>
+<thead>
+<tr>
+<th>a</th>
+<th>b</th>
+<th>c</th>
+<th>d</th>
+<th>f</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+</tr>
+<tr>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+</tr>
+<tr>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+</tr>
+<tr>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+</tr>
+<tr>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+</tr>
+<tr>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+</tr>
+<tr>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+</tr>
+<tr>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+</tr>
+<tr>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+<td>-</td>
+</tr>
+<tr>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+<td>-</td>
+</tr>
+<tr>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>-</td>
+</tr>
+<tr>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+<td>-</td>
+</tr>
+<tr>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>-</td>
+</tr>
+<tr>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+<td>-</td>
+</tr>
+</tbody>
+</table>
+<p>da cui segue la mappa di Karnaugh in cui si può notare un unico
+implicante primo essenziale che sfrutta le condizioni di
+indifferenza:</p>
+<p><img src="assets/fig-kmap-condizioni-di-indifferenza.a9c12b19.svg"
+id="fig-kmap-condizioni-di-indifferenza" loading="lazy" /></p>
+<p>il quale corrisponde all’espressione <span
+class="math inline">\bar{b}</span>. Si provi a risolvere questo esempio
+senza le condizioni di indifferenza (ipotizzandole pari a 0). Dovreste
+ricavare l’espressione minima <span class="math inline">\bar{a}\bar{b} +
+\bar{c}\bar{b}</span>. Le condizioni di indifferenza permettono di
+ottenere una forma minima con numero di letterali inferiore.</p>
+</div></aside>
+<aside class="book-callout book-callout-example"><div class="book-callout-title">Esempio</div><div class="book-callout-body">
+<p>Si consideri una funzione logica <span
+class="math inline">f(a,b,c)</span> di cui si sanno le seguenti
+cose:</p>
+<ul>
+<li>È utilizzata sempre come parte della funzione <span
+class="math inline">z</span>: <span class="math display">
+z(a,b,c) = c \cdot f(a,b,c)
+</span></li>
+<li>Viene richiesto che <span class="math inline">z(0,0,1) =1</span> e
+zero in tutti gli altri casi.</li>
+<li>È noto che <span class="math inline">a</span> e <span
+class="math inline">b</span> sono sempre uguali</li>
+</ul>
+<p>Si ricavi la tabella della verità di <span
+class="math inline">f</span> e la si minimizzi usando Karnaugh con don’t
+care.</p>
+<p>Per ricavare la tabella della verità osserviamo che</p>
+<ol type="1">
+<li><p>il valore di <span class="math inline">z</span> sarà quello di
+<span class="math inline">f</span> solo quando <span
+class="math inline">c</span> è vero. Questo significa che quando <span
+class="math inline">c</span> è falso la funzione <span
+class="math inline">f</span> non avrà impatto su <span
+class="math inline">z</span> e quindi questo rappresenta il primo don’t
+care.</p></li>
+<li><p>le combinazioni con valori di <span class="math inline">a</span>
+e <span class="math inline">b</span> differenti non potranno mai
+presentarsi all’ingresso di <span class="math inline">f</span> per cui
+anche questi sono dei don’t care.</p></li>
+<li><p>il resto dei valori di <span class="math inline">f</span>
+dipenderanno dai vincoli posti su <span
+class="math inline">z</span></p></li>
+</ol>
+<p>Otterremo la seguente tabella della verità:</p>
+<table>
+<thead>
+<tr>
+<th><span class="math inline">a</span></th>
+<th><span class="math inline">b</span></th>
+<th><span class="math inline">c</span></th>
+<th><span class="math inline">f</span></th>
+<th>nota</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>-</td>
+<td>oss. 1.</td>
+</tr>
+<tr>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+<td>oss. 3.</td>
+</tr>
+<tr>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+<td>-</td>
+<td>oss. 1.</td>
+</tr>
+<tr>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+<td>-</td>
+<td>oss. 2</td>
+</tr>
+<tr>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>-</td>
+<td>oss. 1.</td>
+</tr>
+<tr>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+<td>-</td>
+<td>oss. 2.</td>
+</tr>
+<tr>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>-</td>
+<td>oss. 1.</td>
+</tr>
+<tr>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>oss. 3.</td>
+</tr>
+</tbody>
+</table>
+<p>E la seguente mappa di Karnaugh (dove evidenziamo gli unici due
+implicanti primi)</p>
+<p><img src="assets/fig-kmap-condizioni-di-indifferenza-2.5369343f.svg"
+id="fig-kmap-condizioni-di-indifferenza-2" loading="lazy" /></p>
+<p>La scelta dell’uno o dell’altro permette di coprire tutti i
+mintermini della funzione; questo significa che vi sono due forme
+minime:</p>
+<p><span class="math display">
+f(a,b,c) = \bar{b} \textrm{~~oppure~~} f(a,b,c) = \bar{a}
+</span></p>
+</div></aside>
+<aside class="book-callout book-callout-example"><div class="book-callout-title">Esempio</div><div class="book-callout-body">
+<p>Si consideri la funzione</p>
+<p><span class="math display">
+f(a,b,c,d) =
+\text{ON}_{\text{set}}(1,11,12,13,14,15)\text{DC}_{\text{set}}(3,4,5,9)
+</span></p>
+<p>e si ricavi la forma minima utilizzando le mappe di Karnaugh.</p>
+<p>La mappa di Karnaugh con gli implicanti primi evidenziati è la
+seguente:</p>
+<p><img src="assets/fig-kmap-condizioni-di-indifferenza-3.17da270b.svg"
+id="fig-kmap-condizioni-di-indifferenza-3" loading="lazy" /></p>
+<table>
+<tbody>
+<tr>
+<td style="text-align: center;">colore</td>
+<td style="text-align: center;">implicante</td>
+<td style="text-align: center;">essenziale</td>
+</tr>
+<tr>
+<td style="text-align: center;"><span
+class="math inline">\color{red}{\bullet}</span></td>
+<td style="text-align: center;"><span
+class="math inline">\bar{b}d</span></td>
+<td style="text-align: center;"></td>
+</tr>
+<tr>
+<td style="text-align: center;"><span
+class="math inline">\color{green}{\bullet}</span></td>
+<td style="text-align: center;"><span
+class="math inline">\bar{c}d</span></td>
+<td style="text-align: center;"></td>
+</tr>
+<tr>
+<td style="text-align: center;"><span
+class="math inline">\color{yellow}{\bullet}</span></td>
+<td style="text-align: center;"><span class="math inline">ad</span></td>
+<td style="text-align: center;"></td>
+</tr>
+<tr>
+<td style="text-align: center;"><span
+class="math inline">\color{cyan}{\bullet}</span></td>
+<td style="text-align: center;"><span
+class="math inline">b\bar{c}</span></td>
+<td style="text-align: center;"></td>
+</tr>
+<tr>
+<td style="text-align: center;"><span
+class="math inline">\color{blue}{\bullet}</span></td>
+<td style="text-align: center;"><span class="math inline">ab</span></td>
+<td style="text-align: center;"><span
+class="math inline">\checkmark</span></td>
+</tr>
+</tbody>
+</table>
+<p>Trascurando i mintermini coperti dall’implicante essenziale,
+otteniamo che <span class="math inline">\bar{b}d</span> è l’unico
+implicante di cui abbiamo bisogno per coprire quelli rimanenti; per tale
+motivo la forma minima è:</p>
+<p><span class="math display">
+f(a,b,c,d) = ab + \bar{b}d
+</span></p>
+</div></aside>
+<h3 data-number="2.1.5" id="sec-1_rl_fc-23"><span
+class="book-secnum">2.1.5 </span>Funzioni di uso comune</h3>
+<p>Come vedremo, un processore programmabile è un circuito logico molto
+complesso. È ragionevole pensare che le funzioni combinatorie usate al
+suo interno siano caratterizzate da centinaia di ingressi e uscite, cosa
+che rende praticamente impossibile una progettazione
+<strong>solo</strong> tramite gli strumenti visti in precedenza. Come in
+tutti i campi dell’ingegneria, la progettazione per composizione di
+blocchi esistenti ci viene in aiuto<a href="#fn11" class="footnote-ref"
+id="fnref11" role="doc-noteref"><sup>11</sup></a>. Chi sviluppa
+l’architettura di un calcolatore, infatti, ha a disposizione un catalogo
+di funzioni combinatorie (blocchi funzionali) predefiniti che possono
+essere collegati per creare funzionalità complesse<a href="#fn12"
+class="footnote-ref" id="fnref12" role="doc-noteref"><sup>12</sup></a>.
+In questa parte del corso vedremo alcuni dei blocchi funzionali<a
+href="#fn13" class="footnote-ref" id="fnref13"
+role="doc-noteref"><sup>13</sup></a> più importanti.</p>
+<h4 data-number="2.1.5.1" id="sec-1_rl_fc-24"><span
+class="book-secnum">2.1.5.1 </span>Selettore (Multiplexer)</h4>
+<p>In via approssimata, un selettore permette di condividere fra più
+canali di ingresso un solo canale di uscita; esso è importante quando
+esiste una sola risorsa da condividere.</p>
+<p>Un selettore (o <em>multiplexer</em>) di <span
+class="math inline">2^n</span> ingressi, ciascuno costituito da <span
+class="math inline">k</span> bit, è una funzione multiuscita di <span
+class="math inline">2^n+1</span> parametri, il primo di <span
+class="math inline">n</span> bit e i rimanenti di <span
+class="math inline">k</span> bit:</p>
+<p><span class="math display">
+mux_{n,k}: \mathbb{B}^n \times
+\underbrace{\mathbb{B}^{k} \ldots \times \mathbb{B}^{k}}_{2^n}
+\rightarrow \mathbb{B}^{k}
+</span></p>
+<p>tale che, se il primo parametro (chiamato <em>selezione</em>) è, in
+codifica binaria, uguale a <span class="math inline">c</span>, l’uscita
+sarà pari al valore del <span class="math inline">c</span> esimo fra i
+(rimanenti) <span class="math inline">2^n</span> ingressi. Ovviamente,
+fissare il numero <span class="math inline">n</span> significa fissare
+il numero di tutti i parametri, come mostra la seguente tabella:</p>
+<table>
+<thead>
+<tr>
+<th><span class="math inline">n</span></th>
+<th>numero parametri</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>1 selezione da 1 bit + 2 ingressi</td>
+</tr>
+<tr>
+<td>2</td>
+<td>1 selezione da 2 bit + 4 ingressi</td>
+</tr>
+<tr>
+<td>3</td>
+<td>1 selezione da 3 bit + 8 ingressi</td>
+</tr>
+<tr>
+<td>…</td>
+<td>…</td>
+</tr>
+</tbody>
+</table>
+<p>Qui di seguito mostriamo un multiplexer di 8 ingressi (<span
+class="math inline">n=3</span>) ciascuno da 1 bit (<span
+class="math inline">k=1</span>); si noti che il parametro di selezione è
+tipicamente visualizzato separatamente dagli altri ingressi.</p>
+<p><img src="assets/fig-mux31.e5d2ece7.svg" id="fig-mux31"
+loading="lazy" /></p>
+<p>Per convenzione, nella selezione il bit <span
+class="math inline">s_0</span> è il più significativo: l’ingresso scelto
+è <span class="math inline">i_c</span> con <span
+class="math inline">c=\sum_{j=0}^{n-1} s_j 2^{n-1-j}</span>; per
+esempio, con <span class="math inline">n=3</span> la selezione <span
+class="math inline">(s_0,s_1,s_2)=(1,1,0)</span> sceglie <span
+class="math inline">i_6</span>. Negli operandi aritmetici (come <span
+class="math inline">a_0,\ldots,a_{k-1}</span> dei sommatori) il pedice
+indica invece il peso <span class="math inline">2^i</span>.</p>
+<p>In generale, quando <span class="math inline">k&gt;1</span> si parla
+di <em>bus</em>-multiplexer mentre quando <span
+class="math inline">k=1</span> si parla di multiplexer semplice. La
+tabella della verità di un bus multiplexer ha</p>
+<p><span class="math display">
+2^{n+k*2^n}
+</span></p>
+<p>righe quindi diventa complesso lavorare sulla stessa; già per <span
+class="math inline">k=1</span> ed <span class="math inline">n=2</span>
+avremmo infatti una tabella della verità di <span
+class="math inline">2^6</span> righe. In realtà, questi blocchi sono
+forniti in forma già pre-ottimizzata al progettista per cui raramente
+questa complessità rappresenta un problema.</p>
+<aside class="book-callout book-callout-example"><div class="book-callout-title">multiplexer</div><div class="book-callout-body">
+<p>Si sintetizzi la funzione multiplexer <span
+class="math inline">mux_{1,1}</span>, ovvero <span
+class="math inline">n=1</span> e <span
+class="math inline">k=1</span>.</p>
+<p><img src="assets/fig-mux11.45a266bf.svg" id="fig-mux11"
+loading="lazy" /></p>
+<details class="book-callout book-callout-solution"><summary>Soluzione:</summary><div class="book-callout-body">
+<p>La funzione <span class="math inline">mux_{1,1}</span> è di tipo:</p>
+<p><span class="math display">
+\mathbb{B} \times \mathbb{B} \times \mathbb{B}
+\rightarrow \mathbb{B}
+</span></p>
+<p>ovvero di tre parametri; il primo è la selezione <span
+class="math inline">s_0</span> da 1 bit, i rimanenti 2 ingressi <span
+class="math inline">i_0, i_1</span> sono da 1 bit ciascuno mentre
+l’uscita è da <span class="math inline">1</span> bit. La tabella della
+verità è la seguente:</p>
+<table>
+<thead>
+<tr>
+<th><span class="math inline">s_0</span></th>
+<th><span class="math inline">i_0</span></th>
+<th><span class="math inline">i_1</span></th>
+<th><span class="math inline">mux_{1,1}</span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+</tr>
+<tr>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+</tr>
+<tr>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+</tr>
+<tr>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+</tr>
+<tr>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+</tr>
+</tbody>
+</table>
+<p>Usando le mappe di Karnaugh, si ottiene la seguente funzione
+minima:</p>
+<p><span class="math display">
+mux_{1,1}(s,i_0,i_1) = \overline{s} \cdot i_{0} + s \cdot i_{1}
+</span></p>
+<p>La soluzione è facilmente estendibile quando <span
+class="math inline">k&gt;1</span>. Se indichiamo</p>
+<p><span class="math display">
+x\vert_j = \textrm{bit } j \textrm{ di } x, \quad 0 \le j &lt; k
+</span></p>
+<p>avremo che:</p>
+<p><span class="math display">
+mux_{1,k}(s,i_0,i_1)\vert_j =
+\overline{s} \cdot i_0\vert_j + s \cdot i_1\vert_j
+</span></p>
+</div></details>
+</div></aside>
+<aside class="book-callout book-callout-example"><div class="book-callout-title">sintesi di multiplexer</div><div class="book-callout-body">
+<p>Si disegni il diagramma delle porte logiche di un multiplexer <span
+class="math inline">n=1, k=2</span>. Si usi il prefisso <span
+class="math inline">a</span> per il primo ingresso, <span
+class="math inline">b</span> per il secondo ingresso ed <span
+class="math inline">f</span> per l’uscita.</p>
+<details class="book-callout book-callout-solution"><summary>Soluzione</summary><div class="book-callout-body">
+<p><img src="assets/fc_mux_syn.399ebf0b.svg" id="fig-fc-mux-syn"
+style="width: min(100%, 7cm);" loading="lazy" /></p>
+</div></details>
+</div></aside>
+<aside class="book-callout book-callout-remark"><div class="book-callout-title">remark</div><div class="book-callout-body">
+<p>Oltre a permettere di condividere un canale di comunicazione fra
+diverse sorgenti (input), un multiplexer può essere utilizzato per
+creare una funzione generica <span class="math inline">f</span> dalla
+sua tabella della verità. Ad esempio, la funzione <span
+class="math inline">o_0(s_0,s_1,s_2)</span></p>
+<table>
+<thead>
+<tr>
+<th><span class="math inline">s_0</span></th>
+<th><span class="math inline">s_1</span></th>
+<th><span class="math inline">s_2</span></th>
+<th><span class="math inline">o_0</span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+</tr>
+<tr>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+</tr>
+<tr>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+</tr>
+<tr>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+</tr>
+<tr>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+</tr>
+</tbody>
+</table>
+<p>può essere realizzata con un multiplexer <span
+class="math inline">mux_{3,1}</span> in cui gli ingressi sono
+<em>fissati</em> ai valori delle righe della funzione stessa:</p>
+<p><img src="assets/fig-mux-lookup.87f2127e.svg" id="fig-mux-lookup"
+loading="lazy" /></p>
+<p>In questo caso, il combinato degli ingressi e del multiplexer
+rappresenta una <em>lookup table</em> (LUT). La lookup table è
+l’elemento fondamentale utilizzato dalla tecnologia FPGA per
+implementare le funzioni Booleane. Programmare una FPGA significa, tra
+le altre cose, impostare in fase di progetto gli ingressi del
+multiplexer.</p>
+</div></aside>
+<aside class="book-callout book-callout-remark"><div class="book-callout-title">remark</div><div class="book-callout-body">
+<p>Conoscendo ora i multiplexer, possiamo riprendere l’espansione di
+Boole e notare che essa può essere riscritta come:</p>
+<p><span class="math display">
+f(x_0, x_1, \ldots x_{n-1}) = \overline{x_0} f(0,x_1, \ldots x_{n-1}) +
+x_0 f(1,x_1, \ldots x_{n-1})=mux_{1,1}(x_0, f_{\overline{x_0}}(..),
+f_{x_0}(..))
+</span></p>
+<p>Applicando questa regola ricorsivamente, è possibile esprimere
+funzioni di un numero arbitrario di bit come alberi di multiplexer.</p>
+<p>Ad esempio, supponiamo di voler sintetizzare la funzione</p>
+<p><span class="math display">
+f(a,b) = a \oplus b
+</span></p>
+<p>Applicando sulla prima variabile la regola sopra otterremmo:</p>
+<p><span class="math display">
+\begin{aligned}
+f(a,b) &amp; = mux_{1,1}(a, f_{\bar{a}}(b), f_{a}(b)) \\
+&amp; = mux_{1,1}(a, mux_{1,1}(b, f_{\bar{a}\bar{b}}, f_{\bar{a} b}),
+mux_{1,1}(b,f_{a\bar{b}}, f_{ab})) \\
+&amp; = mux_{1,1}(a, mux_{1,1}(b, 0, 1), mux_{1,1}(b,1,0))
+\end{aligned}
+</span></p>
+<p>che costituisce un combinato disposto di 2 LUT a 1 ingresso e 1
+multiplexer.</p>
+<p>Il fatto che tutto possa essere ricondotto ad un insieme di LUT e
+multiplexer costituisce il principio di uso e funzionamento della
+tecnologia FPGA: data una funzione generica si identificano un insieme
+di LUT, la loro configurazione <span class="math inline">V</span>, ed
+una specifica interconnessione delle stesse per poterla
+implementare.</p>
+<p>Le FPGA forniscono di fatto LUT (ed interconnessioni) la cui
+configurazione è realizzabile dall’utente dopo che il dispositivo è
+stato prodotto e rappresentano un ottimo strumento a basso costo per
+poter prototipare circuiti complessi. Per fare un esempio reale, nel
+2024 un chip di alta gamma Xilinx XCU55C su una scheda Alveo U55C
+conteneva al suo interno più di 1 milione e 300 mila LUT
+configurabili.</p>
+</div></aside>
+<h4 data-number="2.1.5.2" id="sec-1_rl_fc-25"><span
+class="book-secnum">2.1.5.2 </span>Deselettore (Demultiplexer)</h4>
+<p>Un deselettore (o <em>demultiplexer</em>) a <span
+class="math inline">n</span> ingressi di selezione è una funzione
+multiuscita con due parametri di <span class="math inline">n</span> e
+<span class="math inline">k</span> bit ciascuno:</p>
+<p><span class="math display">
+demux_{n,k}: \mathbb{B}^n
+\times \mathbb{B}^{k} \rightarrow \underbrace{\mathbb{B}^{k} \ldots
+\times \mathbb{B}^{k}}_{2^n}
+</span></p>
+<p>tale che, se il primo parametro vale, in codifica binaria, <span
+class="math inline">d</span>, l’uscita <span
+class="math inline">d</span> esima assumerà il valore del secondo
+parametro mentre tutte le altre varranno 0.</p>
+<aside class="book-callout book-callout-example"><div class="book-callout-title">demultiplexer a 2 ingressi</div><div class="book-callout-body">
+<p>Si esprima la tabella delle verità di un demultiplexer a 2 ingressi e
+<span class="math inline">k=1</span>:</p>
+<p><img src="assets/fig-demux21.63bf12d8.svg" id="fig-demux21"
+loading="lazy" /></p>
+<p><strong>Soluzione</strong></p>
+<p>Rappresentiamo i parametri a più bit (come il selettore <span
+class="math inline">s</span>) con colonne separate per ciascun bit.
+Inoltre, rappresentiamo con più colonne le uscite del demultiplexer,
+prefissandole con la lettera <span class="math inline">o</span>:</p>
+<table>
+<thead>
+<tr>
+<th><span class="math inline">s_0</span></th>
+<th><span class="math inline">s_1</span></th>
+<th><span class="math inline">i</span></th>
+<th><span class="math inline">o_0</span></th>
+<th><span class="math inline">o_1</span></th>
+<th><span class="math inline">o_2</span></th>
+<th><span class="math inline">o_3</span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+</tr>
+<tr>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+</tr>
+</tbody>
+</table>
+</div></aside>
+<h4 data-number="2.1.5.3" id="sec-1_rl_fc-26"><span
+class="book-secnum">2.1.5.3 </span>Decoder</h4>
+<p>Un decoder da <span class="math inline">n</span> ingressi a <span
+class="math inline">2^n</span> uscite è una funzione ad un ingresso di
+<span class="math inline">n</span> bit e <span
+class="math inline">2^n</span> uscite da 1 bit. Funzionalmente è una
+versione ridotta di un demultiplexer, ovvero</p>
+<p><span class="math display">
+decoder_{n}(s) = demux_{n,1}(s,1)
+</span></p>
+<p>In pratica, se sugli ingressi è presente il numero binario <span
+class="math inline">k</span>, la <span class="math inline">k</span>
+esima uscita assume il valore 1 e le restanti rimangono 0. Questo tipo
+di funzione può servire per abilitare uno solo fra <span
+class="math inline">2^n</span> blocchi (ad esempio di memoria) in
+lettura/scrittura.</p>
+<aside class="book-callout book-callout-example"><div class="book-callout-title">Esempio</div><div class="book-callout-body">
+<p>Si sintetizzi la prima uscita di un decoder a 2 ingressi:</p>
+<p><img src="assets/fig-decoder2.96036447.svg" id="fig-decoder2"
+loading="lazy" /></p>
+<p><strong>Soluzione</strong>: la tabella della verità è la
+seguente:</p>
+<table>
+<thead>
+<tr>
+<th><span class="math inline">s_{0}</span></th>
+<th><span class="math inline">s_{1}</span></th>
+<th><span class="math inline">o_{0}</span></th>
+<th><span class="math inline">o_{1}</span></th>
+<th><span class="math inline">o_{2}</span></th>
+<th><span class="math inline">o_{3}</span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+</tr>
+<tr>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+</tr>
+</tbody>
+</table>
+<p>la prima uscita è uno solo quando gli ingressi sono entrambi a 0
+quindi:</p>
+<p><span class="math display">
+o_0 = \overline{s_0}\cdot\overline{s_1}
+</span></p>
+</div></aside>
+<aside class="book-callout book-callout-exercise"><div class="book-callout-title">exercise</div><div class="book-callout-body">
+<p>Si individui la struttura di un blocco “inverso” del decoder, ovvero
+un <em>encoder</em> da <span class="math inline">2^n</span> bit a <span
+class="math inline">n</span> bit che, quando esattamente uno degli
+ingressi vale 1, produce in uscita la codifica binaria dell’indice di
+quell’ingresso (le altre combinazioni di ingresso non si presentano e si
+possono trattare come condizioni di indifferenza); si sintetizzi un
+encoder a 2 bit.</p>
+</div></aside>
+<h4 data-number="2.1.5.4" id="sec-1_rl_fc-27"><span
+class="book-secnum">2.1.5.4 </span>Comparatore</h4>
+<p>Un comparatore a due operandi <span class="math inline">a</span> e
+<span class="math inline">b</span> di <span class="math inline">k</span>
+bit produce 3 valori binari <span class="math inline">o_0, o_1,
+o_2</span> dove</p>
+<ul>
+<li><span class="math inline">o_0</span> è vero se e solo se <span
+class="math inline">a &lt; b</span></li>
+<li><span class="math inline">o_1</span> è vero se e solo se <span
+class="math inline">a = b</span></li>
+<li><span class="math inline">o_2</span> è vero se e solo se <span
+class="math inline">a &gt; b</span></li>
+</ul>
+<aside class="book-callout book-callout-example"><div class="book-callout-title">Esempio</div><div class="book-callout-body">
+<p>Si produca la tabella della verità di un comparatore a due operandi
+di 2 bit:</p>
+<p><img src="assets/fig-comp.26df2f1e.svg" id="fig-comp"
+loading="lazy" /></p>
+<table>
+<thead>
+<tr>
+<th><span class="math inline">a_{1}</span></th>
+<th><span class="math inline">a_{0}</span></th>
+<th><span class="math inline">b_{1}</span></th>
+<th><span class="math inline">b_{0}</span></th>
+<th><span class="math inline">o_0</span></th>
+<th><span class="math inline">o_1</span></th>
+<th><span class="math inline">o_2</span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+</tr>
+<tr>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+</tr>
+<tr>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+</tr>
+<tr>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+</tr>
+<tr>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+</tr>
+<tr>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+</tr>
+<tr>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+</tr>
+<tr>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+</tr>
+<tr>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+</tr>
+<tr>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+</tr>
+</tbody>
+</table>
+</div></aside>
+<aside class="book-callout book-callout-exercise"><div class="book-callout-title">exercise</div><div class="book-callout-body">
+<p>Si sintetizzi la funzione <span class="math inline">o_1</span> con
+porte XNOR.</p>
+<details class="book-callout book-callout-solution"><summary>Soluzione:</summary><div class="book-callout-body">
+<p><span class="math display">
+\overline{a_{0} \oplus b_{0}} \cdot \overline{a_{1} \oplus b_{1}}
+</span></p>
+</div></details>
+</div></aside>
+<h3 data-number="2.1.6" id="sec-1_rl_fc-28"><span
+class="book-secnum">2.1.6 </span>Funzioni aritmetiche</h3>
+<p>In questa parte, vedremo come implementare alcuni blocchi per
+effettuare operazioni su numeri in codifica binaria naturale. È
+consigliabile ripassare tale codifica su un qualsiasi libro di testo
+prima di intraprendere lo studio di questa sezione.</p>
+<p>L’obiettivo è quello di progettare un circuito che dati due operandi
+di <span class="math inline">k</span> bit in ingresso, produca la somma
+su <span class="math inline">k</span> bit, producendo un ulteriore bit
+corrispondente al riporto perduto nella somma.</p>
+<p>Ad esempio, si consideri la somma 7 + 2 in codifica binaria naturale
+su tre bit; l’esempio produce volutamente un errore di overflow per
+mostrare il calcolo del riporto:</p>
+<table>
+<tbody>
+<tr>
+<td>riporto</td>
+<td><span class="math inline">\color{red}{\text{1}}</span></td>
+<td>1</td>
+<td>0</td>
+<td><span class="math inline">\color{gray}{\text{-}}</span></td>
+</tr>
+<tr>
+<td>codifica di 7</td>
+<td></td>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+</tr>
+<tr>
+<td>codifica di 2</td>
+<td></td>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+</tr>
+<tr>
+<td>risultato</td>
+<td></td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+</tr>
+</tbody>
+</table>
+<p>La procedura per la somma parte dalla colonna più a destra e somma i
+bit meno significativi delle codifiche (1 + 0 fa 1 col riporto di 0).
+Successivamente si somma il riporto (0) più i valori delle seconde
+colonne delle codifiche, ovvero (0 + 1 + 1). In codifica binaria 1+1 fa
+0 col riporto di 1. Ripetendo questo passaggio per la terza colonna
+otteniamo un riporto perduto (in rosso) poiché, avendo a disposizione
+solo tre bit non abbiamo posto dove metterlo (è un
+<strong>overflow</strong>).</p>
+<p>Si noti che a parte la prima colonna, che calcola direttamente la
+somma delle due codifiche, le altre colonne vanno considerate insieme al
+riporto prodotto dalla colonna precedente. Produrremo il progetto del
+sommatore partendo da blocchi che effettuano la somma di operandi ad 1
+bit (proprio come le colonne di cui sopra), estendendo poi il progetto a
+<span class="math inline">k</span> bit sia per numeri in codifica
+binaria naturale che in complemento a 2.</p>
+<h4 data-number="2.1.6.1" id="sec-1_rl_fc-29"><span
+class="book-secnum">2.1.6.1 </span>Half e full adder</h4>
+<p>Un half-adder è un circuito che prende 2 bit in ingresso
+(corrispondenti ai due operandi <span class="math inline">a</span> e
+<span class="math inline">b</span> da 1 bit), e produce due bit in
+uscita, il primo la somma vera e propria (sum) mentre il secondo è il
+riporto (carry):</p>
+<p><img src="assets/fig-halfadder.ac69ba81.svg" id="fig-halfadder"
+loading="lazy" /></p>
+<p>La tabella della verità è la seguente:</p>
+<table>
+<thead>
+<tr>
+<th>a</th>
+<th>b</th>
+<th>carry</th>
+<th>sum</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+</tr>
+<tr>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+</tr>
+<tr>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+</tr>
+</tbody>
+</table>
+<p>Da cui possiamo agevolmente notare che <span
+class="math inline">sum=a \oplus b</span> mentre <span
+class="math inline">carry=ab</span>.</p>
+<p>Un <em>full adder</em> è una versione ampliata dell’half adder che
+tiene in considerazione il fatto che qualche colonna precedente ha
+prodotto un riporto; questo è il blocco fondamentale che ci permetterà
+di implementare la somma colonna per colonna.</p>
+<p><img src="assets/fig-fulladder.3c0c9f5e.svg" id="fig-fulladder"
+loading="lazy" /></p>
+<p>La tabella della verità è la seguente:</p>
+<table>
+<thead>
+<tr>
+<th>a</th>
+<th>b</th>
+<th>carryIn</th>
+<th>carryOut</th>
+<th>sum</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+</tr>
+<tr>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+</tr>
+<tr>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+</tr>
+<tr>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+</tr>
+<tr>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+</tr>
+<tr>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+</tr>
+<tr>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+</tr>
+</tbody>
+</table>
+<h4 data-number="2.1.6.2" id="sec-1_rl_fc-30"><span
+class="book-secnum">2.1.6.2 </span>Sommatore di numeri in codifica
+binaria naturale</h4>
+<p>Un sommatore a <span class="math inline">k</span> bit può essere
+costruito da <span class="math inline">k-1</span> full adder e 1 half
+adder. Per <span class="math inline">k=4</span> la struttura è la
+seguente (ed è facilmente generalizzabile a qualsiasi <span
+class="math inline">k</span>):</p>
+<p><img src="assets/fig-adder4.75bb9217.svg" id="fig-adder4"
+loading="lazy" /></p>
+<p>Si parte sommando i primi due bit con un half-adder (a destra) che
+produce il primo bit del risultato <span class="math inline">s_0</span>
+ed un riporto <span class="math inline">c_0</span>. Tale riporto viene
+utilizzato come ingresso al primo full-adder da destra, il quale lo
+somma con <span class="math inline">a_1</span> e <span
+class="math inline">b_1</span> e così via. La somma finale effettiva è
+nei bit <span class="math inline">s_3, \ldots s_0</span>. Se il riporto
+finale <span class="math inline">c_{out}</span> è pari ad uno, c’è stato
+un overflow.</p>
+<h4 data-number="2.1.6.3" id="sec-1_rl_fc-31"><span
+class="book-secnum">2.1.6.3 </span>Sommatore di numeri in codifica in
+complemento a due</h4>
+<p>In complemento a due, la somma di due numeri è equivalente a quella
+naturale. Tuttavia, con qualche accorgimento, è possibile estendere la
+struttura del sommatore in modo che sia possibile effettuare anche la
+differenza di due numeri, senza significativi costi (in termini di area)
+aggiuntivi. Infatti sappiamo che è possibile implementare anche la
+sottrazione <span class="math inline">a - b</span> riscrivendola come
+<span class="math inline">a + (-b)</span> dove <span
+class="math inline">-b</span> è l’opposto<a href="#fn14"
+class="footnote-ref" id="fnref14" role="doc-noteref"><sup>14</sup></a>
+in complemento a due di <span class="math inline">b</span>.</p>
+<p>Per far questo introduciamo nel sommatore un segnale <span
+class="math inline">b_{neg}</span> che vale 1 solo quando vogliamo
+sommare ad <span class="math inline">a</span> l’opposto di <span
+class="math inline">b</span>, ottenendo:</p>
+<p><img src="assets/fig-adder4cp2.b5c87559.svg" id="fig-adder4cp2"
+loading="lazy" /></p>
+<p>Il segnale <span class="math inline">b_{neg}</span> è un
+<em>selettore di funzione</em> che permette di scegliere quale
+operazione (somma o sottrazione) il nostro sommatore dovrà
+effettuare.</p>
+<p>Con <span class="math inline">b_{neg}=1</span> ogni full adder riceve
+<span class="math inline">\overline{b_i}</span> e il riporto entrante
+del primo stadio vale 1, quindi il circuito calcola <span
+class="math inline">a+\overline{b}+1=a-b</span> modulo <span
+class="math inline">2^4</span>. Se gli operandi sono interpretati in
+complemento a due, il riporto finale <span
+class="math inline">c_{out}</span> non indica l’overflow: c’è overflow
+quando il riporto entrante nell’ultimo stadio (<span
+class="math inline">c_2</span>) è diverso da quello uscente (<span
+class="math inline">c_{out}</span>), ossia <span
+class="math inline">V=c_2 \oplus c_{out}</span>. Per esempio, su 4 bit
+<span class="math inline">0111+0001=1000</span> dà <span
+class="math inline">c_{out}=0</span> ma <span
+class="math inline">V=1</span> (<span class="math inline">7+1</span> non
+è rappresentabile), mentre <span
+class="math inline">1111+0001=0000</span> dà <span
+class="math inline">c_{out}=1</span> ma <span
+class="math inline">V=0</span> (<span
+class="math inline">-1+1=0</span>).</p>
+<p>Il circuito appena mostrato è un esempio primordiale di unità
+aritmetica multi-funzione (somma e sottrazione) ma è caratteristico
+dello sviluppo di architetture dei calcolatori dove si cerca, il più
+possibile, di riutilizzare gli stessi componenti per funzioni
+differenti.</p>
+<p>In un processore moderno, però, raramente le operazioni fra dati sono
+di semplice somma e sottrazione. Fra le operazioni comuni, svolte in
+un’architettura di processore, ritroviamo quelle di confronto oppure di
+tipo logico; l’estensione del circuito visto precedentemente per
+supportare queste operazioni è chiamata Unità Aritmetico Logica.</p>
+<h4 data-number="2.1.6.4" id="sec-1_rl_fc-32"><span
+class="book-secnum">2.1.6.4 </span>Unità aritmetico logica (ALU)</h4>
+<p>Una unità aritmetico logica è un blocco che riceve due operandi di
+<span class="math inline">k</span> bit <span
+class="math inline">a</span> e <span class="math inline">b</span>, ed un
+selettore di funzione <span class="math inline">s</span> tale per cui, a
+seconda del valore di <span class="math inline">s</span>, vengono
+prodotte le uscite risultato <span class="math inline">r</span> (di
+<span class="math inline">k</span> bit) ed un insieme di bit di
+esito:</p>
+<p><img src="assets/fig-alu.8404e468.svg" id="fig-alu"
+loading="lazy" /></p>
+<p>Il parametro <span class="math inline">s</span> specifica
+l’operazione da eseguire (che può essere unaria o binaria) mentre uno
+specifico bit di esito è significativo a seconda dell’operazione
+richiesta.</p>
+<p>In generale se <span class="math inline">n</span> è il numero delle
+operazioni eseguite dalla ALU, <span class="math inline">s</span> è di
+dimensioni <span class="math inline">\lceil \log_2 n \rceil</span> bit e
+codifica il numero naturale che identifica le operazioni da eseguire;
+ecco un esempio di tali operazioni:</p>
+<table>
+<thead>
+<tr>
+<th><span class="math inline">s</span></th>
+<th>Funzione</th>
+<th>Descrizione</th>
+<th><span class="math inline">r</span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>Add</td>
+<td>somma <span class="math inline">a</span> e <span
+class="math inline">b</span></td>
+<td><span class="math inline">a+b</span></td>
+</tr>
+<tr>
+<td>1</td>
+<td>Sub</td>
+<td>sottrai <span class="math inline">b</span> ad <span
+class="math inline">a</span></td>
+<td><span class="math inline">a+(-b)</span> (secondo il metodo visto
+prima)</td>
+</tr>
+<tr>
+<td>3</td>
+<td>ShiftL</td>
+<td><span class="math inline">a</span> scorre a SX di <span
+class="math inline">b</span> bit</td>
+<td><span class="math inline">a ~ \langle \langle ~ b</span></td>
+</tr>
+<tr>
+<td>4</td>
+<td>ShiftR</td>
+<td><span class="math inline">a</span> scorre a DX di <span
+class="math inline">b</span> bit</td>
+<td><span class="math inline">a ~ \rangle \rangle ~ b</span></td>
+</tr>
+<tr>
+<td>5</td>
+<td>And</td>
+<td>And logico</td>
+<td><span class="math inline">r_i=a_i \wedge b_i</span> (bit a bit)</td>
+</tr>
+<tr>
+<td>….</td>
+<td>….</td>
+<td>….</td>
+<td>….</td>
+</tr>
+</tbody>
+</table>
+<p>I bit di esito possono essere molteplici:</p>
+<ul>
+<li><span class="math inline">Z</span>, vero se <span
+class="math inline">r</span> è uguale a 0</li>
+<li><span class="math inline">N</span>, vero se l’ultimo bit di <span
+class="math inline">r</span> vale 1</li>
+<li><span class="math inline">C</span>, riporto in uscita dell’ultima
+operazione di addizione o bit perso nello shift</li>
+</ul>
+<p>Il processore che vedremo in questo corso possiede una singola ALU
+che è progettata secondo i criteri esposti precedentemente. Come
+anticipazione, possiamo dire che il numero di bit dei suoi operandi è
+64, può eseguire al massimo 16 funzioni, e possiede, fra le altre cose,
+un bit di esito <span class="math inline">Z</span>.</p>
+<h5 data-number="2.1.6.4.1" id="sec-1_rl_fc-33"><span
+class="book-secnum">2.1.6.4.1 </span>Note implementative</h5>
+<p>Da un lato, è possibile realizzare tali circuiti aritmetici con i
+classici metodi di sintesi visti fino ad ora, considerando come ingressi
+<span class="math inline">s,a,b</span> e come uscite <span
+class="math inline">r</span> e i bit di esito. Dall’altro, in pratica, è
+possibile realizzare un’ALU calcolando tutte le operazioni e scegliendo
+con un multiplexer solo il risultato di quella richiesta. Questo tipo di
+progetto, che riusa blocchi descritti in precedenza, è chiamato
+<strong>funzionale</strong>.</p>
+<aside class="book-callout book-callout-example"><div class="book-callout-title">progetto funzionale di una ALU</div><div class="book-callout-body">
+<p>Descrivere la tabella della verità di un’ALU i cui operandi sono di
+<span class="math inline">1</span> bit e che svolge le seguenti
+operazioni in base al valore di <span class="math inline">s</span> (di 2
+bit).</p>
+<table>
+<thead>
+<tr>
+<th><span class="math inline">s_0</span></th>
+<th><span class="math inline">s_1</span></th>
+<th>Operazione</th>
+<th><span class="math inline">r</span></th>
+<th><span class="math inline">C</span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>0</td>
+<td><span class="math inline">\text{AND}</span> di <span
+class="math inline">a</span> e <span class="math inline">b</span></td>
+<td><span class="math inline">ab</span></td>
+<td>0</td>
+</tr>
+<tr>
+<td>0</td>
+<td>1</td>
+<td>nega <span class="math inline">b</span></td>
+<td><span class="math inline">\overline{b}</span></td>
+<td>0</td>
+</tr>
+<tr>
+<td>1</td>
+<td>0</td>
+<td><span class="math inline">\text{OR}</span> di <span
+class="math inline">a</span> e <span class="math inline">b</span></td>
+<td><span class="math inline">a + b</span></td>
+<td>0</td>
+</tr>
+<tr>
+<td>1</td>
+<td>1</td>
+<td>somma <span class="math inline">a</span> e <span
+class="math inline">b</span></td>
+<td><span class="math inline">a \oplus b</span></td>
+<td><span class="math inline">ab</span></td>
+</tr>
+</tbody>
+</table>
+<p>Si noti che l’esito è solo il bit di carry della somma; non bisogna
+sintetizzare gli altri bit. Disegnare uno schema funzionale equivalente
+che fa uso di multiplexer e che implementi il blocco dato.</p>
+<p><em>Soluzione</em>: la tabella della verità delle funzioni <span
+class="math inline">r</span> e <span class="math inline">C</span> è la
+seguente:</p>
+<table>
+<thead>
+<tr>
+<th><span class="math inline">s_0</span></th>
+<th><span class="math inline">s_1</span></th>
+<th><span class="math inline">a</span></th>
+<th><span class="math inline">b</span></th>
+<th><span class="math inline">r</span></th>
+<th><span class="math inline">C</span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+</tr>
+<tr>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+</tr>
+<tr>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+</tr>
+<tr>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+</tr>
+<tr>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+</tr>
+<tr>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+</tr>
+<tr>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+</tr>
+<tr>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+</tr>
+<tr>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+</tr>
+</tbody>
+</table>
+<p>Il diagramma funzionale, che sfrutta il multiplexer, è il
+seguente:</p>
+<p><img src="assets/fig-alufun.6bdb00ba.svg" id="fig-alufun"
+loading="lazy" /></p>
+</div></aside>
+<section id="footnotes" class="footnotes footnotes-end-of-document"
+role="doc-endnotes">
+<hr />
+<ol>
+<li id="fn1"><p>Essi ne videro la necessità per spiegare come la verità
+di proposizioni complesse è derivabile dalla combinazione di
+proposizioni più semplici. Le intuizioni che svilupparono furono così
+fondamentali e universali (per gli insiemi binari) che la progettazione
+di circuiti digitali che elaborano informazione binaria è chiamata
+“logica” (digitale) anch’essa.<a href="#fnref1" class="footnote-back"
+role="doc-backlink">↩︎</a></p></li>
+<li id="fn2"><p>A. DeMorgan (1806-1871) e G. Boole (1815-1864)
+osservarono per primi una corrispondenza fra <strong>logica
+proposizionale classica</strong> e un particolare esempio di
+<strong>algebra</strong> tradizionale dove si restringono i valori delle
+variabili all’insieme <span class="math inline">\{0,1\}</span>. La
+corrispondenza fra operatori logici e aritmetici è la seguente:</p>
+<p><span class="math display">
+\begin{aligned}
+x\wedge y&amp;=xy\\
+x\vee y&amp;=x+y-(xy)\\
+\neg x&amp;=1-x \\
+x \rightarrow y &amp;= (1-x) + y - (1-x)y
+\end{aligned}
+</span><a href="#fnref2" class="footnote-back"
+role="doc-backlink">↩︎</a></p></li>
+<li id="fn3"><p>Introdurremo man mano le altre funzioni combinatorie
+significative.<a href="#fnref3" class="footnote-back"
+role="doc-backlink">↩︎</a></p></li>
+<li id="fn4"><p>Per comporre le funzioni, useremo la convenzione che
+<span class="math inline">f(g(x))</span> è il valore della funzione
+<span class="math inline">f</span> applicata al risultato di <span
+class="math inline">g(x)</span>.<a href="#fnref4" class="footnote-back"
+role="doc-backlink">↩︎</a></p></li>
+<li id="fn5"><p>Per gli appassionati di matematica, questa non è l’unica
+struttura algebrica definibile sull’insieme <span class="math inline">\{
+0, 1\}</span>. Con <span class="math inline">\text{XOR}</span> come
+somma e <span class="math inline">\text{AND}</span> come moltiplicazione
+si ottiene un <em>anello Booleano</em>, in cui ogni elemento è l’inverso
+di sé stesso rispetto allo <span class="math inline">\text{XOR}</span>
+(<span class="math inline">a \oplus a = 0</span>). Su <span
+class="math inline">\{0,1\}</span> anche l’unico elemento non nullo, 1,
+ha inverso rispetto all’<span class="math inline">\text{AND}</span>
+(<span class="math inline">1 \cdot 1 = 1</span>): la struttura è quindi
+un <em>campo</em>, indicato con <span
+class="math inline">\mathbb{F}_2</span>, ed è utilizzata in crittografia
+e nello studio dei codici di correzione degli errori.<a href="#fnref5"
+class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn6"><p>In generale si dice che si lavora ad <em>alto livello di
+astrazione</em>, poiché i dettagli implementativi non sono ancora
+noti.<a href="#fnref6" class="footnote-back"
+role="doc-backlink">↩︎</a></p></li>
+<li id="fn7"><p>In generale una funzione logica può essere implementata
+su due o più livelli. Il primo stile di implementazione (che seguiremo
+principalmente in queste lezioni poiché rappresenta il fondamento del
+successivo) è usato nella realizzazione di circuiti basati su
+dispositivi <strong>programmabili</strong> (ROM, PLA, PAL) mentre il
+secondo è utilizzato nelle implementazioni basate su celle standard
+(<em>standard cell</em>) <strong>non riprogrammabili</strong>. A parità
+di funzionalità, si è osservato che una rete a più livelli (o comunque
+caratterizzata da un ritardo maggiore) può portare ad un circuito che
+potenzialmente occupa meno area poiché usa celle con un numero di
+ingressi ridotto. Questo fenomeno è tipicamente chiamato <em>trade-off
+area/ritardo</em>.<a href="#fnref7" class="footnote-back"
+role="doc-backlink">↩︎</a></p></li>
+<li id="fn8"><p>Saremmo potuti partire anche da un altro degli altri
+implicanti senza inficiare la correttezza del procedimento.<a
+href="#fnref8" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn9"><p>Il fatto che il costo possa solo aumentare scendendo per
+un ramo dell’albero ci permette di dire che, una volta trovato ad
+esempio un cammino a costo 8, se in un altro ramo ottengo un costo
+intermedio maggiore o uguale a 8 (indicati con box grigi nel disegno)
+allora posso interrompere la ricerca in quel particolare ramo. Di fatto,
+l’algoritmo tiene traccia del limite superiore (<em>bound</em>) oltre il
+quale posso scartare il ramo (branch). Questa è l’essenza dell’algoritmo
+<em>branch and bound</em>. Si noti che, quando l’algoritmo incontra una
+soluzione di costo 5, allora questa diventerà il nuovo bound. In
+generale, non è detto che la soluzione sia sempre costituita dagli
+implicanti che individualmente costano di meno, poiché non è detto che
+la somma di tali implicanti costi effettivamente di meno di altre
+soluzioni.<a href="#fnref9" class="footnote-back"
+role="doc-backlink">↩︎</a></p></li>
+<li id="fn10"><p>Ogni cifra di un numero è rappresentata da un codice
+binario di quattro bit, il valore del quale è compreso tra 0 (0000) e 9
+(1001). Per esempio il numero 127 è rappresentato in BCD come la
+sequenza 0001, 0010, 0111.<a href="#fnref10" class="footnote-back"
+role="doc-backlink">↩︎</a></p></li>
+<li id="fn11"><p>Proprio come chi, ad esempio, progetta un veicolo dà
+per scontato che esistano già bulloni, viti, lamiere, ruote e motore,
+senza doverle reinventare.<a href="#fnref11" class="footnote-back"
+role="doc-backlink">↩︎</a></p></li>
+<li id="fn12"><p>In generale, lo sviluppatore del processore specifica
+che, ad esempio, vuole fare una somma e saranno strumenti automatici di
+sintesi in porte logiche che recupereranno la descrizione del sommatore
+integrandola con il resto del progetto, senza che lo sviluppatore debba
+indicare la tabella della verità del sommatore stesso ogni volta.<a
+href="#fnref12" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn13"><p>Quando parliamo di <em>blocchi</em>, intendiamo
+funzioni booleane combinatorie.<a href="#fnref13" class="footnote-back"
+role="doc-backlink">↩︎</a></p></li>
+<li id="fn14"><p>Sappiamo che l’opposto si trova invertendo tutti i bit
+e sommando 1.<a href="#fnref14" class="footnote-back"
+role="doc-backlink">↩︎</a></p></li>
+</ol>
+</section>

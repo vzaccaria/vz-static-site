@@ -1,0 +1,113 @@
+<h1 data-number="1" id="part-1"><span class="book-secnum">Parte 1 ·
+</span>Introduzione</h1>
+<p>Il <strong>microprocessore</strong> è il blocco fondamentale dei
+<strong>sistemi digitali programmabili</strong>, tecnologia ormai
+diffusissima.</p>
+<p>La programmabilità<a href="#fn1" class="footnote-ref" id="fnref1"
+role="doc-noteref"><sup>1</sup></a> è infatti presente:</p>
+<ul>
+<li><p>sotto forma di <strong>calcolatori veri e propri</strong> – dai
+personal computer (desktop o laptop o tablet) ai cellulari, dai server
+ai supercomputer;</p></li>
+<li><p>per gestire sistemi di altra natura (nei quali vengono di fatto
+“nascosti”) ovvero i cosiddetti <strong>sistemi embedded</strong>, come
+ad esempio l’automotive.</p></li>
+</ul>
+<p>Lo scopo di questo insegnamento è quello di fornire una visione a 360
+gradi di un’architettura di calcolo basata su microprocessore e di
+alcune caratteristiche di un sistema operativo che “gira” su di essa. In
+particolare:</p>
+<ol type="1">
+<li><p>conoscerete i principi fondamentali di funzionamento dei circuiti
+digitali utili per la comprensione e/o progettazione dei blocchi interni
+di un microprocessore (RL).</p></li>
+<li><p>saprete muovervi con scioltezza fra le modalità e convenzioni con
+cui vengono convertiti programmi di alto livello in un linguaggio
+comprensibile al processore (ISA).</p></li>
+<li><p>conoscerete la struttura a blocchi interna di un processore, i
+principi del suo funzionamento e il supporto al sistema operativo
+(ARCH/OS).</p></li>
+</ol>
+<p>Il corso (e questi appunti) saranno di fatto scomposti in 3 parti
+corrispondenti ai punti di cui sopra, di cui i primi due sono
+propedeutici al terzo, come nel seguente diagramma cui faremo
+riferimento successivamente (negli appunti, alle tre parti di teoria
+seguono tre parti di esercizi, una per argomento, e un’appendice):</p>
+<h2 data-number="1.1" id="sec-0_intro-1"><span class="book-secnum">1.1
+</span>Il linguaggio macchina di riferimento</h2>
+<p>Il linguaggio macchina di riferimento che studieremo è chiamato <a
+href="https://riscv.org/technical/specifications/">RISC-V</a>.</p>
+<p>Esso nasce all’università di Berkeley nel 2010 ed evolve come
+linguaggio “aperto” (chiunque può usarlo per costruire il proprio
+processore, senza pagare royalty).</p>
+<p>È usato nella cosiddetta categoria <em>architetture a complessità
+ridotta</em> (RISC) che sono state studiate fin dai primi anni ottanta
+nelle università di Stanford (<strong>John Hennessy</strong>, MIPS) e
+Berkeley (<strong>David Patterson</strong>).</p>
+<p>La caratteristica importante di tali architetture è che ogni
+istruzione compie una sola operazione semplice, riducendo la complessità
+del circuito che deve eseguirla e, di conseguenza, aumentandone
+potenzialmente la velocità.</p>
+<p>La storia di tali architetture è blasonata. Il RISC di Berkeley, ad
+esempio, fu di ispirazione ai processori SPARC della Sun e ARM mentre
+l’architettura MIPS diventò un processore commerciale (della ditta
+omonima), oltre ad un valente esempio didattico utilizzato fino a
+qualche anno fa. Altri esempi di processori commerciali basati su
+tecnologia RISC ma non direttamente derivati da Berkeley e Stanford sono
+IBM/Apple/Motorola PowerPC e HP PA-RISC.</p>
+<p>Oltre alle presenti note, faremo riferimento a questo libro di
+testo:</p>
+<ul>
+<li>David A. Patterson, John L. Hennessy, <a
+href="https://www.amazon.it/Struttura-progetto-calcolatori-Progettare-espansione/dp/8808820599">Struttura
+e progetto dei calcolatori. Progettare con RISC-V.</a> Prima edizione
+italiana, Zanichelli, 2019.</li>
+</ul>
+<h2 data-number="1.2" id="sec-0_intro-2"><span class="book-secnum">1.2
+</span>Struttura dell’esame</h2>
+<p>L’esame è scritto, e include sia domande di teoria sia esercizi; non
+ci sono più le prove in itinere (per come è cambiato dal 2017-18 il
+calendario accademico), quindi, finito il semestre, durante il periodo
+degli esami di luglio ci saranno due appelli completi.</p>
+<p>Relativamente alla struttura dei crediti, come noto quelli assegnati
+a questo insegnamento sono 5. Questi corrispondono alle seguenti forme
+didattiche:</p>
+<table>
+<thead>
+<tr>
+<th>Tipo Forma Didattica</th>
+<th>Ore in aula</th>
+<th>Ore di studio autonome</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Lezione</td>
+<td>30</td>
+<td>45</td>
+</tr>
+<tr>
+<td>Esercitazione</td>
+<td>20</td>
+<td>30</td>
+</tr>
+</tbody>
+</table>
+<p>Per le ore di studio autonome, si assume che lo studente legga e
+acquisisca le nozioni coperte negli appunti del corso e si impratichisca
+con gli esercizi proposti, il tutto con il supporto del libro di
+testo.</p>
+<section id="footnotes" class="footnotes footnotes-end-of-document"
+role="doc-endnotes">
+<hr />
+<ol>
+<li id="fn1"><p>Con il termine <strong>programmabilità</strong> si
+intende la possibilità di impostare il comportamento (software) di tali
+sistemi dopo che questi sono stati prodotti, specializzando in
+post-produzione un sistema altrimenti generale. A grandi linee, questo
+permette di sfruttare appieno l’economia di scala per la loro produzione
+(minimizzando il costo per unità) e affrontare cambiamenti nei requisiti
+delle applicazioni stesse senza una riprogettazione dell’hardware.<a
+href="#fnref1" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+</ol>
+</section>

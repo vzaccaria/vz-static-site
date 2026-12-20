@@ -1,0 +1,351 @@
+<h1 data-number="4" id="part-4"><span class="book-secnum">Parte 4 ·
+</span>Principi di architettura di un processore e sistemi
+operativi</h1>
+<p>La CPU non legge e scrive solo dati dalla memoria, ma anche dalle
+periferiche di ingresso (e.g., tastiera, mouse, scheda di rete) e uscita
+(stampante, scheda di rete e altro). In questa sezione vedremo le
+nozioni di base per poter comprendere come ciò avviene, sia a livello
+hardware (attraverso il bus) che a livello software (interrupt).</p>
+<h2 data-number="4.3" id="sec-3_arch_io-1"><span class="book-secnum">4.3
+</span>Il memory mapped I/O</h2>
+<p>Sappiamo già che la connessione con la memoria principale avviene
+tramite 3 tipi di canali che abbiamo chiamato <strong>bus di
+sistema</strong> (si veda capitolo sulla memoria DRAM).</p>
+<aside class="book-callout book-callout-definition"><div class="book-callout-title">bus</div><div class="book-callout-body">
+<p>Un bus è una collezione di fili elettrici che collega due o più
+dispositivi e che può essere utilizzata per scambio di segnali digitali
+e quindi di informazione.</p>
+</div></aside>
+<p>Il bus può essere scomposto in sotto-bus così caratterizzati:</p>
+<ul>
+<li>bus di controllo: specifica una richiesta (tipicamente un comando di
+lettura o scrittura di dato) e può trasportare l’esito della risposta
+(successo o fallimento). Inoltre può essere usato per regolare l’accesso
+al bus nel caso questo sia condiviso fra più periferiche.</li>
+<li>bus dati: specifica il dato da scrivere o eventualmente riceve il
+dato da leggere</li>
+<li>bus indirizzi: specifica l’indirizzo della cella di memoria.</li>
+</ul>
+<p><img
+src="assets/2f4053237926d4f4a10547db4ca0aa3521487bf7b6802bf074ad6297f7caba38.d2a63758.svg"
+loading="lazy" /></p>
+<p>Nelle architetture come il RISC-V, le periferiche sono trattate come
+un tipo particolare di memoria, ovvero potremo usare le
+<strong>operazioni load e store verso alcuni particolari
+indirizzi</strong> per mandare comandi alle periferiche. Queste celle di
+memoria in realtà sono fittizie (non corrispondono a memoria fisica),
+poiché il bus fa in modo che, quando sono usati tali indirizzi, il
+comando arrivi direttamente alla periferica.</p>
+<p>Questa particolare configurazione è chiamata <em>memory mapped
+IO</em> e prevede che ogni periferica possieda dei registri,
+indirizzabili come celle di memoria dal processore, attraverso i quali è
+possibile produrre azioni specifiche della periferica (come stampare un
+carattere a video, ecc.)[^3_arch_io–1]. La collezione dei registri
+associati alla periferica è chiamata <strong>porta di accesso</strong>
+oppure <strong>porta di I/O</strong>. Le tipologie di registri sono le
+seguenti:</p>
+<ul>
+<li>Registro(i) dati: contengono i dati forniti dalla periferica alla
+CPU (trasferimento in ingresso) oppure forniti dalla CPU alla periferica
+(in uscita)</li>
+<li>Registro comandi: contiene informazioni che determinano l’azione che
+la periferica deve effettuare (informazioni generate dalla CPU e
+utilizzate dalla periferica)</li>
+<li>Registro di stato: contiene informazioni relative allo stato di
+funzionamento della periferica (informazioni generate dalla periferica e
+utilizzate dalla CPU)</li>
+</ul>
+<aside class="book-callout book-callout-example"><div class="book-callout-title">Esempio</div><div class="book-callout-body">
+<p>Una periferica piuttosto comune è la UART (universal asynchronous
+receiver transmitter). Essa viene usata dal processore per comunicare
+dati a periferiche seriali attraverso interfacce (come la RS232 o i pin
+di comunicazione seriale presenti su schede come l’Arduino), convertendo
+i byte in sequenze di bit. Supponiamo di considerare una UART
+<code>ns16550A</code>. Questa in generale ha 12 registri, che vengono
+esposti come celle di memoria a partire da un indirizzo base
+<code>uart_base</code> (definito dallo sviluppatore della piattaforma),
+fra cui:</p>
+<ul>
+<li>Registro di un byte a <code>uart_base + 0</code>, in lettura ritorna
+il contenuto del byte ricevuto, in scrittura permette di scrivere il
+byte da spedire in seriale.</li>
+<li>Registro di un byte a <code>uart_base + 1</code>, permette di
+specificare se questa periferica può, tra le altre cose, richiamare
+l’attenzione del processore (si vedano gli interrupt più avanti) quando
+è arrivato un byte oppure quando il byte scritto precedentemente è stato
+spedito</li>
+<li>Registro di un byte a <code>uart_base + 5</code>, permette di
+controllare se sono arrivati dati (bit 0).</li>
+</ul>
+<p>In C, questa potrebbe essere una routine che legge un byte ricevuto
+dall’interfaccia seriale (si noti come <code>uart_base</code> viene
+trattato come indirizzo di un array):</p>
+<pre class="c"><code>#include &lt;stdint.h&gt;
+volatile uint8_t *uart_base = (volatile uint8_t *)0x10000000; // es. QEMU virt
+
+int uart16550_getchar() {
+  if (uart_base[5] &amp; 1)   // Se c&#39;è un byte ricevuto 
+    return uart_base[0];  // ritornalo
+  return -1;              // altrimenti ritorna -1
+}</code></pre>
+</div></aside>
+<h2 data-number="4.4" id="sec-3_arch_io-2"><span class="book-secnum">4.4
+</span>Tipologie di utilizzatori del bus</h2>
+<p>Quando parliamo di bus condiviso, significa che il canale di
+comunicazione fra la CPU e una o più periferiche, compresa la memoria, è
+condiviso (così come il corridoio di una casa è condiviso fra le diverse
+camere). Solo uno alla volta può parlare (mandare messaggi):</p>
+<p><img
+src="assets/10921b49544753e1d87ec9e7fa77a132661e3f335a6255d02342a367becfdab9.1ae4e016.svg"
+loading="lazy" /></p>
+<p>In generale si distingue fra:</p>
+<ul>
+<li>unità <strong>master</strong>: possono iniziare autonomamente
+un’azione sulle periferiche composta da comando ed eventualmente dati.
+La CPU è una di queste ma non è l’unica; un altro esempio è il DMA (si
+veda sotto).</li>
+<li>unità <strong>slave</strong>: non iniziano autonomamente nessuna
+comunicazione ma possono rispondere a richieste che arrivano dalle
+altre</li>
+<li><strong>arbitro</strong>: controlla chi può parlare sul bus in un
+particolare istante.</li>
+<li><strong>DMA (direct memory access)</strong>: alcune periferiche
+potrebbero fornire servizi che potrebbero produrre molti dati (da
+scrivere in memoria) o aver bisogno di molti dati (da leggere dalla
+memoria). Per liberare la CPU il prima possibile, essa può delegare il
+DMA a fare questi trasferimenti, potendo così tornare a eseguire
+istruzioni.</li>
+</ul>
+<p>Nelle architetture reali vengono utilizzati non uno ma potenzialmente
+diversi bus condivisi, dove un bus può essere lo slave di un altro. La
+configurazione con cui questo avviene è chiamata
+<strong><strong>topologia del bus</strong></strong>.</p>
+<p>La seguente figura mostra i bus coinvolti in un sistema reale basato
+su RISC-V.</p>
+<p><img src="assets/cropped-le_arch_caches_images-page-45.6d934aaa.svg"
+id="fig-key-cropped-le-arch-caches-images-page-45" loading="lazy" /></p>
+<p><img src="assets/cropped-le_arch_caches_images-page-59.b30a01fb.svg"
+id="fig-cropped-le-arch-caches-images-page-59" loading="lazy" /></p>
+<h2 data-number="4.5" id="sec-3_arch_io-3"><span class="book-secnum">4.5
+</span>Sincronizzazione</h2>
+<p>Un bus permette di far comunicare due entità (e.g. cpu e periferiche)
+attraverso lo scambio di messaggi cadenzati nel tempo. In generale,
+affinché una conversazione (transazione) possa procedere senza intoppi
+(ovvero sia <em>valida</em>), è necessario che le due entità condividano
+e rispettino delle regole che riguardano chi, quando e quanto può
+parlare sul bus stesso[^3_arch_io–2]. L’insieme di queste regole va
+sotto il nome di <em>protocollo di comunicazione</em>. Le regole di
+comunicazione di un protocollo dipendono dalle caratteristiche del bus
+che può essere <em>sincrono</em> o <em>asincrono</em>:</p>
+<h4 data-number="4.5.0.1" id="sec-3_arch_io-4"><span
+class="book-secnum">4.5.0.1 </span>Bus sincrono</h4>
+<p>Un bus sincrono include un segnale di clock e il protocollo specifica
+cosa deve accadere facendo riferimento ai fronti del clock stesso. Usare
+un bus sincrono implica semplicità di implementazione delle periferiche
+e delle interfacce ed è comodo finché il comportamento delle periferiche
+è prevedibile/costante. Una regola di protocollo (per una richiesta di
+lettura da parte del master verso lo slave) potrebbe essere:</p>
+<blockquote>
+<p>Se <code>W/R</code> (richiesta di lettura) è asserito al fronte di
+salita del clock <span class="math inline">t</span> altrettanto deve
+essere l’indirizzo <code>addr</code> da cui leggere. Questi due dati
+devono essere stabili fino al fronte di discesa successivo. Il dato
+letto (<code>data</code>) deve essere prodotto dallo slave entro il
+fronte di discesa del ciclo <span class="math inline">t</span>, sul
+quale viene campionato dal master.</p>
+</blockquote>
+<p>Una transazione che rispetta il protocollo potrebbe essere la
+seguente:</p>
+<p><img src="assets/synchronous-bus.d4bd6b9a.svg"
+id="fig-synchronous-bus" style="width: min(100%, 60%);"
+loading="lazy" /></p>
+<p>Un bus sincrono è molto rigido a livello di richieste sulle
+temporizzazioni dei dispositivi e può rendere complicata la
+progettazione. Per renderlo più flessibile, esiste una variante
+<em>semi-sincrona</em> in cui è ammesso che una periferica slave possa
+rispondere dopo un numero variabile di cicli (cosiddetti <em>wait
+state</em>). In particolare, esiste un segnale di <code>wait</code>
+comandato dalla periferica che indica se questa ha necessità di più
+cicli, rispetto al minimo previsto, per produrre il risultato:</p>
+<p><img src="assets/semisynchronous-bus.294641bf.svg"
+id="fig-semisynchronous-bus" style="width: min(100%, 70%);"
+loading="lazy" /></p>
+<p>Un’alternativa è che la periferica comunichi semplicemente quando il
+dato è pronto attraverso il segnale di <code>ready</code>:</p>
+<p><img src="assets/ready-semisynchronous-bus.c1ed6949.svg"
+id="fig-ready-semisynchronous-bus" style="width: min(100%, 70%);"
+loading="lazy" /></p>
+<h4 data-number="4.5.0.2" id="sec-3_arch_io-5"><span
+class="book-secnum">4.5.0.2 </span>Bus asincrono</h4>
+<p>In un bus asincrono non esiste un clock; le regole sono specificate
+tramite un protocollo di handshaking che fa uso di due linee aggiuntive
+(<code>req/ack</code>) ma che è indipendente dai tempi di risposta delle
+periferiche coinvolte. Una regola di protocollo potrebbe essere:</p>
+<blockquote>
+<p>Quando <code>req</code> è asserito, indirizzo, dati e tipo di
+operazione devono essere validi, e devono rimanerlo finché
+<code>ack</code> non viene asserito (che sta a significare che la
+periferica ha correttamente servito la richiesta). <code>ack</code>
+viene deasserito quando <code>req</code> viene deasserito.</p>
+</blockquote>
+<p>Una transazione (in questo caso di scrittura) che rispetta il
+protocollo potrebbe essere la seguente:</p>
+<p><img src="assets/asynchronous-bus.7c9cb817.svg"
+id="fig-asynchronous-bus" style="width: min(100%, 70%);"
+loading="lazy" /></p>
+<h2 data-number="4.6" id="sec-3_arch_io-6"><span class="book-secnum">4.6
+</span>Condivisione del bus</h2>
+<p>Quando due o più dispositivi master possono accedere ad un unico bus
+in condivisione si pongono problemi di realizzabilità che vedremo in
+questa sezione.</p>
+<h4 data-number="4.6.0.1" id="sec-3_arch_io-7"><span
+class="book-secnum">4.6.0.1 </span>Aspetti di implementazione
+fisica</h4>
+<p>Per rendere realizzabile elettricamente un accesso condiviso sono
+necessari opportuni “elementi funzionali” chiamati circuiti di
+pilotaggio delle uscite che garantiscano la NON interferenza (dei
+segnali).</p>
+<p>Fra i circuiti di pilotaggio delle uscite troviamo le seguenti
+tecnologie:</p>
+<ul>
+<li><p><strong>Buffer tri-state</strong>. È il circuito elementare
+modellabile come un contatto fra <span class="math inline">X</span> e
+<span class="math inline">Y</span> che può avere due posizioni
+controllabili tramite un segnale di <em>output enable</em> <span
+class="math inline">OE</span>:</p>
+<p><img
+src="assets/fig-tikz-aspetti-di-implementazione-fisica.9e627fd4.svg"
+id="fig-tikz-aspetti-di-implementazione-fisica" loading="lazy" /></p>
+<p>Il circuito:</p>
+<ul>
+<li>in stato di bassa impedenza (<span class="math inline">OE=1</span>)
+consente di avere in uscita <span class="math inline">Y</span> il valore
+di <span class="math inline">X</span></li>
+<li>in stato di alta impedenza (<span class="math inline">OE=0</span>)
+isola elettricamente l’uscita <span class="math inline">Y</span>, come
+se fosse un circuito aperto.</li>
+</ul></li>
+<li><p><strong>Porte And/Or</strong>: il segnale che viaggia sul bus è
+l’OR degli AND dei dati e dei segnali di controllo.</p></li>
+</ul>
+<p>Qui di seguito mostriamo un bus a due elementi implementato, a
+sinistra, con un tri-state mentre a destra con porte logiche
+tradizionali:</p>
+<p><img
+src="assets/ceddcface0a4c01f3c076111a1e95723f9387a2b841df965c1d46afee59d37ae.7ffe61c4.svg"
+loading="lazy" /></p>
+<h4 data-number="4.6.0.2" id="sec-3_arch_io-8"><span
+class="book-secnum">4.6.0.2 </span>Arbitraggio</h4>
+<p>Nel caso vi siano più master (ad esempio, CPU e DMA) è necessario un
+circuito che decida chi può avere il controllo del bus. Il circuito
+“Arbitro”, una volta ricevuti i segnali di richiesta di accesso al bus
+da parte di più master, produce un segnale di via libera
+(<em>grant</em>) al master che può accedere al bus in quel particolare
+istante.</p>
+<p><img
+src="assets/f309b9bcbbae87fb3ed729dc1c621b08a8971ea5ccc7a85f09797aa59244edb8.4c116024.svg"
+loading="lazy" /></p>
+<p>La scelta del master da mandare avanti viene fatta attraverso uno
+schema di arbitraggio che può essere:</p>
+<ul>
+<li>Scelta random</li>
+<li>Priorità statica o dinamica (priorità più alta servita prima; con
+priorità statica può prodursi <em>starvation</em>, ovvero alcuni master
+a bassa priorità possono non acquisire mai il controllo del bus, mentre
+una priorità dinamica, ad esempio crescente con il tempo di attesa,
+permette di evitarla)</li>
+<li>Round robin (a turno tutti i master ottengono il bus, inefficiente
+quando i master differiscono significativamente in termini di uso di
+banda)</li>
+</ul>
+<h2 data-number="4.7" id="sec-3_arch_io-9"><span class="book-secnum">4.7
+</span>Trasferimento dei dati sul bus</h2>
+<p>In questa sezione ipotizzeremo di lavorare con un bus semi-sincrono
+arbitrato (ispirato all’architettura di bus <a
+href="https://en.wikipedia.org/wiki/Advanced_Microcontroller_Bus_Architecture#AMBA_protocol_specifications">AMBA
+AHB</a>) e vedremo come diverse transazioni contemporanee possono essere
+portate avanti; inizieremo con la più semplice.</p>
+<ul>
+<li><p><strong>Singolo non-pipelined</strong>. Ciascun master <span
+class="math inline">i</span>, se deve, richiede l’accesso al bus tramite
+un segnale opportuno <code>busreq</code>-<span
+class="math inline">i</span>. Ottenuto l’accesso dall’arbitro, tramite
+<code>busgrant</code>-<span class="math inline">i</span>:</p>
+<ul>
+<li><p>il master <span class="math inline">i</span> impone i valori ai
+segnali condivisi di controllo e indirizzo per un’unica richiesta di
+parola (32/64 bit) — Fase di <strong>indirizzamento</strong></p></li>
+<li><p>nel o nei cicli successivi lo slave risponde con i dati richiesti
+— Fase di <strong>dati</strong></p></li>
+</ul>
+<p>Solo quando il dato è transitato, è possibile che venga concesso un
+altro accesso a un altro master. Quello che segue è un esempio per due
+periferiche, in cui il master 1 batte il 2 per l’accesso al bus che
+quindi deve attendere che la transazione completa sia
+terminata:</p></li>
+</ul>
+<p><img src="assets/synchronous-bus-single-nonpipe.a869fd44.svg"
+id="fig-synchronous-bus-single-nonpipe" style="width: min(100%, 70%);"
+loading="lazy" /></p>
+<p>In generale, la transazione corrente è terminata quando la periferica
+emette il segnale di ready a 1. Se la periferica ha bisogno di più
+tempo, può ritardare ready introducendo dei <em>wait state</em>:</p>
+<p><img src="assets/synchronous-bus-single-nonpipe-wait.ff8e8e11.svg"
+id="fig-synchronous-bus-single-nonpipe-wait"
+style="width: min(100%, 70%);" loading="lazy" /></p>
+<ul>
+<li><p><strong>Pipelined</strong>. Questo caso è simile al precedente ma
+è possibile che, durante la fase di dati della prima richiesta, venga
+effettuata la fase indirizzi della seconda. Questo funziona se vi sono
+bus dati e indirizzi differenti. La seconda periferica può rispondere
+solo se la prima ha finito la propria fase di dati (tramite
+<em>ready</em>); ecco un esempio di lettura da due master verso due
+periferiche potenzialmente differenti:</p>
+<p><img src="assets/synchronous-bus-single-pipe.341a5cbd.svg"
+id="fig-synchronous-bus-single-pipe" style="width: min(100%, 70%);"
+loading="lazy" /></p></li>
+<li><p><strong>Burst transfer</strong>. Permette di trasferire più dati
+in una richiesta, ma il dato in posizione <span
+class="math inline">n</span> deve essere trasferito prima dell’indirizzo
+in posizione <span class="math inline">n+1</span>. Questa possibilità,
+talvolta, prevede che il master comunichi quanto sarà lunga la sequenza
+di richieste a indirizzi diversi e se questi sono adiacenti in
+memoria.</p></li>
+</ul>
+<p><img src="assets/synchronous-bus-burst-nonpipe.4c590881.svg"
+id="fig-synchronous-bus-burst-nonpipe" style="width: min(100%, 70%);"
+loading="lazy" /></p>
+<ul>
+<li><strong>Pipelined burst transfer</strong>. Fonde le tecniche e
+permette di risparmiare cicli (sovrapponendo le fasi) all’interno della
+singola transazione burst:</li>
+</ul>
+<p><img src="assets/synchronous-bus-burst-pipe.041c95c2.svg"
+id="fig-synchronous-bus-burst-pipe" style="width: min(100%, 70%);"
+loading="lazy" /></p>
+<h2 data-number="4.8" id="sec-3_arch_io-10"><span
+class="book-secnum">4.8 </span>Il DMA</h2>
+<p>Vi sono alcune periferiche che potrebbero produrre molti dati e che
+necessiterebbero di una serie di richieste da parte della CPU che quindi
+sprecherebbe cicli preziosi per richieste banali di dati per poi
+scrivere in memoria. Un esempio è la lettura di blocchi di dati dal
+disco (o memoria di massa).</p>
+<p>Il problema è noto da decadi e ha richiesto l’introduzione di
+tecniche sempre più raffinate per la sua soluzione. Originariamente, i
+progettisti introducevano un componente aggiuntivo chiamato <strong>DMA
+controller</strong> che poteva essere programmato dalla CPU per eseguire
+in sua vece i trasferimenti dalle periferiche (divenendo così master del
+bus).</p>
+<p>Con l’introduzione del <strong>peripheral component
+interconnect</strong> (PCI) nel 1992, venne introdotto anche il
+<strong>first party DMA</strong>, che consiste nell’avere un DMA in ogni
+periferica in modo che questa possa diventare master quando è
+necessario. Con l’introduzione del <strong>PCI express</strong> (nel
+2004) l’intero concetto di bus condiviso è stato rivoluzionato rendendo
+addirittura possibile avere più master che, contemporaneamente, parlano
+a periferiche differenti (proprio come in una rete di commutazione a
+pacchetto). Se supponiamo di scrivere un programma di basso livello che
+fa uso di una periferica dovremo programmare i registri della periferica
+specificando dove e quanti dati leggere/scrivere da/verso la memoria e
+attendere, in maniera asincrona (ovvero anche facendo altro), il termine
+dell’operazione che è segnalato da un interrupt.</p>

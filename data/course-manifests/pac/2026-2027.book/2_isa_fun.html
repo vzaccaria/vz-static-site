@@ -1,0 +1,476 @@
+<h1 data-number="3" id="part-3"><span class="book-secnum">Parte 3 ·
+</span>Principi di conversione dei programmi in linguaggio macchina</h1>
+<h3 data-number="3.3.5" id="sec-2_isa_fun-1"><span
+class="book-secnum">3.3.5 </span>Conversione di funzioni C</h3>
+<p>Per capire come tradurre una funzione (o sottoprogramma) in assembly,
+è necessario capire qual è il modello (o convenzione) di chiamata a
+sottoprogramma utilizzato dal RISC-V.</p>
+<h4 data-number="3.3.5.1" id="sec-2_isa_fun-2"><span
+class="book-secnum">3.3.5.1 </span>Il modello di chiamata a
+funzione</h4>
+<p>Per introdurre i termini usati di seguito consideriamo, come esempio,
+il seguente programma:</p>
+<pre class="c"><code>void g() {
+   /* ... */
+   x = a + b + f(c,d)
+   /* ... */
+}
+
+int f(int p1, int p2) {
+   int r;
+   r = p1 + p2;
+   return r;
+}
+</code></pre>
+<p>Consideriamo la riga 3 e i ruoli che le due funzioni ricoprono
+nell’istante in cui questo assegnamento è eseguito. La funzione
+<code>g</code> è denominata <strong>chiamante (caller)</strong> di
+<code>f</code> mentre la funzione <code>f</code> è denominata
+<strong>chiamata (callee)</strong> da <code>g</code>. Le variabili
+locali <code>p1</code> e <code>p2</code> sono chiamate parametri
+formali, mentre <code>c</code> e <code>d</code> sono i parametri attuali
+della chiamata ad <code>f</code>. Si noti che stiamo parlando di
+<strong>ruoli</strong> che valgono in un particolare istante. Ovvero
+quando <code>g</code> esegue l’assegnamento <code>x=..</code> è il
+chiamante ma, precedentemente, è sicuramente stato il chiamato di
+qualche altra funzione. Similmente, all’esecuzione della riga 3,
+<code>f</code> è il chiamato ma nulla vieta che, quando viene eseguita,
+diventi il chiamante di un’altra funzione.</p>
+<p>A livello ISA la chiamata a funzione corrisponde all’esecuzione di
+due porzioni di codice diverse (nell’esempio mostrate in due colonne
+nominate <code>g</code> ed <code>f</code> di colori differenti); il
+processore sta eseguendo all’inizio le istruzioni del corpo di
+<code>g</code>; arrivato all’assegnamento della riga <code>3</code>, per
+calcolare il valore dell’espressione <code>a + b + f(c,d)</code>,
+dovremo inserire delle istruzioni per fare in modo di sospendere
+<code>g</code>, copiare i parametri attuali <code>c</code> e
+<code>d</code> nei parametri formali di <code>f</code> e saltare ad
+eseguire <code>f</code>; quando <code>f</code> ha calcolato il suo
+risultato, dovremo fare in modo di riprendere <code>g</code> da dove
+l’avevamo interrotta facendo in modo che continui con il risultato
+appena calcolato:</p>
+<p><img src="assets/puml-function.ba2831ce.svg" id="fig-puml-function"
+style="width: min(100%, 45%);" loading="lazy" /></p>
+<p>Per gestire la sospensione di <code>g</code> ed invocare
+<code>f</code> si fa tipicamente uso di una zona della memoria (ovvero
+un intervallo di indirizzi virtuali) chiamata <code>stack</code>:</p>
+<aside class="book-callout book-callout-definition"><div class="book-callout-title">stack</div><div class="book-callout-body">
+<p>Lo stack è la zona di memoria compresa fra l’indirizzo puntato da
+<code>sp</code> e l’ultima cella di memoria (indirizzi alti).
+Manipolando il registro <code>sp</code> si può allargare o restringere
+tale zona. Lo stack parte vuoto (ovvero <code>sp</code> punta alla
+parola dopo l’ultima cella di memoria) e cresce verso gli indirizzi più
+bassi (decrementando <code>sp</code>).</p>
+</div></aside>
+<p>Il codice di <code>g</code> e di <code>f</code> che permette di
+gestire questa invocazione deve essere scritto secondo convenzioni
+universali<a href="#fn1" class="footnote-ref" id="fnref1"
+role="doc-noteref"><sup>1</sup></a> che vanno sotto il nome di modello
+di chiamata:</p>
+<aside class="book-callout book-callout-definition"><div class="book-callout-title">modello di chiamata</div><div class="book-callout-body">
+<p>È un insieme di convenzioni su come devono essere passati i valori
+dei parametri attuali (ad esempio <code>c,d</code> da <code>g</code> ad
+<code>f</code>) e il valore di ritorno (ad esempio <code>r</code> da
+<code>f</code> a <code>g</code>), e come le funzioni chiamante e
+chiamato devono spartirsi l’uso dei registri, eventualmente utilizzando
+lo <strong>stack</strong> per preservarne il contenuto. Con passaggio
+parametri da <code>g</code> ad <code>f</code> intendiamo la copia dei
+valori di tali parametri dalle celle o registri noti a <code>g</code>
+alle celle o registri noti a <code>f</code>.</p>
+</div></aside>
+<p>Nel modello di chiamata del RISC-V:</p>
+<ul>
+<li>Il codice del chiamante (<em>caller</em>) si occupa del passaggio
+parametri in ingresso al chiamato</li>
+<li>Il codice del chiamante attiva la funzione chiamata tramite
+l’istruzione call che salva automaticamente l’indirizzo di ritorno.</li>
+<li>Il codice del chiamato (<em>callee</em>), al termine della sua
+esecuzione, gestisce il passaggio del valore di ritorno al
+chiamante</li>
+<li>Il codice del chiamato ritorna al chiamante con una
+<code>ret</code></li>
+</ul>
+<p>A grandi linee il codice assembly di <code>g</code> e <code>f</code>
+è strutturato così:</p>
+<pre class="asm"><code>g:               # Caller
+    ...          # passa parametri
+    call f       # pseudo per &#39;auipc ra&#39; + &#39;jalr ra&#39; 
+    ...          # usa risultato
+
+
+
+
+f:               # Callee
+    ...          # leggi parametri
+    ...          # calcola risultato
+    ...          # passa risultato
+    ret          # pseudo per &#39;jalr x0, 0(ra)&#39;</code></pre>
+<aside class="book-callout book-callout-remark"><div class="book-callout-title">remark</div><div class="book-callout-body">
+<p>In questa sezione, <strong>adotteremo il punto di vista del
+chiamato</strong>, ovvero ci interessa capire come deve essere scritta
+la <code>f</code> di cui sopra, ipotizzando che <code>g</code> segua le
+stesse convenzioni di chiamata.</p>
+</div></aside>
+<p>Per funzionare, sia <code>g</code> che <code>f</code> dovranno usare
+dei registri che, essendo pochi, dovranno essere condivisi. Per regolare
+la condivisione dei registri, questi ultimi vengono suddivisi in due
+categorie, quelli i cui valori sono preservati dal chiamato e quelli che
+il chiamato non assicura di poter preservare (e quindi deve essere il
+chiamante ad occuparsene, se gli servono); i registri preservati sono
+chiamati <strong>callee-saved registers</strong>. In particolare, se un
+registro è callee-saved, il chiamato può utilizzarlo ma deve prima
+salvarne il contenuto nello stack.</p>
+<table>
+<thead>
+<tr>
+<th>registro</th>
+<th>sinonimo ABI</th>
+<th>descrizione</th>
+<th>callee-saved</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>x1</code></td>
+<td><code>ra</code></td>
+<td>return address</td>
+<td>no</td>
+</tr>
+<tr>
+<td><code>x2</code></td>
+<td><code>sp</code></td>
+<td>stack pointer</td>
+<td>sì</td>
+</tr>
+<tr>
+<td><code>x5-7</code></td>
+<td><code>t0-2</code></td>
+<td>temporary registers</td>
+<td>no</td>
+</tr>
+<tr>
+<td><code>x8</code></td>
+<td><code>s0</code></td>
+<td>saved register - frame pointer</td>
+<td>sì</td>
+</tr>
+<tr>
+<td><code>x9</code></td>
+<td><code>s1</code></td>
+<td>saved register</td>
+<td>sì</td>
+</tr>
+<tr>
+<td><code>x10-11</code></td>
+<td><code>a0-1</code></td>
+<td>arguments - return values</td>
+<td>no</td>
+</tr>
+<tr>
+<td><code>x12-17</code></td>
+<td><code>a2-7</code></td>
+<td>arguments</td>
+<td>no</td>
+</tr>
+<tr>
+<td><code>x18-27</code></td>
+<td><code>s2-11</code></td>
+<td>saved registers</td>
+<td>sì</td>
+</tr>
+<tr>
+<td><code>x28-31</code></td>
+<td><code>t3-6</code></td>
+<td>temporary registers</td>
+<td>no</td>
+</tr>
+</tbody>
+</table>
+<p>Alcuni registri sono poi dedicati al passaggio parametri (arguments);
+difatti nel passaggio dei parametri, se questi sono scalari o puntatori,
+la convenzione è quella che il chiamante usi i registri argomento
+<code>a0-a7</code> per quelli in ingresso mentre il chiamato usi
+<code>a0-a1</code> per quelli in uscita (per un massimo quindi di 8
+parametri in ingresso e di un valore di ritorno che occupi al più due
+registri). I parametri in più sono passati sullo <em>stack</em>; un
+valore di ritorno più grande viene invece scritto dal chiamato in
+un’area preparata dal chiamante, che ne passa l’indirizzo in
+<code>a0</code>.</p>
+<p>La porzione di stack usata per questi salvataggi è chiamata
+<strong>record di attivazione del chiamato (stack frame)</strong>:</p>
+<aside class="book-callout book-callout-definition"><div class="book-callout-title">Record di attivazione (o stack frame)</div><div class="book-callout-body">
+<p>Il record di attivazione (o stack frame) è una struttura dati
+memorizzata nello stack, che rende possibile “attivare” la funzione
+chiamata. In particolare, contiene le seguenti informazioni:</p>
+<ul>
+<li>eventuali valori dei parametri formali in ingresso alla funzione
+quando essi non potevano essere allocati nei registri</li>
+<li>i valori originali dei registri callee-saved e, se la funzione non è
+foglia, il registro <code>ra</code></li>
+<li>eventuali valori restituiti quando essi non possano essere passati
+tramite registro</li>
+<li>in taluni casi le variabili locali dichiarate nella funzione
+stessa.</li>
+</ul>
+<p>Il layout generale in memoria di tale struttura è mostrato in questa
+figura</p>
+<p><img src="assets/fig-calling.f7633a5b.svg" id="fig-calling"
+style="height: min(100%, 6cm);" loading="lazy" /></p>
+</div></aside>
+<p>Come detto prima, lo stack cresce da indirizzi di memoria alti verso
+indirizzi di memoria bassi e lo stack pointer (<code>sp</code>) deve
+sempre puntare alla prima parola piena dello stack. Esso non cresce o
+decresce automaticamente ma deve essere gestito on-demand dal chiamato e
+dal chiamante secondo la struttura del record di attivazione; in
+particolare l’inserimento di un dato nello stack (operazione di
+<strong>push</strong>) avviene decrementando lo stack pointer per
+allocare spazio ed eseguire la store<a href="#fn2" class="footnote-ref"
+id="fnref2" role="doc-noteref"><sup>2</sup></a>.</p>
+<p>Per salvare <code>s0</code> sullo stack:</p>
+<pre class="asm"><code>addi sp, sp, -8
+sd   s0, 0(sp)</code></pre>
+<p>Il prelevamento di un dato nello stack (operazione di
+<strong>pop</strong>) avviene eseguendo una <code>ld</code> ed
+incrementando <code>sp</code> (per eliminare il dato), riducendo così la
+dimensione dello stack. Ad esempio, per ripristinare <code>s0</code>
+dallo stack:</p>
+<pre class="asm"><code>ld s0, 0(sp)
+addi sp, sp, 8</code></pre>
+<p>Ricapitolando, il codice del chiamato deve riprodurre questi
+passi:</p>
+<ul>
+<li><p><strong>prologo</strong>: il chiamato</p>
+<ul>
+<li>decrementando lo stack pointer, alloca spazio per l’indirizzo di
+ritorno (se non è una funzione foglia, ovvero una funzione che non
+invoca altre funzioni), i registri <code>s0..s11</code> da salvare, se
+necessario, e le variabili locali</li>
+<li>salva il valore dei registri <code>s0..s11</code> e inizializza le
+variabili locali sullo stack (se necessario)</li>
+</ul></li>
+<li><p><strong>corpo</strong>: esecuzione della funzionalità specifica
+del chiamato. Si seguono le convenzioni viste prima per convertire
+espressioni e costrutti di controllo</p></li>
+<li><p><strong>epilogo</strong>: il chiamato</p>
+<ul>
+<li>ripristina il valore dei registri <code>s0..s11</code></li>
+<li>dealloca parzialmente il record di attivazione dallo stack, ovvero
+lo stack pointer torna al valore che aveva precedentemente alla
+invocazione</li>
+<li>esegue una <code>ret</code></li>
+</ul></li>
+</ul>
+<p>La struttura del codice assembly di qualsiasi funzione deve essere
+strutturata per seguire i passi appena descritti. Si noti che,
+all’interno del corpo essa potrà chiamare altre funzioni e quindi
+assumerà il ruolo del chiamante.</p>
+<p>All’atto della chiamata, ciascun chiamante deve seguire questi
+passi:</p>
+<ol type="1">
+<li>se intende riusare i registri <code>t0..t6,a0..a7</code> li salva
+sullo stack</li>
+<li>scrive i parametri attuali della funzione nei registri
+<code>a0..a7</code> oppure, se sono più grandi della dimensione dei
+registri o questi non sono disponibili, sullo stack (si veda sezione
+successiva per la gestione di parametri “complessi”)</li>
+<li>invoca il chiamato con una <code>call</code> e, al ritorno da
+essa,</li>
+<li>se è il caso, reclama lo spazio dei parametri in ingresso
+incrementando lo stack pointer opportunamente.</li>
+<li>ripristina i registri <code>t0..t6,a0..a7</code></li>
+</ol>
+<p>Vediamo quindi come tradurre sia chiamato che (parte del) chiamante
+nell’esempio originario. Si noti che <code>f</code> è una funzione
+foglia quindi non ha bisogno di salvare <code>ra</code>, tuttavia essa
+ha bisogno di spazio per la sua variabile locale <code>r</code> (il
+codice mostrato non è ottimizzato per leggibilità):</p>
+<pre class="asm"><code>f:                 # &lt;&lt; Callee &gt;&gt;
+    addi sp,sp,-8  # alloca lo spazio per r
+    mv  t0, a0     # leggi parametri
+    mv  t1, a1
+    add t0, t0, t1 # calcola r
+    sd  t0, 0(sp)  # 
+    ld  t0, 0(sp)  # passa valore del risultato                
+    mv  a0, t0     
+    addi sp,sp,8   # ripristina stack
+    ret            # ritorna</code></pre>
+<pre class="asm"><code>g:                 # &lt;&lt; Caller &gt;&gt;
+    ld s2, c       
+    ld s3, d
+    mv a0, s2      # passa i parametri 
+    mv a1, s3
+    call f         # chiama 
+                   # risultato sarà in a0
+    ld s0, a
+    ld s1, b
+    add a0, a0, s0 # usa risultato
+    add a0, a0, s1
+    la t0, x
+    sd a0, 0(t0)
+    ...</code></pre>
+<p>Vediamo ora un esempio completo di traduzione. È una funzione
+ricorsiva (che quindi all’interno del corpo invoca se stessa). Questo
+non deve indurci in confusione perché per generare il codice dobbiamo
+interpretarla fin dal principio nel ruolo di chiamato.</p>
+<aside class="book-callout book-callout-example"><div class="book-callout-title">funzione ricorsiva</div><div class="book-callout-body">
+<p>Si consideri ad esempio la seguente funzione che calcola il
+fattoriale:</p>
+<p><img src="assets/rv-fun-c-source.46414978.svg"
+id="fig-rv-fun-c-source" loading="lazy" /></p>
+<p>Consideriamo che la funzione ha un solo parametro in ingresso
+(<code>n</code>, che passeremo tramite registro <code>a0</code>) e uno
+solo in uscita (che passeremo sempre in <code>a0</code>).</p>
+<p>Il fatto che <code>n</code> sia in <code>a0</code> ci costringe, nel
+momento in cui invochiamo ricorsivamente <code>fattRef</code>, a salvare
+il valore di <code>n</code> in un registro callee-saved oppure
+direttamente in una locazione di memoria sullo stack perché
+l’invocazione ricorsiva sovrascriverà <code>a0</code>.</p>
+<p>In questo corso scegliamo la prima soluzione e quindi utilizzeremo un
+registro <code>s0</code> per ricordare il valore di <code>n</code> a
+cavallo dell’invocazione ricorsiva. Tuttavia, dobbiamo prima salvare
+<code>s0</code> sullo stack per garantire ai nostri chiamanti che il
+registro venga preservato.</p>
+<p>Sebbene in questo caso non sembri esserci molta differenza fra
+salvare direttamente <code>n</code> sullo stack oppure usare
+<code>s0</code> dopo averlo salvato sullo stack si veda esempio
+successivo per un caso più complesso che giustifica l’uso dei registri
+callee-saved.</p>
+<p><img src="assets/rv-fun-complete-diagram.784b6caa.svg"
+id="fig-rv-fun-complete-diagram" loading="lazy" /></p>
+<p>Una possibile implementazione in assembly è la seguente:</p>
+<p><img src="assets/rv-fun-asm-source-full.aa572f14.svg"
+id="fig-rv-fun-asm-source-full" loading="lazy" /></p>
+<p>Dove possiamo osservare:</p>
+<ul>
+<li>il prologo del chiamato, che riserva lo spazio e salva
+<code>ra</code> e <code>s0</code>;</li>
+<li>l’epilogo del chiamato, che ripristina i registri e lo stack pointer
+prima di <code>ret</code>.</li>
+</ul>
+<p>Essendo la funzione ricorsiva (ovvero è la funzione chiamante di se
+stessa), nel ramo <code>ramoElse</code> possiamo anche osservare la
+preparazione di <code>n-1</code> in <code>a0</code> prima di
+<code>call fatt</code>; non vi è epilogo del chiamante dato che il
+valore di ritorno è memorizzato in <code>a0</code>. La successiva
+moltiplicazione per <code>s0</code> completa la valutazione di
+<code>n * fatt(n-1)</code>. Il confronto con 1 è senza segno, come il
+parametro <code>uint64_t</code>; il risultato aritmetico è modulo <span
+class="math inline">2^{64}</span>.</p>
+</div></aside>
+<aside class="book-callout book-callout-example"><div class="book-callout-title">uso dei registri callee saved</div><div class="book-callout-body">
+<p>Si consideri la funzione non foglia <code>bar</code>:</p>
+<pre class="c"><code>uint64_t foo(void);
+uint64_t bar(int64_t n) {
+    while(n&lt;0) {
+       n += foo();
+    }
+    return n;
+}</code></pre>
+<p>Siccome il parametro <code>n</code> deve essere preservato a cavallo
+della chiamata di <code>foo</code>, abbiamo due opportunità: salvarlo in
+un registro <code>s0</code> oppure salvarlo direttamente sullo stack.
+Abbiamo già visto precedentemente la prima opzione. Ora vogliamo
+considerare l’opzione alternativa, ovvero salvarlo sullo stack in
+posizione <code>0(sp)</code> ogni qualvolta vi accediamo:</p>
+<pre class="asm"><code>bar:
+        addi    sp,sp,-16
+        sd      a0,0(sp)
+        sd      ra,8(sp)
+        mv      t0,a0
+.L3:    bgez    t0,.L2
+        call    foo
+        ld      t0,0(sp)  # t0 &lt;- n 
+        add     t0,t0,a0  # t0 &lt;- n + foo()
+        sd      t0,0(sp)  # n  &lt;- t0
+        j .L3
+.L2:
+        ld      ra,8(sp)
+        ld      a0,0(sp)
+        addi    sp,sp,16
+        jr      ra
+</code></pre>
+<p>Questa scelta ci porta a leggere e scrivere <code>n</code> sullo
+stack per ogni ciclo <code>L3 -&gt; j .L3</code>. Se <code>t0</code> non
+venisse usato da <code>foo</code> (o le sue chiamate) potremmo anche
+evitare di scriverlo in memoria. Se invece venisse usato, potrebbe
+esserci una convenzione che imponga a <code>foo</code> o le sue chiamate
+a salvarne/ripristinarne il valore eventualmente più avanti
+<strong>evitandoci di fare una scelta conservativa subito</strong>,
+senza avere tante informazioni sulla funzione chiamata.</p>
+<p>Purtroppo per <code>t0</code> non esiste tale convenzione. Ma siamo
+fortunati, i registri <code>s*</code> funzionano esattamente così!</p>
+<pre class="asm"><code>bar:
+  addi sp,sp,-16
+  sd s0,0(sp)
+  sd ra,8(sp)
+  mv s0,a0
+.L3: bgez s0,.L1
+  call foo
+  add s0,s0,a0
+  j .L3
+.L1:
+  mv a0,s0
+  ld ra,8(sp)
+  ld s0,0(sp)
+  addi sp,sp,16
+  jr ra</code></pre>
+</div></aside>
+<h4 data-number="3.3.5.2" id="sec-2_isa_fun-3"><span
+class="book-secnum">3.3.5.2 </span>Passaggio di parametri complessi</h4>
+<p>Nel caso in cui alcuni dei parametri della funzione siano delle
+<code>struct</code> (gli array puri vengono passati per indirizzo) il
+modello di chiamata si complica. In linea di principio un vero
+compilatore cerca di fare in modo di sfruttare il più possibile i
+registri di passaggio parametri, se le dimensioni della struttura dati
+sono inferiori o uguali a due registri. Se invece le strutture sono più
+grandi, il chiamante ne prepara una copia sullo stack e ne passa
+l’indirizzo come un normale parametro (in un registro argomento oppure,
+se questi sono esauriti, sullo stack); se i registri argomento sono
+esauriti, anche una struttura piccola è passata per valore direttamente
+sullo stack.</p>
+<p>Nel caso di questo corso, ipotizzeremo sempre che le strutture dati
+siano più grosse di due registri.</p>
+<aside class="book-callout book-callout-example"><div class="book-callout-title">strutture complesse</div><div class="book-callout-body">
+<p>La struttura dati in questo esempio è grande 20 byte, quindi più di
+due registri.</p>
+<pre class="c"><code>#include &lt;stdint.h&gt;
+
+typedef struct {
+  char nome[20];
+} studente;
+
+char fRef(studente s) {
+  char c = s.nome[0];
+  return c;
+}
+</code></pre>
+<p>La funzione <code>f</code>, traduzione assembly di <code>fRef</code>,
+si aspetta in <code>a0</code> l’indirizzo di base della struttura
+<code>s</code>. In generale, il chiamante di <code>f</code> preparerà
+nel suo prologo del chiamante una copia della struttura sullo stack e
+passerà in <code>a0</code> l’indirizzo base a questa.</p>
+<p>Il record di attivazione di <code>f</code> sarà costituito da una
+parte costruita dal chiamante, ed una dal chiamato.</p>
+<p>Le celle della copia illustrate nel diagramma sono uno schema
+didattico: non prescrivono la posizione effettiva scelta da GCC nel
+frame del chiamante. La firma C resta per valore.</p>
+<p><img src="assets/rv-fun-complete-diagram.3252fcbd.svg"
+id="fig-rv-fun-complete-diagram-2" loading="lazy" /></p>
+<p>Una possibile implementazione di <code>f</code> è la seguente:</p>
+<p><img src="assets/rv-fun-asm-source-full.626be0d0.svg"
+id="fig-rv-fun-asm-source-full-2" loading="lazy" /></p>
+</div></aside>
+<section id="footnotes" class="footnotes footnotes-end-of-document"
+role="doc-endnotes">
+<hr />
+<ol>
+<li id="fn1"><p>Con universali intendiamo adottate da tutte le funzioni
+interoperanti in un programma.<a href="#fnref1" class="footnote-back"
+role="doc-backlink">↩︎</a></p></li>
+<li id="fn2"><p>In questo corso faremo l’ipotesi semplificativa che lo
+stack debba essere sempre allineato agli 8 byte. Tuttavia la ABI del
+RISC-V indica che l’allineamento di default debba essere di 16 byte (128
+bit) invece di 8 byte.<a href="#fnref2" class="footnote-back"
+role="doc-backlink">↩︎</a></p></li>
+</ol>
+</section>

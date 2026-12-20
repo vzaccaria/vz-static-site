@@ -1,0 +1,1381 @@
+<h1 data-number="4" id="part-4"><span class="book-secnum">Parte 4 ·
+</span>Principi di architettura di un processore e sistemi
+operativi</h1>
+<h2 data-number="4.9" id="sec-3_arch_os-1"><span class="book-secnum">4.9
+</span>Obiettivi fondamentali di un OS</h2>
+<p>Originariamente il <strong>sistema operativo</strong> (SO) era
+semplicemente una libreria di funzioni riutilizzabili da più programmi
+per effettuare operazioni comuni sull’hardware sottostante. Ad esempio,
+ogni programma che avesse dovuto effettuare una <code>printf</code> sul
+terminale poteva (come avviene ancora oggi) invocare una generica
+funzione <code>printf</code> delegando alla sua implementazione (scritta
+una volta per tutte) i dettagli specifici di basso livello (che
+coinvolgono l’utilizzo diretto delle periferiche a disposizione). Il
+beneficio risultante fu la facilità di scrivere programmi di alta
+complessità senza che questi reinventassero la ruota ogni volta che
+dovevano accedere alle risorse del sistema. Questa caratteristica,
+ancora presente nei SO moderni, va sotto il nome di “astrazione”.</p>
+<p>L’astrazione dei dettagli di basso livello della macchina è ancora
+uno degli obiettivi fondamentali dei SO moderni; tuttavia non è più
+l’unico. Con la possibilità di eseguire più programmi in maniera
+concorrente sul sistema sono nati altri obiettivi:</p>
+<ul>
+<li><p><strong>Isolamento dei programmi</strong>. Un programma non deve
+essere in grado di compromettere la memoria di altri programmi (e quindi
+la loro esecuzione) sia per ovvi motivi di stabilità del sistema che per
+motivi relativi alla confidenzialità delle informazioni trattate dagli
+stessi.</p></li>
+<li><p><strong>Condivisione efficiente delle risorse</strong>. Sia la
+CPU che la memoria sono risorse che devono essere condivise in maniera
+“giusta” ed efficiente fra i vari programmi, in modo che questi possano
+portare avanti la propria esecuzione.</p></li>
+</ul>
+<h3 data-number="4.9.1" id="sec-3_arch_os-2"><span
+class="book-secnum">4.9.1 </span>Il nostro sistema operativo di
+riferimento</h3>
+<p>In questa parte del corso vedremo come il sistema operativo Linux (e
+di fatto la maggior parte dei sistemi operativi “di uso generico”)
+raggiunge questi obiettivi. Linux è un SO reale, usato da milioni di
+calcolatori e soprattutto open source, ovvero tutti ne possiamo guardare
+e studiare la implementazione.</p>
+<h3 data-number="4.9.2" id="sec-3_arch_os-3"><span
+class="book-secnum">4.9.2 </span>La nozione di processo</h3>
+<p>Prima però abbiamo bisogno di introdurre una definizione:</p>
+<aside class="book-callout book-callout-definition"><div class="book-callout-title">processo</div><div class="book-callout-body">
+<p>Un processo è un <strong>programma in esecuzione</strong> ed è
+caratterizzato dal programma stesso, le zone di memoria occupate dai
+dati, dallo stack e da altre strutture dati come heap e zone di memoria
+condivise con altri processi.</p>
+</div></aside>
+<p>Linux permette che</p>
+<ul>
+<li><p>diversi processi possano procedere «in parallelo» eventualmente
+<strong>interrompendo</strong> un processo per dare il controllo della
+risorsa CPU ad un altro</p></li>
+<li><p>un processo non possa accedere mai alla memoria di un altro
+processo (isolamento e <strong>virtualizzazione della memoria</strong>)
+a meno che non sia esplicitamente condivisa</p></li>
+<li><p>le risorse condivise tra processi siano gestite con controllo
+centrale ovvero</p></li>
+<li><p>qualunque accesso alle risorse da parte del processo, senza
+passare per il SO, sia impossibile; in altre parole un processo non può
+accedere ai registri memory mapped delle periferiche perché solo parti
+<strong>privilegiate</strong> del sistema operativo possono
+farlo.</p></li>
+<li><p>per usare tali risorse il processo deve richiedere l’esecuzione
+di un servizio al SO attraverso la chiamata di una funzione detta
+“chiamata di sistema”</p></li>
+<li><p>i servizi devono fornire un modello semplice della condivisione
+di risorse. Un processo deve essere in grado di usare una risorsa senza
+che si “accorga” che altri processi la stanno utilizzando e comunque
+disinteressandosi il più possibile di <strong>dettagli
+hardware</strong>.</p></li>
+</ul>
+<p>Per raggiungere tali obiettivi, il processore deve avere particolari
+caratteristiche:</p>
+<ul>
+<li><p>Fornire <strong>livelli di privilegio</strong> nell’uso delle
+risorse: solo il codice del sistema operativo può avere la massima
+autorità o privilegio sull’uso delle risorse relegando il resto dei
+programmi ad una modalità meno privilegiata.</p></li>
+<li><p>Fornire la possibilità di implementare <strong>flussi di
+controllo eccezionale (eccezioni)</strong>: la possibilità di
+interrompere in qualsiasi momento l’esecuzione di un processo per ridare
+controllo al sistema operativo.</p>
+<p>Per far questo il processore deve essere dotato di un meccanismo per
+sollevare e/o servire tali eccezioni. Una eccezione può essere sincrona
+ovvero dovuta all’esecuzione di una particolare istruzione da parte
+della CPU oppure asincrona (ovvero un interrupt) che è invece
+un’interruzione dovuta ad eventi esterni alla CPU stessa.</p></li>
+</ul>
+<h2 data-number="4.10" id="sec-3_arch_os-4"><span
+class="book-secnum">4.10 </span>Meccanismi di supporto al sistema
+operativo</h2>
+<h3 data-number="4.10.1" id="sec-3_arch_os-5"><span
+class="book-secnum">4.10.1 </span>I livelli di privilegio</h3>
+<p>La modalità o privilegio corrente di esecuzione di una CPU regola
+l’uso di alcune istruzioni che modificano profondamente come la CPU (e
+tutto l’hardware) è governato.</p>
+<p>In particolare, tale comportamento è quello specificato dai suoi
+registri di <em>controllo e di stato</em> (CSR); nel seguito
+consideriamo i CSR di supervisore, accessibili in modalità S e nella più
+privilegiata modalità M, ma non in modalità Utente (U).</p>
+<p>Tali registri servono a configurare la macchina per interagire, ad
+esempio, con periferiche esterne, o per gestire le porzioni di memoria
+utilizzabili da ciascun processo. È chiaro che se un programma normale
+avesse questo privilegio potrebbe abusarne pertanto è possibile accedere
+ai CSR di supervisore solo in modalità S o M.</p>
+<p>Il RISC-V offre le pseudo-istruzioni <code>csrr</code> e
+<code>csrw</code> (si espandono rispettivamente in
+<code>csrrs rd, csr, x0</code> e <code>csrrw x0, csr, rs</code>; il
+livello di privilegio richiesto dipende dal CSR selezionato) tramite le
+quali si può manipolare un CSR; queste sono:</p>
+<ul>
+<li><code>csrr rd, csr</code> (copia il valore di <code>csr</code> in
+<code>rd</code>)</li>
+<li><code>csrw csr, rs</code> (copia il valore di <code>rs</code> in
+<code>csr</code>)</li>
+</ul>
+<p>dove <code>csr</code> è l’indice associato al registro CSR che si
+vuole manipolare.</p>
+<p>Per programmi convenzionali (come quelli visti precedentemente) la
+modalità di esecuzione necessaria è chiamata “modalità utente” o
+“modalità applicativa” o semplicemente “U” ed <strong>è quella più
+restrittiva</strong>. In tale modalità ogni accesso ai registri CSR
+privilegiati (di livello S o M, come <code>sstatus</code>) produce un
+arresto (eccezione o “trap” di istruzione illegale) dell’esecuzione
+corrente ed un conseguente passaggio ad una modalità più privilegiata in
+cui viene eseguito il codice per la gestione dell’eccezione (cosiddetto
+<em>handler</em>). I livelli di privilegio definiti per il RISC-V sono i
+seguenti:</p>
+<table>
+<thead>
+<tr>
+<th>livello</th>
+<th>nome</th>
+<th>abbreviazione</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>Utente/applicativo</td>
+<td>U</td>
+</tr>
+<tr>
+<td>1</td>
+<td>Supervisore</td>
+<td>S</td>
+</tr>
+<tr>
+<td>2</td>
+<td><em>riservato</em></td>
+<td></td>
+</tr>
+<tr>
+<td>3</td>
+<td>Macchina</td>
+<td>M</td>
+</tr>
+</tbody>
+</table>
+<p>Oltre alle modalità S ed U, il RISC-V ha una modalità ancora più
+privilegiata (modalità M) che permette allo stesso di accedere ad ancora
+più registri di quanto non sia possibile fare in modalità S. La tabella
+di cui sopra è da interpretarsi come ordinata, nel senso che ciò che è
+possibile fare (o accedere) ad un livello <span
+class="math inline">l</span>, lo si può fare anche al livello <span
+class="math inline">l+1</span> ma non viceversa.</p>
+<p>Qualsiasi processore di tipo RISC-V deve fornire obbligatoriamente il
+livello M. Un semplice sistema dedicato (embedded) può infatti non aver
+bisogno di garantire che un’applicazione non corrompa il sistema e
+quindi solo M sarà necessario. Tuttavia, se il processore deve essere
+usato in un contesto multi-programmato con un sistema operativo
+complesso, allora questo deve fornire anche le modalità S ed U, con
+l’indicazione che il sistema operativo sarà l’unico programma a girare
+in modalità S mentre tutte le applicazioni gireranno in modalità U. In
+una piattaforma Linux che usa firmware SBI in modalità M, il livello M è
+utilizzato in fase di partenza (boot) e può eseguire il firmware
+residente anche durante l’esecuzione, ad esempio per programmare il
+timer quando manca l’estensione Sstc. Di fatti, il sistema operativo
+Linux usa solo le modalità U (per i processi) ed S (per il sistema vero
+e proprio, a meno che non venga configurato in altri modi).</p>
+<h4 data-number="4.10.1.1" id="sec-3_arch_os-6"><span
+class="book-secnum">4.10.1.1 </span>Il registro di stato</h4>
+<p>Fra tutti i registri CSR uno in particolare è il più importante di
+tutti. Esso è chiamato “registro di stato del programma” (PSR).</p>
+<p>Nel RISC-V è chiamato <code>sstatus</code> e contiene le seguenti
+informazioni:</p>
+<ul>
+<li>(implicita) La modalità di esecuzione corrente (S oppure U)</li>
+<li>(esplicita) Se le interruzioni sono abilitate (bit SIE)</li>
+<li>(esplicita) La modalità di esecuzione precedente all’ultima
+eccezione (bit SPP)</li>
+<li>(esplicita) Se le interruzioni erano abilitate precedentemente
+all’ultima eccezione (bit SPIE)</li>
+</ul>
+<p>Dove con il termine interruzione intendiamo uno degli eventi
+descritti nella prossima sezione.</p>
+<h3 data-number="4.10.2" id="sec-3_arch_os-7"><span
+class="book-secnum">4.10.2 </span>Le eccezioni e gli interrupt</h3>
+<p>Le transizioni da modalità U a modalità S possono avvenire solo a
+causa di particolari eventi chiamati “eccezioni”:</p>
+<aside class="book-callout book-callout-definition"><div class="book-callout-title">eccezione</div><div class="book-callout-body">
+<p>Evento (sia interno che esterno) che <strong>interrompe l’esecuzione
+del programma corrente</strong> da parte del processore e lo forza ad
+eseguire un altro particolare programma chiamato <em>gestore (handler)
+delle eccezioni</em>.</p>
+<p>Le eccezioni possono essere categorizzate come <em>interrupt</em>
+oppure <em>trap</em>:</p>
+</div></aside>
+<aside class="book-callout book-callout-definition"><div class="book-callout-title">interrupt</div><div class="book-callout-body">
+<p>L’interrupt è una eccezione <strong>non correlata
+(asincrona)</strong> rispetto alla sequenza di istruzioni correntemente
+eseguite dal processore. È tipicamente dovuto ad un segnale esterno
+ricevuto dalla CPU; ad esempio quando un dato è disponibile in ingresso
+da qualche periferica di IO.</p>
+</div></aside>
+<aside class="book-callout book-callout-definition"><div class="book-callout-title">trap</div><div class="book-callout-body">
+<p>Una <em>trap</em> è una eccezione <strong>correlata
+(sincrona)</strong> con la sequenza di istruzioni correntemente eseguite
+dal processore. È tipicamente dovuta all’esecuzione di particolari
+istruzioni:</p>
+<ul>
+<li>invocazione di sistema [trap di syscall],</li>
+<li>divisione per zero</li>
+<li>accesso alla memoria non valido etc.</li>
+</ul>
+</div></aside>
+<p>Che siano interrupt o trap, il meccanismo per gestire le eccezioni è
+lo stesso. Come si vede nella figura successiva, la CPU:</p>
+<ol type="1">
+<li>sospende l’esecuzione del programma utente (modalità U) in corso (ad
+esempio <span class="math inline">I_k</span>),</li>
+<li>salva tutta l’informazione indispensabile per poterlo poi riprendere
+correttamente (indirizzo dell’istruzione <span
+class="math inline">I_k</span>)</li>
+<li>passa a eseguire l’handler (o gestore) dell’eccezione (una o più
+routine predisposte precedentemente) in modalità S</li>
+<li>riprende l’esecuzione del programma interrotto rieseguendo <span
+class="math inline">I_k</span> (o l’istruzione immediatamente successiva
+in caso di trap syscall descritta dopo)</li>
+</ol>
+<p>La CPU, in fase di gestione di un’eccezione, deve come minimo salvare
+l’indirizzo della istruzione che è stata interrotta, al fine di poterla
+rieseguire<a href="#fn1" class="footnote-ref" id="fnref1"
+role="doc-noteref"><sup>1</sup></a>. L’handler deve poi provvedere al
+salvataggio del “contesto” – ovvero del contenuto di tutti quei registri
+che verranno usati dal gestore stesso – e, alla fine, al ripristino dei
+medesimi subito prima di restituire il controllo al programma
+interrotto<a href="#fn2" class="footnote-ref" id="fnref2"
+role="doc-noteref"><sup>2</sup></a>.</p>
+<p><img
+src="assets/cb9803bbb64af84aa0590dbb3ce96abc069d1e4c85fc31a152eb53f8e71c8d17.4d4a9aa5.svg"
+loading="lazy" /></p>
+<h5 data-number="4.10.2.0.1" id="sec-3_arch_os-8"><span
+class="book-secnum">4.10.2.0.1 </span>Eccezioni nel processore
+RISC-V</h5>
+<p>RISC-V supporta sia interrupt che trap e identifica ciascuna di esse
+tramite un numero detto <em>numero eccezione</em>. In particolare, per
+quello che interessa a noi, le più importanti sono:</p>
+<ul>
+<li>System call (prodotte dall’istruzione <code>ecall</code>)</li>
+<li>Page fault (il processo ha acceduto a una pagina non presente in
+memoria fisica o con permessi che non consentono quell’accesso).</li>
+<li>Timer (orologio programmabile che genera un interrupt dopo un tempo
+programmabile)</li>
+<li>Interrupt esterno (interrupt da periferica, ad esempio, dovuto ad
+un’operazione su periferica terminata).</li>
+</ul>
+<p>L’immagine seguente mostra tali eccezioni e i registri CSR coinvolti,
+fra cui:</p>
+<ul>
+<li><code>scause</code> — exception cause. Registro che indica cosa ha
+causato l’eccezione in termini di categoria (Trap/Interrupt) e numero
+eccezione</li>
+<li><code>stvec</code> — trap vector. Indirizzo a cui il processore
+salta quando avviene l’eccezione.</li>
+<li><code>sepc</code> — program counter dell’istruzione interrotta -
+virtuale</li>
+<li><code>sstatus</code> — PSR descritto precedentemente</li>
+</ul>
+<p><img
+src="assets/a7a51e8e8b62b7eb04174d1f59c38ee0e484998fbabb12855daa641ba4b49822.cc8f8396.svg"
+loading="lazy" /></p>
+<p>Ogni volta che viene ricevuta una eccezione, il processore:</p>
+<ul>
+<li>salva il pc corrente in <code>sepc</code>, il livello di privilegio
+corrente in <code>sstatus.spp</code> e il valore di
+<code>sstatus.sie</code> in <code>sstatus.spie</code></li>
+<li>contestualmente, disabilita tutti gli interrupt scrivendo
+<code>sstatus.sie</code>=0 e imposta a S la modalità corrente</li>
+<li>salta ad eseguire la routine puntata dal registro
+<code>stvec</code>.</li>
+</ul>
+<p>In uscita, la routine di interrupt dovrà usare una istruzione
+privilegiata <code>sret</code> che provvede a salvare il contenuto di
+<code>sepc</code> nel program counter e a ripristinare il livello di
+privilegio e interrupt enable corrente in <code>sstatus</code>. La
+figura seguente mostra una sintesi delle azioni appena descritte sui
+campi del registro <code>sstatus</code>:</p>
+<p><img
+src="assets/46e7ad7ba5d042a2adb653d161f6f90ae5d4debd6b8c9c93f5744103245c250b.d6b0f8bb.svg"
+loading="lazy" /></p>
+<h6 data-number="4.10.2.0.1.1" id="sec-3_arch_os-9"><span
+class="book-secnum">4.10.2.0.1.1 </span>Particolarità dei registri
+macchina per la gestione degli interrupt</h6>
+<p>Vi sono due modi in cui <code>stvec</code> viene usato:</p>
+<ul>
+<li><p><em>modalità diretta</em>. Il contenuto di <code>stvec</code> è
+interpretato come il nuovo <code>pc</code> a cui saltare (e che conterrà
+la routine di handler).</p></li>
+<li><p><em>modalità vettorizzata</em>. <code>stvec</code> è interpretata
+come tabella di istruzioni <code>j</code> che vengono scelte sulla base
+della sorgente che ha prodotto l’interrupt.</p></li>
+</ul>
+<p>Il registro <code>scause</code> mantiene un codice che indica cosa ha
+causato l’interruzione. Il bit più significativo di tale registro è a 1
+se l’eccezione è un interrupt (anche detto <em>eccezione
+asincrona</em>), 0 se è una eccezione sincrona (che qui non vedremo nel
+dettaglio ma che, fra le altre cose, può consistere anche in un page
+fault nella page table della memoria virtuale). Gli interrupt su RISC-V
+hanno la seguente catalogazione (che fa riferimento al valore meno
+significativo presente in <code>mcause</code> quando vi è un interrupt
+di quel tipo; per gli interrupt standard qui descritti, in
+<code>scause</code> compaiono i codici di livello S, cioè 1, 5 e 9).</p>
+<table>
+<thead>
+<tr>
+<th>Interrupt/Trap</th>
+<th>Exception code</th>
+<th>significato</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>0</td>
+<td>res. (ex user software interrupt)</td>
+</tr>
+<tr>
+<td>1</td>
+<td>1</td>
+<td>Supervisor software interrupt</td>
+</tr>
+<tr>
+<td>1</td>
+<td>2</td>
+<td>res. for future</td>
+</tr>
+<tr>
+<td>1</td>
+<td>3</td>
+<td>Machine software interrupt</td>
+</tr>
+<tr>
+<td></td>
+<td>—————</td>
+<td></td>
+</tr>
+<tr>
+<td>1</td>
+<td>4</td>
+<td>res. (ex user timer interrupt)</td>
+</tr>
+<tr>
+<td>1</td>
+<td>5</td>
+<td>Supervisor timer interrupt</td>
+</tr>
+<tr>
+<td>1</td>
+<td>6</td>
+<td>res. for future</td>
+</tr>
+<tr>
+<td>1</td>
+<td>7</td>
+<td>Machine timer interrupt</td>
+</tr>
+<tr>
+<td></td>
+<td>—————</td>
+<td></td>
+</tr>
+<tr>
+<td>1</td>
+<td>8</td>
+<td>res. (ex user external interrupt)</td>
+</tr>
+<tr>
+<td>1</td>
+<td>9</td>
+<td><span class="math inline">\color{blue}{\text{Supervisor}\
+\text{external}\ \text{interrupt}}</span></td>
+</tr>
+<tr>
+<td>1</td>
+<td>10</td>
+<td>res. for future</td>
+</tr>
+<tr>
+<td>1</td>
+<td>11</td>
+<td>Machine external interrupt</td>
+</tr>
+<tr>
+<td></td>
+<td>—————</td>
+<td></td>
+</tr>
+<tr>
+<td>1</td>
+<td>12-15</td>
+<td>res. for future</td>
+</tr>
+<tr>
+<td>1</td>
+<td>16 …</td>
+<td>other</td>
+</tr>
+<tr>
+<td>0</td>
+<td>0</td>
+<td>misaligned address</td>
+</tr>
+<tr>
+<td>…</td>
+<td>…</td>
+<td>…</td>
+</tr>
+<tr>
+<td>0</td>
+<td>8</td>
+<td>ecall</td>
+</tr>
+</tbody>
+</table>
+<p>È possibile fare in modo che alcuni interrupt non influenzino il
+comportamento del processore, configurando
+l’abilitazione/disabilitazione attraverso un opportuno registro
+<code>sie</code> (<em>supervisor interrupt enable</em>).</p>
+<p>In generale gli interrupt delle periferiche verranno visti attraverso
+il bit “Supervisor external interrupt” (9, in blu nella tabella sopra).
+Vi è un intermediario, chiamato <a
+href="https://github.com/riscv/riscv-plic-spec/blob/master/riscv-plic.adoc">PLIC
+(Platform level interrupt controller)</a> che fa in modo di condividere
+l’uso di tale singolo segnale di interrupt a cavallo delle periferiche
+esterne (che possono essere fino a 1023).</p>
+<p>Il PLIC ha la funzione di rendere gestibile la altrimenti variegata e
+potenzialmente lunga sequenza di interrupt che possono arrivare dalle
+periferiche; esso infatti permette di specificare quando essi possono o
+non possono bloccare la CPU (<strong>masked</strong>) e mantenere una
+coda degli interrupt ancora da gestire (pending). In una singola
+gestione dell’interrupt handler quindi possono essere gestiti diversi
+interrupt da periferica, implementando quindi una sorta di <em>interrupt
+coalescing</em>.</p>
+<p>Il PLIC espone una serie di registri mappati in memoria ad un certo
+indirizzo <span class="math inline">b</span><a href="#fn3"
+class="footnote-ref" id="fnref3" role="doc-noteref"><sup>3</sup></a> per
+la sua gestione:</p>
+<table>
+<thead>
+<tr>
+<th>Register</th>
+<th>address (b=base)</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Priority</code></td>
+<td><span class="math inline">b</span> + 0x000000 + <span
+class="math inline">4i</span></td>
+<td>Sets the priority of the i-th interrupt source, higher values =
+higher prio</td>
+</tr>
+<tr>
+<td><code>Pending</code></td>
+<td><span class="math inline">b</span> + 0x001000 + <span
+class="math inline">4i</span></td>
+<td>Pending bits for interrupts <span class="math inline">32i ...
+32i+31</span></td>
+</tr>
+<tr>
+<td><code>Enable</code></td>
+<td><span class="math inline">b</span> + 0x002000 + <span
+class="math inline">4i</span></td>
+<td>Enable/disable for interrupts <span class="math inline">32i ... 32i
++ 31</span></td>
+</tr>
+<tr>
+<td><code>Threshold</code></td>
+<td><span class="math inline">b</span> + 0x200000</td>
+<td>Threshold at or below which interrupts are masked</td>
+</tr>
+<tr>
+<td><code>Claim</code> (read)</td>
+<td><span class="math inline">b</span> + 0x200004</td>
+<td>Returns the next interrupt in priority order.</td>
+</tr>
+<tr>
+<td><code>Complete</code> (write)</td>
+<td><span class="math inline">b</span> + 0x200004</td>
+<td>Completes handling of a particular interrupt.</td>
+</tr>
+</tbody>
+</table>
+<p>L’interrupt handler potrà abilitare e controllare gli interrupt con
+questi registri. In particolare, il valore di Threshold è tale per cui
+tutti gli interrupt con priorità inferiore o uguale verranno mascherati
+ovvero disabilitati.</p>
+<p>Quando una periferica genera un interrupt, verrà quindi generato un
+“supervisor external interrupt”; la routine dovrà quindi verificare qual
+è l’interrupt pendente a più alta priorità (registro Claim). Questo ha
+l’effetto di cancellare anche il bit di Pending del corrispondente
+dispositivo. Finché non comunicheremo (nel registro di Complete) che
+abbiamo completato la gestione di quell’interrupt, il PLIC non ascolterà
+più da quella periferica. Per una specifica completa del PLIC si <a
+href="https://github.com/riscv/riscv-plic-spec/blob/master/riscv-plic.adoc">veda
+questo file</a>.</p>
+<h6 data-number="4.10.2.0.1.2" id="sec-3_arch_os-10"><span
+class="book-secnum">4.10.2.0.1.2 </span>Esempio di interrupt handler
+globale per RISC-V</h6>
+<p>Un esempio di routine eseguita da un interrupt è la seguente
+<code>handle_trap</code>:</p>
+<pre class="c"><code>void handle_trap(void) __attribute__((interrupt(&quot;supervisor&quot;)));
+void handle_trap() {
+  unsigned long scause = read_csr(scause);
+  if (scause &amp; SCAUSE_INT) {
+    // SCAUSE_INT è una maschera che permette di leggere
+    // se l&#39;interrupt è asincrono (qui è vero) oppure no.
+    isr_handler[scause &amp; SCAUSE_CAUSE]();
+  } else {
+    exception_handler[scause &amp; SCAUSE_CAUSE]();
+  }
+}
+</code></pre>
+<pre class="c"><code>void myprogram() {
+   /* Inizializza la tabella degli interrupt */
+   /* ... */
+   isr_handler[9] = supervisor_external_interrupt;
+   /* ... */
+   write_csr(stvec, ((unsigned long)&amp;handle_trap));
+}</code></pre>
+<p>L’attributo interrupt permette di salvare i registri utilizzati dalla
+routine sullo stack e di eseguire <code>sret</code> al ritorno della
+stessa (grazie al parametro <code>"supervisor"</code>; senza parametro
+GCC genera <code>mret</code>).</p>
+<h6 data-number="4.10.2.0.1.3" id="sec-3_arch_os-11"><span
+class="book-secnum">4.10.2.0.1.3 </span>Esempio di gestione del
+PLIC</h6>
+<p>Le routine di gestione degli interrupt delle periferiche sono gestite
+dalla routine puntata da <code>isr_handler[9]</code>. Tale routine deve
+interrogare il PLIC per capire quale, fra le periferiche, deve essere
+gestita:</p>
+<pre class="c"><code>void supervisor_external_interrupt() {
+  // get the highest priority pending PLIC interrupt
+  uint32_t int_num = plic.claim_complete;
+  // branch to handler
+  plic_handler[int_num]();
+  // complete interrupt by writing interrupt number
+  // back to PLIC
+  plic.claim_complete = int_num;
+}</code></pre>
+<h3 data-number="4.10.3" id="sec-3_arch_os-12"><span
+class="book-secnum">4.10.3 </span>Uso dei meccanismi di supporto da
+parte del sistema operativo.</h3>
+<p>In questo corso vedremo 3 delle attività fondamentali del sistema
+operativo, ovvero:</p>
+<ul>
+<li>L’esecuzione di servizi richiesti dalle applicazioni in modalità
+utente (Gestore syscall)</li>
+<li>La condivisione del processore da parte di più applicazioni utente
+(Gestore processi)</li>
+<li>L’isolamento delle porzioni di memoria utilizzate dalle applicazioni
+utente (Gestore memoria)</li>
+</ul>
+<p><img
+src="assets/9a995b7dd89d584ea436ba906da589d6d93c110c1c38115c86cac6daca0af457.adc2328a.svg"
+loading="lazy" /></p>
+<p>Queste tre attività sono gestite dal SO attraverso un unico gestore
+di eccezioni (<em>entry point del sistema operativo</em>) puntato dal
+contenuto di <code>stvec</code> e invocato quando vi è una syscall, un
+timer interrupt o una trap di page fault. Il prologo e l’epilogo di
+questa “funzione” sono sempre gli stessi:</p>
+<p><img
+src="assets/ad2248317886285d10ce9295c171d4ccb83816c15db21e596951bdfb79189b65.36b74085.svg"
+loading="lazy" /></p>
+<p>Quando il sistema operativo prende il controllo dopo un’eccezione,
+deve innanzitutto cambiare lo stack corrente (registro <code>sp</code>)
+poiché si preferisce per sicurezza non usare la memoria visibile alle
+applicazioni utente per le operazioni riservate al sistema operativo.
+Questo stack, in Linux, è unico per ciascun processo ed è memorizzato in
+una struttura dati mantenuta dal SO chiamata Process Control Block (PCB)
+distinta anch’essa per ciascun processo. Questa struttura è puntata dal
+registro macchina <code>sscratch</code>. Il sistema passa quindi a
+salvare il “contesto” di interruzione ovvero tutti i registri
+dell’applicazione utente, <code>sepc</code> e <code>sstatus</code>.</p>
+<p>A seconda del tipo di eccezione, il sistema effettuerà delle
+operazioni in alternativa. In particolare vedremo che:</p>
+<ul>
+<li><p>Se vi è stata una <strong>chiamata di sistema</strong> (ecall) il
+sistema operativo la servirà e ritornerà poi al contesto utente
+ripristinando lo stato.</p></li>
+<li><p>Se l’eccezione è stata generata da <strong>una load o store del
+programma utente su pagina non presente (page fault)</strong>, il
+sistema determinerà se tale accesso da parte del programma è consentito
+oppure no. Nel caso in cui questo sia consentito il sistema operativo
+correggerà questo errore secondo le politiche di memoria virtuale che
+vedremo successivamente.</p></li>
+<li><p>Se l’eccezione è <strong>un interrupt da timer</strong>, il
+sistema operativo andrà ad aggiornare alcune statistiche sul
+funzionamento del processo corrente (quanto tempo questa ha consumato).
+Questo può scatenare la sostituzione del processo in esecuzione corrente
+con un altro.</p></li>
+</ul>
+<h2 data-number="4.11" id="sec-3_arch_os-13"><span
+class="book-secnum">4.11 </span>Le chiamate di sistema</h2>
+<p>Ogni architettura ha una istruzione particolare per produrre
+eccezioni sincrone (o trap). Questa istruzione è tipicamente utilizzata
+per richiedere al sistema operativo l’esecuzione di un particolare
+servizio privilegiato che il processo non potrebbe altrimenti eseguire.
+Questa istruzione è chiamata “system call”.</p>
+<p>La richiesta di salto al sistema operativo è accompagnata da un
+parametro (tipicamente salvato in un registro) che indica quale servizio
+il processo vuole invocare.</p>
+<p>Nel caso del RISC-V, la ABI di Linux specifica che questa istruzione
+è la <code>ecall</code> (“environment call”) mentre il registro
+utilizzato per selezionare il servizio è il registro <code>a7</code>. A
+seconda del servizio richiesto, è possibile utilizzare registri
+(<code>a0..a5</code>) per <a
+href="https://man7.org/linux/man-pages/man2/syscall.2.html">passare
+eventuali altri parametri</a> (proprio come se fosse una chiamata a
+routine tradizionale). Il codice di handling delle eccezioni utilizzerà
+una tabella (chiamata vettore di syscall) per scegliere l’indirizzo
+effettivo della funzione C da invocare per il servizio richiesto. Poiché
+<code>sepc</code> contiene l’indirizzo della <code>ecall</code> stessa,
+prima di <code>sret</code> il gestore lo incrementa di 4: così il
+processo riprende dall’istruzione successiva invece di ripetere la
+chiamata. Il numero di servizi disponibili in Linux supera attualmente i
+300.</p>
+<p>Ad esempio, quando un programma utente invoca una
+<code>printf("..")</code> della libreria C (<code>glibc</code>) questo
+genera una chiamata di sistema <code>ecall</code> con un opportuno
+valore dei registri per indicare che deve essere effettuata una stampa.
+È quindi il sistema operativo che eseguirà la stampa a terminale
+interagendo direttamente a basso livello con la periferica (video) per
+la stampa dei caratteri. L’applicazione non può e non deve occuparsi di
+tali dettagli. È possibile bypassare le librerie utente e invocare
+direttamente un servizio attraverso una funzione
+<code>syscall</code>:</p>
+<pre class="c"><code>long syscall (long numero_servizio, ... parametri del servizio ...)</code></pre>
+<p>La funzione <code>printf</code> usa al suo interno proprio una
+<code>syscall</code> per stampare a terminale; semplificando:</p>
+<pre class="c"><code>int printf(char *s) {
+  syscall(SYS_write, 1, s, strlen(s)); 
+  // | 
+  // |
+  // +--&gt; mette SYS_write in a7, 1 in a0, s in a1, strlen(s) in a2 e invoca ecall
+}</code></pre>
+<h2 data-number="4.12" id="sec-3_arch_os-14"><span
+class="book-secnum">4.12 </span>La virtualizzazione della CPU</h2>
+<p>Senza la <em>virtualizzazione della CPU</em>, un processo avrebbe il
+monopolio fisico della CPU stessa. Questo significa che prima di
+eseguire un altro processo quello corrente deve terminare. Ovviamente se
+il processo corrente ha molti calcoli da fare o è comunque un servizio
+senza terminazione (ad esempio un web server), gli altri processi
+otterrebbero il proprio tempo di CPU molto tardi (o addirittura mai) con
+ovvie conseguenze.</p>
+<p>La virtualizzazione della CPU permette di far avanzare i processi
+senza che questi aspettino tempi indefiniti ovvero indipendentemente dal
+comportamento degli altri processi.</p>
+<p>È come se ciascun processo avesse <strong>una propria CPU
+(virtuale)</strong> che non deve condividere con nessuno.</p>
+<p>La virtualizzazione è implementata <strong>partizionando il tempo di
+utilizzo della CPU</strong> fra tutti i processi che hanno da fare
+calcoli; con una CPU e in un particolare istante, solo uno di questi può
+eseguire le sue istruzioni (ovvero è in <code>esecuzione</code>) mentre
+gli altri aspettano in stato <code>pronto</code>.</p>
+<p>La componente del SO che assicura un’equa partizione del tempo della
+CPU è chiamata scheduler:</p>
+<aside class="book-callout book-callout-definition"><div class="book-callout-title">scheduler</div><div class="book-callout-body">
+<p>Componente del sistema operativo che</p>
+<ul>
+<li>determina quale processo va messo in <code>esecuzione</code>, in
+quale momento e per quanto tempo (<strong>quanto di tempo</strong> <span
+class="math inline">\tau</span>), cioè realizza la politica di
+scheduling (<strong>scheduling policy</strong>) del sistema
+operativo</li>
+<li>esegue l’effettiva commutazione di contesto (context switch), cioè
+la sostituzione del processo in <code>esecuzione</code> con un altro
+processo in stato <code>pronto</code>, che cambia stato in
+<code>esecuzione</code>. Questa operazione di “sequestro” della CPU è
+chiamata anche <strong>preemption</strong>.</li>
+</ul>
+</div></aside>
+<p>Vi sono casi in cui un processo in <code>esecuzione</code> deve
+attendere il verificarsi di un certo evento (ad esempio, attende che
+venga inserito un dato al terminale perché ha invocato una
+<code>scanf</code>). In questo caso il processo viene messo in stato
+<code>attesa</code>. Finché non arriva l’evento richiesto il processo
+non verrà preso in considerazione per essere eseguito. Quando l’evento
+si verificherà, il processo verrà posto in stato <code>pronto</code>. Un
+processo può quindi transitare attraverso diversi stati, come mostrato
+in questa figura:</p>
+<p><img
+src="assets/dad68e6b4edd96e9bdff2b5e7c06ead412ac2d78648ee99dc9d827d5f4d42c55.296cdaab.svg"
+loading="lazy" /></p>
+<p>Un insieme di processi su una macchina può essere quindi suddiviso
+sulla base del proprio stato; la lista dei processi in
+<code>pronto</code> e quello in <code>esecuzione</code> è chiamata
+<em>runqueue</em>:</p>
+<p><img
+src="assets/72e65871f7fe1ae0b71fbd1a39d72c9f869ccc2f2aeaba925f6bf8fb9c756625.25e82668.svg"
+loading="lazy" /></p>
+<h3 data-number="4.12.1" id="sec-3_arch_os-15"><span
+class="book-secnum">4.12.1 </span>Il cambio di contesto (context
+switch)</h3>
+<p>La transizione da <code>esecuzione</code> a <code>pronto</code>
+avviene tipicamente al termine della gestione di un interrupt del timer.
+A seconda della politica di condivisione del processore, potrebbe essere
+che il processo corrente abbia consumato il tempo ad esso assegnato
+(<em>quanto di tempo <span class="math inline">\tau</span></em>). In
+quest’ultimo caso, lo scheduler provvede a cambiare la pila corrente (un
+semplice swap del registro <code>sp</code>, nella figura seguente da
+<span class="math inline">P</span> a <span class="math inline">Q</span>)
+e il puntatore al process control block (PCB) corrente memorizzato in
+<code>sscratch</code>. In tal modo, invece di ritornare al contesto del
+processo appena interrotto il SO ritornerà al contesto di uno dei
+processi fra quelli in attesa di usare la CPU (<span
+class="math inline">Q</span>). Questa operazione si chiama “context
+switch” ed è una delle operazioni fondamentali effettuate dallo
+scheduler:</p>
+<p><img
+src="assets/30d557715887221f6b9f98ff05f92d8fadfe6259228841da84b2f768ab046705.33662a7c.svg"
+loading="lazy" /></p>
+<h3 data-number="4.12.2" id="sec-3_arch_os-16"><span
+class="book-secnum">4.12.2 </span>Scheduling “fair” dei processi</h3>
+<p>Lo scheduling dei processi di Linux è evoluto nel tempo. Qui
+analizzeremo le caratteristiche della versione più moderna.</p>
+<p>L’obiettivo dello scheduler di Linux è quello di <strong>condividere
+il processore in maniera equa</strong> fra i vari processi.</p>
+<p>Questa suddivisione deve tenere in considerazione il fatto che i
+processi possono avere <strong>importanza differente</strong> e che,
+quanto più sono importanti, tanto più devono ottenere tempo di
+esecuzione.</p>
+<p>Questo si riflette sul <strong>quanto di tempo <span
+class="math inline">\tau_i</span> assegnato a ciascun processo <span
+class="math inline">i</span></strong> che dipende dall’importanza dello
+stesso processo.</p>
+<p>L’importanza è misurata attraverso un numero <span
+class="math inline">\lambda_i</span> chiamato <em>coefficiente di
+peso</em> (o <em>coefficiente di carico</em>); più tale numero è alto,
+più il processo è importante.</p>
+<p>Il quanto di tempo di un processo <span class="math inline">i</span>
+è assegnato a partire dal parametro di <em>latenza dello schedule</em>
+<span class="math inline">\bar{\tau}</span> che è fissato in fase di
+compilazione del kernel e corrisponde al tempo in cui vogliamo che ogni
+processo <code>pronto</code> prenda possesso del processore; di default
+<span class="math inline">\bar{\tau}=6ms</span>.</p>
+<p>In questo testo non considereremo il fatto che, quando il numero dei
+processi aumenta, a questi venga assegnato comunque un tempo minimo
+<span class="math inline">\mu</span>; questa è chiamata anche
+granularità minima e ha il valore di 0.75ms. Infatti sarebbe
+controproducente assegnare il processore per <span
+class="math inline">\tau &lt; 0.75ms</span> poiché verrebbe perso troppo
+tempo nei cambi di contesto.</p>
+<p>Per un insieme ridotto di processi <span
+class="math inline">P</span>, il quanto di ciascun processo <span
+class="math inline">i</span> è calcolato come:</p>
+<p><span class="math display">
+\tau_i = \frac{\lambda_i}{\sum_{p \in P} \lambda_p}\bar{\tau}
+</span></p>
+<p>Vediamo in un esempio come questo impatta sullo scheduling dei
+processi stessi.</p>
+<h4 data-number="4.12.2.1" id="sec-3_arch_os-17"><span
+class="book-secnum">4.12.2.1 </span>Esempio / Scheduling di tre
+processi</h4>
+<p>Il seguente diagramma temporale mostra l’assegnamento del processore,
+in ciascun istante di tempo (ascisse, in ms), a tre processi <span
+class="math inline">A</span>, <span class="math inline">B</span> e <span
+class="math inline">C</span> che non vanno mai in attesa (un processo è
+eseguito quando c’è un quadrato con bordo nero nel corrispondente
+istante di tempo).</p>
+<p>Il diagramma temporale è discreto e assume che il timer di sistema
+che regola il cambio di contesto arrivi ogni 0.5ms.</p>
+<p>In questo caso i tre processi hanno tutti <span
+class="math inline">\lambda_i = 1</span> (quindi hanno tutti un quanto
+di tempo uguale a 2 secondo la formula sopra). L’entrata nella runqueue
+è indicata da una freccia verso il basso. Siccome arrivano tutti nello
+stesso momento l’ordine con cui questi acquisiscono il processore
+all’inizio non è rilevante (ad esempio lo scheduler è partito con
+l’eseguire <span class="math inline">A</span> ma potevamo anche partire
+con <span class="math inline">B</span> mentre a <span
+class="math inline">t=2</span> abbiamo scelto <span
+class="math inline">B</span> per essere eseguito ma potevamo scegliere
+anche <span class="math inline">C</span>). Ciascun quadrato nero ha
+all’interno una notazione <span class="math inline">q_i/\tau_i</span>
+che indica che il processo <span class="math inline">i</span> in quella
+fetta di tempo ha consumato <span class="math inline">q_i</span> del
+proprio quanto <span class="math inline">\tau_i</span>. Ad esempio, al
+termine dell’istante 1, il processo <span class="math inline">A</span>
+ha consumato 1ms del proprio quanto <span
+class="math inline">\tau_A=2</span>. Quando un processo termina il
+proprio quanto viene messo in coda alla runqueue e, in questo esempio
+senza attese, <strong>solo quando anche gli altri avranno finito il
+proprio quanto potrà essere preso in considerazione per essere
+eseguito</strong>. Si noti inoltre che abbiamo annotato sotto a ciascun
+quadrato il tempo complessivo <span class="math inline">\rho</span> che
+quel processo ha utilizzato fino a quel momento e si osservi che il
+processore viene partizionato in maniera equa fra tutti i processi in
+coda. Ovviamente, negli istanti 2, 4, 6 etc. avremo dei cambi di
+contesto inevitabili.</p>
+<p><img src="assets/sched0-rt-diagram.9603efab.svg"
+id="fig-sched0-rt-diagram" loading="lazy" /></p>
+<h4 data-number="4.12.2.2" id="sec-3_arch_os-18"><span
+class="book-secnum">4.12.2.2 </span>Il tempo di esecuzione <span
+class="math inline">\rho</span></h4>
+<p><span class="math inline">\rho</span> è chiamato <em>tempo di
+esecuzione virtuale</em> (<code>vruntime</code>) per un motivo che sarà
+chiaro fra poco ed ha un ruolo importante nella scelta del prossimo
+processo da schedulare quando quello corrente ha finito il suo
+quanto.</p>
+<p>In generale, <strong>lo scheduler manderà in esecuzione sempre quello
+che è rimasto più indietro ovvero quello che ha il <span
+class="math inline">\rho</span> corrente più basso</strong>.</p>
+<p>Linux è molto sofisticato da questo punto di vista e tiene sempre
+traccia del processo rimasto più indietro attraverso strutture dedicate
+(per gli interessati sono strutture ad albero).</p>
+<p>Il motivo per cui è chiamato tempo virtuale è il seguente: quando un
+processo ha importanza <span class="math inline">\lambda</span> più alta
+degli altri il suo <span class="math inline">\rho</span> varierà più
+lentamente così da sembrare più indietro degli altri. Come varia <span
+class="math inline">\rho_i</span> per ciascun processo <span
+class="math inline">i</span>? L’incremento di <span
+class="math inline">\rho</span>, dato un incremento <span
+class="math inline">\Delta t</span>, è:</p>
+<p><span class="math display">
+\Delta
+\rho_i= \frac{\Delta t}{\lambda_i}
+</span></p>
+<p>Nell’esempio precedente <span class="math inline">\lambda</span> era
+1 per tutti i processi quindi <span class="math inline">\rho</span>
+seguiva l’andamento del tempo normale (ovvero <span
+class="math inline">\Delta \rho = \Delta t</span>). Proviamo a vedere
+cosa accade quando <span class="math inline">C</span> ha un’importanza
+doppia di <span class="math inline">A</span> e <span
+class="math inline">B</span>, ovvero <span class="math inline">\lambda_C
+= 2</span>:</p>
+<p><img src="assets/sched1-rt-diagram.ced83967.svg"
+id="fig-sched1-rt-diagram" loading="lazy" /></p>
+<p>Da un lato notiamo che il quanto di <span
+class="math inline">C</span> (ovvero <span class="math inline">\tau_C =
+3</span>) è il doppio di quello di <span class="math inline">A</span> e
+<span class="math inline">B</span> (che è 1.5). Inoltre il tempo <span
+class="math inline">\rho_C</span> varia più lentamente; dopo 1.5ms sia
+<span class="math inline">A</span> che <span
+class="math inline">B</span> hanno incrementato il proprio <span
+class="math inline">\rho</span> di 1.5, mentre <span
+class="math inline">\rho_C</span> incrementa solo della metà (0.75)!
+Solo quando tutti e tre i processi avranno completato il loro quanto, ad
+esempio all’istante 6, allora i <span class="math inline">\rho</span>
+saranno tutti uguali. Il tempo virtuale <span
+class="math inline">\rho</span> è quindi un utile strumento per misurare
+e confrontare lo stato di avanzamento dei processi anche quando questi
+hanno importanza differente.</p>
+<h4 data-number="4.12.2.3" id="sec-3_arch_os-19"><span
+class="book-secnum">4.12.2.3 </span>La gestione dell’attesa</h4>
+<p>Supponiamo che <span class="math inline">C</span> vada in attesa dopo
+essere stato eseguito solo per 1ms all’istante 4 e starà in attesa solo
+per 1ms.</p>
+<p>Lo scheduler sceglierà un processo fra <span
+class="math inline">A</span> e <span class="math inline">B</span> da
+eseguire (hanno entrambi il <span class="math inline">\rho</span> più
+basso pari a 1.5). Si noti che, siccome <span
+class="math inline">C</span> non appartiene più alla runqueue, il quanto
+di tempo sia di <span class="math inline">A</span> che di <span
+class="math inline">B</span> verrà ricalcolato e diviso fra questi due
+(diventando pari a 3).</p>
+<p>Quando <span class="math inline">C</span> viene “risvegliato”
+all’istante 5, poiché il suo <span class="math inline">\rho_C</span> è
+inferiore a quello corrente <span class="math inline">\rho_A=2.5</span>
+può potenzialmente forzare lo scheduler ad eseguirlo.</p>
+<p>Per evitare situazioni degeneri di processi che sono rimasti molto
+indietro e che potrebbero monopolizzare per lungo tempo il processore,
+lo scheduler provvede a “rinfrescare” <span
+class="math inline">\rho_C</span> secondo questa formula che “riallinea”
+<span class="math inline">C</span>:</p>
+<p><span class="math display">
+\rho_C := max(\rho_C, \rho_{min} - \frac{\bar{\tau}}{2})
+</span></p>
+<p>dove <span class="math inline">\rho_{min}</span> è il valore minimo
+di <span class="math inline">\rho</span> fra tutti i processi nella
+runqueue.</p>
+<p>A questo punto, lo scheduler non confronta esattamente il nuovo <span
+class="math inline">\rho_C</span> con il valore <span
+class="math inline">\rho_A</span> (ovvero del processo in esecuzione) ma
+una quantità leggermente superiore per evitare che un processo solo
+leggermente più indietro di quello corrente possa forzare un cambio di
+contesto:</p>
+<p><span class="math display">
+v_C = \rho_C +\frac{\omega}{\lambda_C} &lt; \rho_A ?
+</span></p>
+<p>Dove <span class="math inline">\omega</span> è un parametro di
+sistema chiamato <em>wakeup granularity</em> pari a <span
+class="math inline">1ms</span>. Il fatto che venga divisa per <span
+class="math inline">\lambda_C</span> indica che pesa di meno per
+processi con alto coefficiente di carico. Se la condizione è verificata,
+allora il processo <span class="math inline">A</span> viene interrotto e
+lo scheduler sceglie nuovamente, fra tutti i processi nella runqueue,
+quello con il <span class="math inline">\rho</span> minimo: non è
+necessariamente il processo appena risvegliato. In questo esempio <span
+class="math inline">C</span> ha il <span class="math inline">\rho</span>
+minimo e passa quindi in esecuzione.</p>
+<p>È importante sottolineare che questa interruzione di un processo
+<em>prima</em> che abbia esaurito il proprio quanto avviene
+<strong>esclusivamente in occasione del risveglio di un altro
+processo</strong> dall’attesa. In assenza di attese (come negli esempi
+precedenti) non si verifica alcuna preemption a metà quanto: ogni
+processo esegue il proprio quanto per intero e solo al termine lo
+scheduler sceglie il prossimo (quello con <span
+class="math inline">\rho</span> più basso).</p>
+<p><img src="assets/sched2-wakeup-conditions.4e8d96d1.svg"
+id="fig-sched2-wakeup-conditions" loading="lazy" /></p>
+<p>Quindi il processo <span class="math inline">A</span> viene
+interrotto (usiamo la notazione blu per indicare il verificarsi di
+questa condizione). Si noti inoltre che al termine del quanto di <span
+class="math inline">C</span> (che riprende a essere calcolato da 0
+appena il processo è risvegliato) viene scelto <span
+class="math inline">B</span> perché è quello con il <span
+class="math inline">\rho</span> più basso (1.5). Se la condizione non
+fosse stata verificata, il processo <span class="math inline">A</span>
+avrebbe continuato la sua esecuzione.</p>
+<p>Si noti che anche il processo <span class="math inline">A</span>, che
+è stato interrotto a metà del proprio quanto, quando verrà nuovamente
+rischedulato ricomincerà il conteggio del proprio quanto <em>da
+zero</em> (il contatore <span class="math inline">q_A/\tau_A</span>
+riparte da 0). Questo non significa che <span
+class="math inline">A</span> “perda” il lavoro svolto: il suo tempo di
+esecuzione virtuale <span class="math inline">\rho_A</span> rimane
+invariato (registra il progresso reale) e lo stato delle sue istruzioni
+viene salvato e ripristinato dal cambio di contesto, per cui <span
+class="math inline">A</span> riprende esattamente dall’istruzione a cui
+era arrivato, senza ri-eseguire nulla. A ripartire da zero è soltanto il
+<em>conteggio del quanto</em>, non l’esecuzione del processo.</p>
+<p>Ecco lo schedule risultante:</p>
+<p><img src="assets/sched2-rt-diagram.ed0b916a.svg"
+id="fig-sched2-rt-diagram" loading="lazy" /></p>
+<p>Consideriamo ora il caso in cui <span class="math inline">C</span>
+abbia la stessa importanza di <span class="math inline">A</span> e <span
+class="math inline">B</span> e che questo vada in attesa per 1ms dopo
+1.5ms di esecuzione e poi in attesa per un altro ms dopo 1.5ms:</p>
+<p><img src="assets/sched3-rt-diagram.f3e96ab5.svg"
+id="fig-sched3-rt-diagram" loading="lazy" /></p>
+<p>Al primo risveglio (istante 6.5) il calcolo delle condizioni
+precedenti ha successo ed effettivamente il processo viene rimandato in
+esecuzione.</p>
+<p>Al secondo risveglio (istante 9) tuttavia abbiamo che</p>
+<p><img src="assets/sched3-wakeup-conditions.edb2a884.svg"
+id="fig-sched3-wakeup-conditions" loading="lazy" /></p>
+<p>Ovvero, il processo <span class="math inline">C</span> ha già
+ricevuto il suo giusto quantitativo di tempo (almeno quanto quello di
+<span class="math inline">B</span>) per cui non può interromperne
+l’esecuzione.</p>
+<h2 data-number="4.13" id="sec-3_arch_os-20"><span
+class="book-secnum">4.13 </span>La virtualizzazione della memoria</h2>
+<p>Se più processi vengono eseguiti simultaneamente (sono
+simultaneamente attivi) questi devono avere “spazio” nella memoria di
+lavoro e quindi lo spazio totale di memoria che si richiederebbe
+(calcolato come somma degli spazi totali richiesti da tutti i processi)
+potrebbe facilmente essere superiore alla RAM disponibile. Inoltre, se
+non vengono prese precauzioni opportune, un processo potrebbe leggere
+dati dalla memoria di un altro contemporaneamente attivo.</p>
+<p>La <strong>memoria virtuale</strong> è il nome dato ai meccanismi e
+strategie del sistema operativo che permettono di</p>
+<ul>
+<li><p>fare in modo che la memoria utilizzata da ciascun processo sia
+più grande della memoria fisica a disposizione, sfruttando anche quella
+fornita dalla memoria di massa (disco)</p></li>
+<li><p>fare in modo che nessun processo possa inavvertitamente fare
+accesso alla memoria di altri processi.</p></li>
+</ul>
+<p>Come vedremo, il sistema operativo usa le eccezioni di page-fault per
+implementare la memoria virtuale. Per capire meglio il suo funzionamento
+però partiamo da un semplice programma visto in precedenza:</p>
+<pre class="c"><code>#include &lt;stdio.h&gt;
+int a=3;
+int main() {
+  a = 1;
+  return 0;
+}</code></pre>
+<p>Abbiamo visto che, in fase di collegamento, la variabile
+<code>a</code> viene allocata nello spazio di indirizzamento del
+programma all’indirizzo <code>0x11bd0</code>:</p>
+<pre class="text"><code>0000000000011bd0 &lt;a&gt;:
+   11bd0:       00000003</code></pre>
+<p>Cosa succederebbe se avessimo due processi che eseguono questo stesso
+programma contemporaneamente? Per fare in modo che l’esecuzione dell’uno
+non interferisca con l’altro, il SO farà in modo che i due processi
+vivano in zone di memoria fisica differente. Vi saranno quindi in
+memoria due variabili <code>a</code> distinte ma ciascun processo
+accederà in modo “trasparente”<a href="#fn4" class="footnote-ref"
+id="fnref4" role="doc-noteref"><sup>4</sup></a> solo alla sua variabile,
+senza sapere che l’indirizzo <code>11bd0</code> corrisponde invece ad
+una zona diversa in memoria fisica:</p>
+<p><img
+src="assets/8ae2e0111bcefe26ddafb9c5f5c0d95dfc57c12f081c389513f8ba4bac5cced7.2cdb5236.svg"
+loading="lazy" /></p>
+<p>La memoria virtuale realizza tale traduzione a livello del processore
+nel modo in cui vedremo in questa parte.</p>
+<p>Parleremo della memoria principale (DRAM) usando il termine
+<em>memoria fisica</em>; se essa è di <span
+class="math inline">2^n</span> byte allora diremo che l’indirizzamento
+fisico è di <span class="math inline">n</span> bit. Invece, gli
+indirizzi cui fa riferimento il processo sono chiamati <em>indirizzi
+virtuali</em>; <code>0x11bd0</code> è da intendersi come indirizzo
+virtuale e, in generale, può essere più grande, in termini di
+dimensioni, di quello fisico.</p>
+<p>Di un processo si può definire la <em>dimensione virtuale</em>
+(espressa cioè in termini di indirizzi virtuali) che è una quantità che
+varia nel tempo:</p>
+<ul>
+<li><em>iniziale</em>: è quella calcolata dal linker dopo la generazione
+del codice eseguibile</li>
+<li><em>durante l’esecuzione</em>: comprende lo stack e lo heap per
+l’allocazione dinamica della memoria.</li>
+</ul>
+<h3 data-number="4.13.1" id="sec-3_arch_os-21"><span
+class="book-secnum">4.13.1 </span>La paginazione</h3>
+<p>La paginazione è il tipo di implementazione della memoria virtuale
+nei calcolatori moderni. Essa consiste nel suddividere in
+<strong>pagine</strong> sia lo spazio di indirizzamento fisico che
+quello virtuale:</p>
+<aside class="book-callout book-callout-definition"><div class="book-callout-title">pagina</div><div class="book-callout-body">
+<p>Sequenza contigua di byte in memoria, di dimensione fissa e
+generalmente allineata ad un multiplo della dimensione della stessa. In
+genere si parla di qualche kibibyte.</p>
+</div></aside>
+<p>Dato un processo, possiamo suddividere il suo spazio di
+indirizzamento virtuale in pagine; detto questo il concetto fondamentale
+è il seguente: per ciascun processo vi sono solo alcune delle sue pagine
+in memoria fisica (in genere quelle più usate, come nelle cache). Il
+resto delle pagine che appartengono al suo spazio di indirizzamento
+possono essere in due stati:</p>
+<ul>
+<li>sono pagine valide e sono caricabili da disco.</li>
+<li>sono pagine invalide e quindi quando il processo vi accede deve
+essere prodotto un errore e terminato il processo.</li>
+</ul>
+<p>La gestione di quali pagine devono stare in memoria fisica (chiamate
+<strong>residenti</strong>) e quali no è delegata al sistema operativo,
+che si occupa anche di controllare se le pagine sono valide oppure
+no.</p>
+<p>Per far questo si sfrutta la CPU per intercettare gli indirizzi
+richiesti dal processo e servirli in maniera appropriata.</p>
+<p><img
+src="assets/b789e71488a316fb48fe6a516936c286f4bcd3953018d1a939bd68102400a723.36929dcc.svg"
+loading="lazy" /></p>
+<p>Se un processo fa una load/store in una pagina virtuale che è in
+memoria fisica, allora la CPU converte l’indirizzo virtuale in fisico
+attraverso la sua <strong>tabella delle pagine</strong> e vi accede; se
+invece tale indirizzo non è in memoria fisica (quindi non è presente
+nella tabella delle pagine), allora viene generata una trap di
+<em>page-fault</em>, ovvero il processo viene sospeso e il sistema
+operativo determina come risolvere il problema ovvero: se la pagina
+acceduta è valida ma non residente, questa viene portata in memoria. Se
+non è valida il processo viene terminato.</p>
+<p>Ad esempio, dato un indirizzo virtuale <code>0x11bd0</code>, la CPU
+deve capire se questo appartiene ad una pagina in memoria fisica del
+processo che sta accedendo ad esso. Se supponiamo che le pagine siano da
+<span class="math inline">2^{12} = 4</span> KiB, la CPU scompone
+l’indirizzo (qui a 32 bit, come in Sv32) in numero di pagina virtuale
+(NPV) e offset rispetto alla pagina (offset)</p>
+<p><img src="assets/vm-npv.b47b274f.svg" id="fig-vm-npv"
+loading="lazy" /></p>
+<p>A questo punto la CPU ricerca nella tabella delle pagine interna se
+esiste una pagina fisica corrispondente alla pagina virtuale NPV. Se
+tale numero di pagina fisica (NPF) esiste, allora costruisce l’indirizzo
+fisico corrispondente sostituendo NPF ad NPV. Se ad esempio la nostra
+memoria fisica ha solo 4MB, allora gli NPF saranno di 10 bit e quindi
+l’indirizzo fisico finale verrà costruito come:</p>
+<p><img src="assets/vm-npf.eb92c06d.svg" id="fig-vm-npf"
+loading="lazy" /></p>
+<p>A questo punto, se non vi sono page fault il processore segue la
+strada esposta nel paragrafo relativo alle cache. Se invece vi è un page
+fault, allora deve intervenire il sistema operativo in due passi:</p>
+<ol type="1">
+<li>determinare se la pagina è valida e semplicemente non è residente in
+memoria ma su disco</li>
+<li>in caso affermativo caricare la pagina richiesta da disco,
+eventualmente sostituendo una pagina in memoria</li>
+</ol>
+<p>Il costo in termini di tempo è elevato e possono essere richieste
+svariate centinaia di migliaia di cicli per essere risolto, in
+particolare se la pagina da sostituire è stata modificata e quindi deve
+essere riscritta.</p>
+<p>Come fa il sistema a determinare che la pagina è valida ma non
+residente? In parte, sfrutta le informazioni presenti nel file ELF del
+processo (ad esempio per il codice e i dati read only questi vengono
+letti direttamente dall’eseguibile); per la restante parte tiene traccia
+di tutte le pagine che il processo ha implicitamente (stack) o
+esplicitamente (heap) richiesto al sistema durante la sua esecuzione.
+Queste informazioni sono presenti nelle cosiddette “virtual memory
+areas” di cui però non ci occuperemo.</p>
+<h4 data-number="4.13.1.1" id="sec-3_arch_os-22"><span
+class="book-secnum">4.13.1.1 </span>La tabella delle pagine</h4>
+<p>La tabella delle pagine è una funzione <span
+class="math inline">\textrm{NPV} \rightarrow \textrm{NPF}</span>
+differente per ogni processo. Come abbiamo visto questa mappatura è
+parziale ovvero, non tutti i valori di <code>NPV</code> sono mappati su
+un <code>NPF</code>. Una semplice implementazione è proprio una tabella
+in cui alla riga <code>NPV</code> è specificato il numero
+<code>NPF</code> corrispondente e un bit di validità che è falso se
+questo non esiste. Queste righe sono chiamate <em>page table
+entries</em>. Tuttavia questa non sarebbe l’implementazione più
+efficiente.</p>
+<p>Supponiamo che lo spazio di indirizzamento virtuale sia a 32 bit e
+che le pagine siano di 4KiB. Ciascuna tabella delle pagine in questo
+caso sarebbe di <span class="math inline">2^{20}</span> (più di un
+milione di entry). Se per ciascuna entry ipotizziamo 4 byte, significa
+che ciascuna tabella sarebbe grande 4 MiB. Siccome un processo avrà solo
+poche pagine in memoria, sarebbe uno spreco.</p>
+<p>Lo schema Sv32<a href="#fn5" class="footnote-ref" id="fnref5"
+role="doc-noteref"><sup>5</sup></a> del RISC-V a 32 bit (RV32), che
+usiamo qui come esempio perché più semplice di quello di RV64, è basato
+su una <em>page directory</em> più efficiente poiché sfrutta una tabella
+delle pagine frazionata in più tabelle, cosiddette di livello 0.</p>
+<p><img
+src="assets/c8cded2d9a6f45c4552c8e4ddd61468ceecf31dfb4c01d148ef7cc1d55300988.69fe532f.svg"
+loading="lazy" /></p>
+<p>Quando un processo è in esecuzione, questo possiede una tabella di
+livello 1 e una o più tabelle di livello 0. L’indirizzo della tabella
+delle pagine di livello 1 (ovvero, il suo numero di pagina fisica) è
+memorizzato nel registro <code>satp</code> (<em>supervisor address
+translation and protection</em>). I 10 bit più significativi del NPV
+sono interpretati come indice in tale tabella mentre quelli meno
+significativi sono utilizzati come indice nella tabella di livello 0
+individuata tramite il livello 1.</p>
+<p>Questa organizzazione gerarchica permette di risparmiare spazio. Se
+tutti gli NPV del processo fossero contenuti in una unica tabella di
+livello 0, si tratterebbe di utilizzare spazio solo per una tabella al
+livello 1 e quella al livello 0. Detto questo vi sono alcune
+ottimizzazioni (che sfruttano alcuni bit aggiuntivi della page table)
+che permettono di trasformare una tabella radice o di snodo intermedio
+in una tabella foglia; noi però non vedremo tali tecniche.</p>
+<p><img
+src="assets/8354a0c10ecf407c09a9f0b9b587a26dbfeb3fa31ea73e24c7d4feaa206744c7.ab14b09c.svg"
+loading="lazy" /></p>
+<h5 data-number="4.13.1.1.1" id="sec-3_arch_os-23"><span
+class="book-secnum">4.13.1.1.1 </span>Condivisione delle pagine</h5>
+<p>Diversi processi possono condividere delle pagine (tipicamente pagine
+di codice o di libreria, ma anche di dati, tramite opportuni meccanismi
+messi a disposizione dal S.O.). Le pagine condivise sono presenti una
+sola volta nella memoria fisica ma possono avere indirizzi virtuali
+differenti a seconda dei processi.</p>
+<h5 data-number="4.13.1.1.2" id="sec-3_arch_os-24"><span
+class="book-secnum">4.13.1.1.2 </span>Protezione delle pagine</h5>
+<p>In tutti i processori, la tabella delle pagine viene estesa con
+alcuni bit di protezione, che definiscono le modalità di accesso
+consentite per quella pagina (i cosiddetti “diritti”); le modalità
+possibili sono:</p>
+<ul>
+<li>Lettura (R)</li>
+<li>Scrittura (W)</li>
+<li>Esecuzione (X) per pagine di codice (istruzioni da leggere ed
+eseguire)</li>
+</ul>
+<p>I diritti di accesso risultano particolarmente significativi nel caso
+di pagine condivise perché ad esempio, non vogliamo che un processo che
+usa una libreria condivisa possa anche scrivervi.</p>
+<h5 data-number="4.13.1.1.3" id="sec-3_arch_os-25"><span
+class="book-secnum">4.13.1.1.3 </span>Working set delle pagine</h5>
+<p>Come abbiamo detto, non conviene tenere in memoria fisica tutte le
+pagine di un processo ma solo quelle più accedute. Tale nozione è
+formalizzata nel concetto di working set.</p>
+<p>Il <strong>working set di ordine</strong> <span
+class="math inline">k</span> è l’insieme <span
+class="math inline">R</span> delle pagine referenziate durante gli
+ultimi <span class="math inline">k</span> accessi in memoria. La sua
+dimensione è determinata per ogni programma dal sistema operativo.
+Questo viene indicato dal sistema operativo anche come <strong>pagine
+residenti</strong>. Ad esempio, Google Chrome su un sistema operativo
+OSX può presentare la seguente allocazione di pagine residenti:</p>
+<p><img src="assets/pagine-residenti.2f9eeebd.svg"
+id="fig-pagine-residenti" style="width: min(100%, 45%);"
+loading="lazy" /></p>
+<h5 data-number="4.13.1.1.4" id="sec-3_arch_os-26"><span
+class="book-secnum">4.13.1.1.4 </span>Ciclo di vita di una pagina</h5>
+<p>Quando viene eseguito un nuovo programma, il modulo “loader” del
+sistema operativo provvede a caricare solo alcune pagine del processo in
+memoria (tipicamente quelle di testo). Le altre pagine nella tabella
+delle pagine del nuovo processo avranno tutti i bit di validità a 0
+(nessuna pagina si trova in memoria). Dopodiché, ogni volta che si
+identifica un indirizzo appartenente ad una pagina non ancora in
+memoria, si verifica un page fault che provvede a caricare la pagina da
+disco. Questo meccanismo è chiamato <em>paginazione su
+richiesta</em>.</p>
+<p>Quando il numero di pagine in memoria di un processo raggiunge il suo
+working set, ad ogni nuova pagina richiesta bisogna determinare quale
+pagina sostituire e si possono usare diverse politiche:</p>
+<ul>
+<li><p>Scelta casuale</p></li>
+<li><p>LRU (sostituisce la pagina meno usata di recente). Viene usato un
+timestamp corrispondente ad una numerazione (e.g., accessi o istruzioni)
+con cui le pagine vengono numerate quando vengono referenziate. La
+scelta della pagina da sostituire è basata sul minimo di questo
+contatore.</p></li>
+</ul>
+<!-- -->
+
+<ul>
+<li>FIFO (sostituisce la pagina caricata meno di recente). Si associa ad
+ogni pagina fisica <strong>un contatore</strong>; inizialmente i
+contatori sono posti a 0 poi al termine della gestione di una page fault
+i contatori delle pagine fisiche presenti in memoria sono incrementati
+di 1. In caso di page fault, la pagina da sostituire è quella con il
+valore del contatore più alto (quella che è stata residente di più in
+memoria). Equivalentemente, si può registrare per ogni pagina l’istante
+di caricamento e sostituire quella con l’istante minimo: è la forma
+usata nelle tabelle degli esempi e degli esercizi.</li>
+</ul>
+<p>Tabella riepilogativa:</p>
+<table>
+<thead>
+<tr>
+<th>Politica</th>
+<th>Contatore</th>
+<th>Evento</th>
+<th>Cambiamento</th>
+<th>Scegli</th>
+<th>Azzeramento</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Casuale</td>
+<td>NA</td>
+<td>NA</td>
+<td>NA</td>
+<td>NA</td>
+<td></td>
+</tr>
+<tr>
+<td>LRU</td>
+<td>intero <span class="math inline">N</span> bit</td>
+<td>accesso pagina</td>
+<td>assegna timestamp</td>
+<td>valore più basso</td>
+<td></td>
+</tr>
+<tr>
+<td>FIFO</td>
+<td>intero <span class="math inline">N</span> bit</td>
+<td>ogni page fault</td>
+<td>incr. tutti</td>
+<td>valore più alto</td>
+<td>inizio</td>
+</tr>
+</tbody>
+</table>
+<h4 data-number="4.13.1.2" id="sec-3_arch_os-27"><span
+class="book-secnum">4.13.1.2 </span>Implementazione efficiente della
+paginazione</h4>
+<p>Sulla base di quanto descritto finora, ogni riferimento alla memoria
+potrebbe richiedere due accessi alla memoria di lavoro: uno per reperire
+l’elemento della tabella delle pagine e costruire quindi l’indirizzo
+fisico, l’altro per reperire effettivamente l’informazione cui si vuole
+accedere. Questo ridurrebbe in modo eccessivo le prestazioni del
+sistema. Quello che si preferisce fare è avere un dispositivo
+specializzato nella CPU chiamato <em>memory management unit</em> che ha
+al suo interno una memoria veloce e che contiene al suo interno una
+parte della tabella delle pagine di ciascun processo. Tale memoria
+veloce è chiamata <em>translation lookaside buffer</em> (TLB).</p>
+<p><img
+src="assets/b94d30536f639c94be8f9a52fba5961c6b335f42ea93f8f1cee69b6844ed897a.32a1dc1b.svg"
+loading="lazy" /></p>
+<h5 data-number="4.13.1.2.1" id="sec-3_arch_os-28"><span
+class="book-secnum">4.13.1.2.1 </span>La memoria TLB</h5>
+<p>La TLB è una cache completamente associativa che mappa gli
+<code>NPV</code> ai <code>NPF</code>. Questa viene acceduta per ogni
+load e store. Quando vi è un cambio di processo può essere completamente
+cancellata oppure no, se si decide, in fase di progettazione di
+distinguere a quali processi appartengono le sue entry tramite un
+<em>address space number<a href="#fn6" class="footnote-ref" id="fnref6"
+role="doc-noteref"><sup>6</sup></a></em>. Nel caso vi sia un miss in
+questa cache, il suo contenuto viene aggiornato da un modulo hardware
+chiamato <em>page walker</em> che accede alla vera tabella delle pagine
+in RAM.</p>
+<p>Per convertire un indirizzo, la CPU segue il seguente algoritmo:</p>
+<p><img src="assets/tlb-algo.2ab53b01.svg" id="fig-tlb-algo"
+loading="lazy" /></p>
+<h5 data-number="4.13.1.2.2" id="sec-3_arch_os-29"><span
+class="book-secnum">4.13.1.2.2 </span>Cache indirizzata
+virtualmente</h5>
+<p>Nella descrizione precedente, la cache è acceduta quando l’indirizzo
+è stato già tradotto in indirizzo fisico ma il passaggio tramite TLB ad
+ogni accesso potrebbe introdurre latenza addizionale che potrebbe
+rallentare la frequenza. Sarebbe possibile aggiungere ulteriori stadi di
+pipeline oppure fare in modo che la cache sia indirizzata virtualmente
+invece che fisicamente. In questo caso, siccome più processi possono
+accedere agli stessi indirizzi virtuali è necessario, in
+alternativa:</p>
+<ul>
+<li>o fare il flush della cache ad ogni cambio di contesto</li>
+<li>fare in modo che i tag comprendano anche l’ASID del processo
+relativo.</li>
+</ul>
+<p><img
+src="assets/4a7a85d05a90197d4f69dfddeeaf7de775c6eeef34340b372835a60308c7b00b.e46ed6e5.svg"
+loading="lazy" /></p>
+<h5 data-number="4.13.1.2.3" id="sec-3_arch_os-30"><span
+class="book-secnum">4.13.1.2.3 </span>Confronti fra algoritmi di
+sostituzione</h5>
+<p>Supponiamo di avere un sistema di memoria virtuale con i seguenti
+parametri:</p>
+<p><img src="assets/example-0-configurazione.c6910a20.svg"
+id="fig-example-0-configurazione" loading="lazy" /></p>
+<p>Nella tabella seguente, mostreremo cosa avviene per una sequenza di
+accessi (mostrati nella colonna <em>azione</em>) ipotizzando che la
+politica di sostituzione sia LRU. In particolare,</p>
+<ul>
+<li>la colonna <strong>tempo</strong> mostra l’istante considerato,</li>
+<li>la colonna <strong>azione</strong> mostra l’accesso in memoria
+effettuato da uno dei processi verso una sua pagina virtuale (<span
+class="math inline">p \rightarrow npv(0)</span> significa che il
+processo <span class="math inline">p</span> accede alla sua pagina
+0)</li>
+<li>la colonna <strong>fault</strong> indica il numero di fault di
+pagina avuti fino all’istante considerato</li>
+<li>le colonne <strong>physical</strong> mostrano quale pagina virtuale
+di quale processo le occupa nel dato istante</li>
+<li>le colonne <strong>pageTables</strong>, per ciascun processo,
+mostrano per ogni pagina virtuale, la pagina fisica associata e il
+contatore (in questo caso LRU) da considerare in fase di sostituzione.
+Ad esempio <span class="math inline">1/7</span> nella colonna
+<code>pageTables.p.2</code> significa che la pagina virtuale 2 di <span
+class="math inline">p</span> è stata scritta in memoria fisica alla
+pagina 1 e l’ultimo istante in cui vi si è acceduto è stato l’istante
+7.</li>
+</ul>
+<p><img src="assets/example-0-lru.350a2fae.svg" id="fig-example-0-lru"
+loading="lazy" /></p>
+<p>Se ipotizziamo di usare l’algoritmo FIFO, per la stessa sequenza,
+useremo il contatore riferito all’istante di tempo in cui la pagina è
+stata caricata in memoria.</p>
+<p><img src="assets/example-0-fifo.4e393a6c.svg" id="fig-example-0-fifo"
+loading="lazy" /></p>
+<p>Si ottiene così un numero di fault maggiore (9 &gt; 7). In effetti,
+tale politica non è ottimale, visto che il processo continua a
+referenziare la pagina 0.</p>
+<section id="footnotes" class="footnotes footnotes-end-of-document"
+role="doc-endnotes">
+<hr />
+<ol>
+<li id="fn1"><p>Si pensi ad esempio ad una istruzione di load che
+produce un fault a livello della tabella delle pagine. In questo caso,
+l’handler dovrà provvedere a caricare la pagina mancante e aggiornare la
+tabella stessa. Solo a quel punto la load può essere rieseguita.<a
+href="#fnref1" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn2"><p>Per garantire la completa trasparenza di esecuzione,
+tutti i registri vengono trattati come callee saved.<a href="#fnref2"
+class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn3"><p>Ogni piattaforma può scegliere una base arbitraria<a
+href="#fnref3" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn4"><p>In informatica è l’equivalente di “inconsapevole”<a
+href="#fnref4" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn5"><p>Con RV64, l’ISA di riferimento del corso, si usano ad
+esempio Sv39 o Sv48: indirizzi virtuali di 39 o 48 bit, tre o quattro
+livelli di tabelle da <span class="math inline">2^9</span> voci di 8
+byte; il principio è lo stesso di Sv32. Si veda la <a
+href="https://riscv.org/specifications/privileged-isa/">documentazione
+relativa.</a><a href="#fnref5" class="footnote-back"
+role="doc-backlink">↩︎</a></p></li>
+<li id="fn6"><p>Nel RISC-V questo è chiamato <em>address space
+identifier</em> (ASID). Inoltre, l’istruzione <code>sfence.vma</code>
+serve a invalidare le traduzioni memorizzate nel TLB locale: tutte
+oppure quelle selezionate tramite ASID e/o indirizzo virtuale; non
+agisce sulle cache dei dati.<a href="#fnref6" class="footnote-back"
+role="doc-backlink">↩︎</a></p></li>
+</ol>
+</section>

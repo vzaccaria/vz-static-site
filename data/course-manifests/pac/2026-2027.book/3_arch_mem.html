@@ -1,0 +1,731 @@
+<h1 data-number="4" id="part-4"><span class="book-secnum">Parte 4 ·
+</span>Principi di architettura di un processore e sistemi
+operativi</h1>
+<h2 data-number="4.2" id="sec-3_arch_mem-1"><span
+class="book-secnum">4.2 </span>Progetto del sottosistema di memoria</h2>
+<p>Fino ad ora abbiamo considerato la memoria istruzioni e dati come
+memoria veloce e grande (illimitata). Purtroppo, le memorie sono tanto
+più costose quanto più sono veloci e grandi. Inoltre, come vedremo, il
+tempo di accesso per memorie grandi non è tale da <strong>ammettere che
+in un solo ciclo si possa leggere da essa.</strong> Le soluzioni che
+vedremo in questa parte permettono di avere (con compromessi) una
+memoria grande e veloce a partire dai limiti sopra citati. Il tutto si
+basa sulla considerazione che in un qualsiasi passo della sua esecuzione
+un programma non accede a tutte le istruzioni o a tutti i dati con
+uguale probabilità. La prima memoria che vedremo è la memoria DRAM,
+anche detta memoria di sistema del processore, la quale contiene tutti i
+dati e le istruzioni eseguite dal processore.</p>
+<h3 data-number="4.2.1" id="sec-3_arch_mem-2"><span
+class="book-secnum">4.2.1 </span>La memoria DRAM</h3>
+<p>In questo tipo di memoria, ogni bit è rappresentato da uno speciale
+elemento elettronico chiamato capacità. È una specie di secchiello
+d’acqua che può essere tutto pieno o tutto vuoto. Il secchiello però non
+è perfetto, infatti <strong>perde</strong> e deve essere regolarmente
+rabboccato (<a href="https://en.wikipedia.org/wiki/Memory_refresh">ciclo
+di refresh</a>). Una cella di DRAM usa un singolo transistor per cella
+contro i 4-6 delle memorie a banco basate su flip-flop, quindi le DRAM
+hanno un costo inferiore per bit e sono più dense; tuttavia i tempi di
+accesso sono maggiori.</p>
+<aside class="book-callout book-callout-remark"><div class="book-callout-title">remark</div><div class="book-callout-body">
+<p>A <a
+href="https://www.falstad.com/circuit/circuitjs.html?ctz=CQAgzCAMB0l3BWEDYCYyoOytQTgByaT74CMS+AbMspMgKYC0ppAUAO4gAscIp1XVFz7VIrAMbchIqcK74ofJgphxSkXHEr4wulpUq4sUWJDacw2mWC7D+UVgHNZ3BYOEJRDgGbh8w7D87AT5oJFVUDm5eEhdYsUl3EFik0lQ6OlJlbmgjInxITEx+XEpSLghVMyjLBVibYXinFzS6VNQVHyC+W26U0PC0Gt77BuSVKJ5MyjbpfgyJFpmWo0UsxhVocoQubEgDbXVcI1QTNRqrefAR5bFnVNWk9IyusH8QVFH3q7sws8jOFMPhgXOhTglQSCnpRhJlslxclhiIVioZMAhcINzhYrGDrsI8WJfG8CfV3njfliAfiRHQxoTho0FGMrmILO9Ahg6IE2d1ysIuT1YTVyaN0h97LySR96uKOhNyHQOtzToLAqQPooEKxFTLMr1Bfy+Jq6NrdcqJdRBZ9qBrTkgzQglQUZcy5bE7VqoniYXqQL7eT6CSDSJYHJw8aHqBao+HgadY5GEODvS70go8emHABJeN8ZN5rMZP7aiMgrOZl2B8tp2sLCMutO+qve5tK304YURjvSC2duMxguoTz5lO5iu94gfUqKGAO71T-uoHtdj4j8inYfRmeBxczrfT0Tekd4aNpnesAAyH0Xc2WS+N3gAhgAbADO9BoYmvSYTyw3JogM+76fuEjLgJAchTmAkEOE+0TMmk3AjmASEsF+fDwPAHx-DA2y7DYRQYmQOx2FhYgAEoIeA4pgJgVrii8PA4eEs5hJMKFIVwKEFmI5C4DSYAFtxVq8TemHkVhOoYn6QmqgaYniuoknwKwAAeyR2JifBvHwBDcHwpwAE4APbsAAOm+H4vvQ4gAC7NNCci9jycb0iCYwwaunmwZ5vGpnSQ4umAqzfrJqxXCF4KPq+H5fleN7Mv+yyWC8dB2UZACuoEDtB97QfRblIXRVrFVYvJAiV0R0uVC7MoVqGqoVYgaTOlhIGkGq1AZSHsEZACWdn0OpyQCRUmTLtwug9cZ9DeEZ9BvgAFiNbX6SwY1mDNIAACZPnZT6sAAsshpX2mGjWKKg7GArwVVAkkYUPXesywooGXZfFQA">questo
+link</a> è presente una simulazione circuitale di una semplice memoria
+DRAM con 4 celle (righe), ciascuna con un solo bit memorizzato in
+un’apposita capacità. Come si vede, nella seconda riga dall’alto è
+memorizzato il valore 1 ma la non idealità del circuito permette al
+condensatore corrispondente di scaricarsi con il tempo. Attivando il
+segnale di refresh, la capacità corrispondente viene rabboccata. Questa
+operazione deve essere fatta periodicamente e per ciascuna riga del
+circuito per permettere alla memoria di mantenere coerente il proprio
+stato.</p>
+</div></aside>
+<p>Negli standard DRAM correnti (DDR), il processore è connesso alla
+memoria con un <strong><strong>canale di 64 bit</strong></strong>.
+Tuttavia, fisicamente, ciascun chip DRAM fornisce solo 4, 8 oppure 16
+bit. Per questo motivo, se ne usano più di uno in parallelo; in
+particolare, l’insieme di chip DRAM che devono essere letti per una
+intera parola di 64 bit è chiamato <em>rango</em>.</p>
+<p>Nella seguente figura (che mostra un SBC basato su RISC-V della
+SiFive) si può notare un rango di 8 chip DRAM (sulla destra, ciascuno
+fornisce 8bit di dato ed è di 1 GByte).</p>
+<p><img src="assets/cropped-le_arch_caches_images-page-45.6d934aaa.svg"
+id="fig-cropped-le-arch-caches-images-page-45" loading="lazy" /></p>
+<p>In generale, la CPU interagisce con la DRAM attraverso un componente
+intermedio (memory controller) al quale è connessa tramite un insieme di
+fili chiamati <em>bus di sistema</em>. Il memory controller arbitra
+richieste di accesso alla memoria da parte di più entità presenti nel
+chip (ad esempio più core) e converte tali richieste in opportuni
+segnali comprensibili dal combinato disposto dei chip DRAM, fra cui il
+canale su cui viene trasferito il dato a 64 bit.</p>
+<p>Nel caso della presenza di più di un rango, il controllore può usare
+ranghi differenti in maniera pseudo-indipendente (parziale overlap di
+operazioni) utilizzando comunque un singolo canale di comunicazione fra
+il controllore stesso e la memoria. Nel caso vi siano
+<strong><strong>più canali (sempre da 64 bit)</strong></strong>,
+l’accesso ai ranghi può essere fatto in maniera simultanea.</p>
+<p><img src="assets/cropped-le_arch_caches_images-page-36.77b22f37.svg"
+id="fig-cropped-le-arch-caches-images-page-36" loading="lazy" /></p>
+<p>Riprendendo il concetto di singolo chip DRAM, questo è, a sua volta,
+suddiviso in matrici (banchi) di celle da 4/8/16 bit, raggruppate nei
+cosiddetti <em>gruppi di banco</em> e accessibili specificando riga e
+colonna. La suddivisione in banchi e gruppi di banco può sembrare
+superflua ma lavorare su banchi differenti abilita operazioni più
+efficienti da parte del controllore migliorandone i tempi di
+risposta.</p>
+<p>Questo tipo di struttura è rispecchiata nell’indirizzo fisico che la
+CPU comunica alla RAM per le letture e scritture:</p>
+<p><img src="assets/cropped-le_arch_caches_images-page-28.2798443e.svg"
+id="fig-cropped-le-arch-caches-images-page-28" loading="lazy" /></p>
+<p>Ad esempio, nel caso della SBC presentata prima, ciascun chip di DRAM
+ha:</p>
+<ul>
+<li><span class="math inline">2^2</span> gruppi di banco</li>
+<li>Ciascuno composto da <span class="math inline">2^2</span>
+banchi</li>
+<li>Ciascun banco composto da <span class="math inline">2^{26}</span>
+celle di 1 byte, organizzate in <span class="math inline">2^{16}</span>
+righe per <span class="math inline">2^{10}</span> colonne.</li>
+<li>In totale fanno <span class="math inline">2^{30}</span> byte ovvero
+1GiB</li>
+</ul>
+<p>Per sincronizzare le operazioni sul canale tra la DIMM e il memory
+controller viene usato un segnale di clock; per questo si usa l’acronimo
+SDRAM (che sta per <em>synchronous DRAM</em>). Le RAM DDR sono SDRAM che
+permettono di leggere una parola da 64 bit (corrispondente al rango
+della DRAM) ad ogni metà ciclo di clock (da qui il termine <em>double
+data rate</em>)<a href="#fn1" class="footnote-ref" id="fnref1"
+role="doc-noteref"><sup>1</sup></a>. Su più cicli, possono essere lette
+diverse parole da 64bit che costituiscono un cosiddetto <em>burst</em>
+(fino a 64 byte). Se al momento può non sembrare necessario, vedremo
+successivamente che è importante per le architetture moderne.</p>
+<p>Come dicevamo, l’interazione fra la CPU e la DRAM è gestita tramite
+un controllore di memoria che converte le richieste della CPU (indirizzi
+fisici) in una sequenza di comandi standardizzati da mandare alla DRAM.
+In particolare, i segnali sono:</p>
+<ul>
+<li>BA/BG: selezione del gruppo di banco e dell’indirizzo del banco
+nello stesso</li>
+<li>ADDR: specifica separatamente la riga e la colonna</li>
+<li>CMD: comando (ACT seleziona la riga, passata su ADDR, RDA attiva la
+lettura alla colonna passata su ADDR)</li>
+<li>DQS: segnale dato valido</li>
+<li>DQ: il dato vero e proprio (per una DDR4 la dimensione è di
+64bit)</li>
+</ul>
+<p>Un esempio di comandi generati dal controllore di memoria per una
+lettura di un burst di 8 parole da una memoria DDR4 (in termini di
+diagramma temporale) è il seguente (non vengono mostrati BA e BG):</p>
+<p><img src="assets/ddr4-basics-read-timing.bfc33a33.svg"
+id="fig-ddr4-basics-read-timing" loading="lazy" /></p>
+<p>Si noti che viene trasferito un dato diverso ad ogni semi-ciclo di
+clock (<em>double data rate</em>).</p>
+<h4 data-number="4.2.1.1" id="sec-3_arch_mem-3"><span
+class="book-secnum">4.2.1.1 </span>Velocità della DRAM</h4>
+<p>Una DRAM costa poco poiché è relativamente semplice da costruire, ma
+consuma molta potenza elettrica e non è particolarmente performante dal
+punto di vista delle velocità di accesso (latenza) e trasferimento
+(throughput). Essa è evoluta nel tempo:</p>
+<table>
+<thead>
+<tr>
+<th>Caratteristica</th>
+<th>SDRAM PC100 (~2000)</th>
+<th>DDR4-2400 (2016)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Latenza COL <span class="math inline">\rightarrow</span> primo dato
+(CAS latency)</td>
+<td>20ns</td>
+<td>13.3ns</td>
+</tr>
+<tr>
+<td>Bus clock</td>
+<td>0.1GHz</td>
+<td>1.2 GHz</td>
+</tr>
+<tr>
+<td>Velocità di trasferimento</td>
+<td>0.8 GB/s</td>
+<td>19.2 GB/s</td>
+</tr>
+</tbody>
+</table>
+<p>Come si può vedere, anche con DRAM recenti una latenza di accesso per
+dato di 13.3ns forzerebbe l’intera architettura ad un ciclo di clock
+pari almeno a 13.3ns. Siccome al giorno d’oggi si richiedono, per la
+CPU, tempi di clock sub-nanosecondo, sembrerebbe un problema senza
+soluzione.</p>
+<p>Per realizzare un’organizzazione della memoria che consenta di
+accedere apparentemente a una memoria al tempo stesso grande e veloce si
+ricorre a una gerarchia di memoria, che sostituisce alla singola unità
+di memoria presente nella “classica” architettura un insieme di memorie
+caratterizzate da diverse tecnologie, costi, prestazioni e modalità di
+accesso.</p>
+<h3 data-number="4.2.2" id="sec-3_arch_mem-4"><span
+class="book-secnum">4.2.2 </span>La memoria cache</h3>
+<p>Una tecnologia che permette tempi di accesso nell’ordine del
+subnanosecondo è la tecnologia SRAM<a href="#fn2" class="footnote-ref"
+id="fnref2" role="doc-noteref"><sup>2</sup></a>. Benché non sia
+possibile avere tutta la memoria dati (e istruzioni) in questa
+tecnologia (visti i costi esorbitanti<a href="#fn3" class="footnote-ref"
+id="fnref3" role="doc-noteref"><sup>3</sup></a>), è possibile impiegarne
+una piccola porzione (dal Kibibyte al Mebibyte) per memorizzare solo gli
+accessi più “frequenti”. Il concetto di “frequenza di accesso”, nelle
+architetture, è un concetto multidimensionale codificato nelle seguenti
+definizioni:</p>
+<aside class="book-callout book-callout-definition"><div class="book-callout-title">località temporale</div><div class="book-callout-body">
+<p>Se si è fatto riferimento a un elemento in memoria, con alta
+probabilità si farà nuovamente riferimento entro breve tempo allo stesso
+elemento;</p>
+</div></aside>
+<aside class="book-callout book-callout-definition"><div class="book-callout-title">località spaziale</div><div class="book-callout-body">
+<p>se si è fatto riferimento a un elemento in memoria, con alta
+probabilità entro breve tempo si farà riferimento a elementi “vicini” (=
+indirizzi prossimi).</p>
+</div></aside>
+<p>In generale si nota che i programmi che girano su un calcolatore
+presentano entrambi i tipi di località:</p>
+<ul>
+<li><p>In molti programmi si trovano cicli in cui le istruzioni vengono
+richiamate ripetutamente nelle successive iterazioni del ciclo: le
+istruzioni del corpo del ciclo hanno elevata località temporale; se il
+programma a ogni iterazione “aggiorna” valori intermedi dei risultati,
+questi avranno anch’essi alta località temporale;</p></li>
+<li><p>Le istruzioni vengono eseguite di norma in sequenza = elevata
+località spaziale per le istruzioni;</p></li>
+<li><p>Spesso si trovano dati organizzati in vettori = elevata località
+spaziale per tali dati</p></li>
+</ul>
+<p>La <strong>memoria cache</strong> è una memoria SRAM di dimensioni
+ridotte che viene interrogata dalla CPU prima di accedere alla DRAM per
+leggere/scrivere i dati più frequentemente utilizzati:</p>
+<p><img src="assets/cropped-le_arch_caches_images-page-21.793e596d.svg"
+id="fig-cropped-le-arch-caches-images-page-21"
+style="width: min(100%, 75%);" loading="lazy" /></p>
+<p>Siccome è troppo piccola per contenere tutti i dati di un programma,
+si deve ammettere che di tanto in tanto parte dell’informazione in essa
+presente debba essere sostituita con altra che si rende necessaria e si
+trova nella DRAM.</p>
+<p>Se si assume che i dati richiesti siano presenti nella cache allora
+il tempo di lettura sarà meno del ciclo di clock del processore. Nel
+caso in cui tali dati non siano presenti, il processore dovrà utilizzare
+degli stalli hardware per attendere il dato dalla DRAM.</p>
+<h4 data-number="4.2.2.1" id="sec-3_arch_mem-5"><span
+class="book-secnum">4.2.2.1 </span>Organizzazione di una cache</h4>
+<p>La memoria cache è organizzata in blocchi (o <strong>linee</strong>)
+di parole, di uguale dimensione; il blocco è l’unità di trasferimento
+fra cache e RAM. I blocchi della memoria cache contengono copie di
+blocchi della memoria centrale, oppure sono blocchi liberi:</p>
+<p><img src="assets/cropped-le_arch_caches_images-page-22.3a39986a.svg"
+id="fig-cropped-le-arch-caches-images-page-22" loading="lazy" /></p>
+<p>Ad ogni blocco della cache è associato un bit – detto bit di
+validità, o valid bit - che indica se l’informazione contenuta è
+significativa (il blocco è <strong>valido</strong>) oppure se il blocco
+è <strong>invalido</strong>, quindi libero (cioè non è stato utilizzato
+in precedenza per trasferirvi informazione oppure contiene informazione
+che ha perso la sua validità – come si vedrà più avanti). Inoltre è
+associato un <code>tag</code> ovvero una informazione che indica la
+provenienza (dalla memoria centrale) di tale blocco.</p>
+<p>La cache, al suo interno, possiede un circuito controllore che è in
+grado di copiare (caricare) blocchi dalla memoria centrale alla memoria
+cache, oppure di scaricare (ricopiandoli) blocchi dalla memoria cache
+alla memoria centrale.</p>
+<h5 data-number="4.2.2.1.1" id="sec-3_arch_mem-6"><span
+class="book-secnum">4.2.2.1.1 </span>Accessi in lettura</h5>
+<p>Ogni volta che il processore accede alla cache per leggere si possono
+verificare due casi:</p>
+<ul>
+<li><p>Se la CPU trova in cache l’informazione cui vuole accedere
+(identificata dal suo indirizzo in memoria) si dice che l’accesso si
+conclude con uno <em>hit</em> (successo). È possibile definire alcune
+statistiche che permettono di capire come il sistema sta servendo le
+richieste; in particolare si definisce:</p></li>
+<li><p>lo <strong>hit time <span
+class="math inline">\eta</span></strong>: latenza di lettura di un dato
+presente in cache</p></li>
+<li><p>lo <strong>hit rate</strong> <span
+class="math inline">\rho_\eta</span> (tasso di successo) come
+percentuale degli accessi a memoria che trovano il dato in cache
+(valutata come il rapporto fra il numero di accessi che hanno successo e
+il numero totale di accessi);</p></li>
+</ul>
+<p>La durata dello stadio di memoria (M) del processore (e di
+conseguenza dell’intero ciclo di clock) deve essere maggiore o uguale
+allo hit time <span class="math inline">\eta</span>.</p>
+<ul>
+<li><p>Se la CPU non trova in cache l’informazione cui vuole accedere,
+si verifica un <strong>miss</strong> (fallimento): l’accesso alla cache
+non ha fornito l’informazione cercata, che deve quindi essere recuperata
+nella memoria centrale e trasferita nella cache. In particolare, si
+definiscono:</p></li>
+<li><p><strong>miss penalty</strong> <span
+class="math inline">\nu</span>: tempo necessario per sostituire un
+blocco in cache con un altro blocco dalla memoria di livello inferiore
+(si usa di norma un valore medio – se il blocco da sostituire è un
+blocco di dati, la sostituzione può coinvolgere prima la scrittura da
+cache a RAM e poi la lettura da RAM a cache)</p></li>
+<li><p><strong>miss rate</strong> <span class="math inline">\rho_\mu = 1
+- \rho_\eta</span></p></li>
+<li><p><strong>miss time</strong> <span class="math inline">\mu = \nu +
+\eta</span></p></li>
+</ul>
+<p>Se vi è un miss, lo stadio di memoria (M) del processore deve essere
+stallato finché il dato non è recuperato dalla memoria DRAM, ovvero dopo
+un tempo <span class="math inline">\mu</span>. Con un ciclo di clock
+pari a <span class="math inline">\eta</span>, il numero di cicli di
+stallo è calcolabile in</p>
+<p><span class="math display">
+\lceil \nu / \eta \rceil
+</span></p>
+<p>Date le definizioni precedenti, è possibile definire il tempo di
+accesso medio al dato come</p>
+<p><span class="math display">
+\gamma = \rho_\eta \eta + \rho_\mu \mu = \rho_\eta \eta + (1 -
+\rho_\eta)(\nu + \eta) = \eta + (1-\rho_\eta)\nu
+</span></p>
+<p>Il tempo medio di accesso ad un dato ci dà un criterio per
+confrontare configurazioni alternative del sottosistema di memoria come
+vedremo nei seguenti due esercizi:</p>
+<aside class="book-callout book-callout-exercise"><div class="book-callout-title">exercise</div><div class="book-callout-body">
+<p>Si assuma di avere un sottosistema con le seguenti caratteristiche
+<span class="math inline">\eta = 4, \nu = 100</span> (ns), dove senza
+cache ogni accesso alla DRAM richiede <span
+class="math inline">\nu</span>; quanto deve essere <span
+class="math inline">\rho_\eta</span> per far sì che il tempo medio di
+accesso <span class="math inline">\gamma</span> sia meno di quello dello
+stesso sistema ma senza cache?</p>
+</div></aside>
+<details class="book-callout book-callout-solution"><summary>Soluzione</summary><div class="book-callout-body">
+<p>Il sistema senza cache ha un tempo medio pari a 100 ns. Il tempo
+medio del sistema con cache deve quindi essere</p>
+<p><span class="math display">
+4 + (1-\rho_\eta) 100 &lt; 100 \rightarrow \rho_\eta &gt; 0.04
+</span></p>
+</div></details>
+<aside class="book-callout book-callout-exercise"><div class="book-callout-title">exercise</div><div class="book-callout-body">
+<p>Nell’esempio precedente, quanto deve essere <span
+class="math inline">\rho_\eta</span> per avere un tempo medio di accesso
+al massimo pari a 5 ns?</p>
+</div></aside>
+<details class="book-callout book-callout-solution"><summary>Soluzione</summary><div class="book-callout-body">
+<p><span class="math display">
+4 + 100 (1-\rho_\eta) \le 5 \rightarrow \rho_\eta \ge 0.99
+</span></p>
+</div></details>
+<h5 data-number="4.2.2.1.2" id="sec-3_arch_mem-7"><span
+class="book-secnum">4.2.2.1.2 </span>Accessi in scrittura</h5>
+<p>Le operazioni in scrittura (store) da parte del processore sono
+gestite in maniera particolare. Da un lato, sottostanno alle stesse
+caratteristiche che abbiamo visto per la lettura, con la differenza che,
+in caso di <code>hit</code>, se la scrittura modificasse solo la cache,
+si avrebbe una <strong>inconsistenza</strong> fra RAM e cache<a
+href="#fn4" class="footnote-ref" id="fnref4"
+role="doc-noteref"><sup>4</sup></a>.</p>
+<p>Per risolvere il problema della consistenza, si ricorre a due
+opzioni:</p>
+<ul>
+<li>il write-through</li>
+<li>il write-back</li>
+</ul>
+<h6 data-number="4.2.2.1.2.1" id="sec-3_arch_mem-8"><span
+class="book-secnum">4.2.2.1.2.1 </span>Il write-through</h6>
+<p>La soluzione più semplice a questo problema è che una scrittura, in
+caso di hit, scrive simultaneamente in RAM e in cache
+(<strong>write-through</strong>). Il write-through induce una scrittura
+alla velocità della RAM, cioè è significativamente lenta. Inoltre, se si
+operano più modifiche successive della stessa parola prima che si renda
+necessario sostituirla, si eseguono altrettante scritture in RAM (le
+prestazioni diminuiscono drasticamente – una scrittura in RAM può
+prendere 100 cicli contro 1 dell’operazione sulla cache).</p>
+<p>Per migliorare le prestazioni si introduce una memoria chiamata
+<strong>write buffer</strong> nella cache che disaccoppia la CPU dalla
+memoria. Il write-buffer è una piccola coda (lista) di elementi coppia
+<code>(indirizzo, dato)</code>. Se vi è almeno un posto libero in questa
+coda, la CPU vi scrive e poi prosegue senza “stallare”. Il controllore
+della cache si occuperà di scrivere tali dati in memoria attraverso
+operazioni di scrittura asincrona; se le scritture sono relativamente
+rare e se il buffer è abbastanza grande (4-8 posizioni), si maschera per
+la CPU la lentezza delle scritture in RAM.</p>
+<h6 data-number="4.2.2.1.2.2" id="sec-3_arch_mem-9"><span
+class="book-secnum">4.2.2.1.2.2 </span>Il write-back</h6>
+<p>Una soluzione alternativa del problema della consistenza è il
+<strong>write-back</strong>. In questo caso, al momento di una scrittura
+si scrive solo in cache. Il blocco modificato viene copiato in RAM solo
+quando deve essere sostituito da un altro blocco. Grazie alla località,
+è probabile che si scriva più volte nello stesso blocco in cache prima
+che questo venga sostituito ma le scritture in RAM sono meno frequenti
+che nel caso precedente. Di solito, si aggiunge un ulteriore bit
+(<code>dirty bit</code>) a ciascun blocco che indica se il blocco è
+stato modificato in scrittura oppure no. Nel primo caso viene copiato in
+memoria in fase di sostituzione, nel secondo viene semplicemente
+scartato.</p>
+<h5 data-number="4.2.2.1.3" id="sec-3_arch_mem-10"><span
+class="book-secnum">4.2.2.1.3 </span>Considerazioni aggiuntive sulle
+prestazioni del processore e della memoria</h5>
+<p>Qualche paragrafo fa abbiamo visto la misura del tempo di accesso
+medio al dato. Quest’ultima è una misura che ci permette di confrontare
+(abbastanza grossolanamente) sistemi caratterizzati da hit rate
+differenti. Purtroppo però non è una metrica comoda per valutare le
+performance di un singolo programma e le opportunità di ottimizzazione
+delle stesse. Infatti, non necessariamente un sistema che ha un tempo
+medio di accesso alto porta ad un basso throughput, poiché un programma
+può fare pochi accessi alla memoria.</p>
+<p>Qui faremo alcune considerazioni per ottenere una visione più
+realistica delle prestazioni massime (e delle loro cause) di un
+programma. Definiamo alcune quantità utili allo scopo, la prima è la
+<em>banda di memoria</em> della DRAM:</p>
+<aside class="book-callout book-callout-definition"><div class="book-callout-title">banda della memoria</div><div class="book-callout-body">
+<p>La memory bandwidth <span class="math inline">W</span> è la quantità
+di byte al secondo trasferibili dalla DRAM. Questo è un numero che
+dipende dall’architettura e dall’interfaccia della memoria verso la
+CPU.</p>
+</div></aside>
+<p>La seconda è l’intensità operativa:</p>
+<aside class="book-callout book-callout-definition"><div class="book-callout-title">intensità operativa</div><div class="book-callout-body">
+<p>L’intensità operativa è il numero di istruzioni totali <span
+class="math inline">c_L</span> eseguite in un programma (sequenza di
+istruzioni <span class="math inline">L</span>) diviso il numero di byte
+trasferiti dalla memoria DRAM nella stessa sequenza <span
+class="math inline">\beta_L</span>:</p>
+<p><span class="math display">
+\iota_L =
+\frac{c_L}{\beta_L}
+</span></p>
+</div></aside>
+<p>Un programma con pochi accessi alla DRAM (ma con molte istruzioni di
+calcolo) è chiamato <strong>compute-bound</strong> (viceversa è chiamato
+<strong>memory-bound</strong>) ed è caratterizzato da una grande
+(viceversa piccola) <strong>intensità operativa</strong>.</p>
+<p>In generale, programmi memory-bound avranno un throughput (<span
+class="math inline">\bar{\tau}_L</span>) limitato dalla banda di memoria
+<span class="math inline">W</span>. Questo sarà tanto più limitato
+quanto più il programma è memory-bound. Tuttavia, al di sopra di una
+certa intensità (il cosiddetto <em>ridge point</em>), il programma non
+sarà più limitato dalle prestazioni della memoria, ma dall’efficienza
+del calcolo puro (frequenza). Apportare determinate modifiche al
+programma può avere senso a seconda dell’intensità del programma stesso.
+Ad esempio, cercare di rimuovere gli stalli dovuti a conflitti di
+controllo e dati (ad esempio riordinando le istruzioni) ha senso se il
+programma è compute bound, meno se è memory bound perché è probabile che
+vi scontrerete prima con i limiti della memoria, come mostrato da questo
+tipo di grafico (chiamato <em>roofline</em>; nella figura gli assi sono
+in <em>flops</em>, cioè contano le operazioni in virgola mobile al posto
+delle istruzioni):</p>
+<p><img src="assets/cropped-le_arch_caches_images-page-37.ee2f62f0.svg"
+id="fig-cropped-le-arch-caches-images-page-37" loading="lazy" /></p>
+<p>In un modello del genere per migliorare l’intensità del programma si
+può tentare di operare su un miglior uso della cache da parte dello
+stesso, tentando di ridurre i miss<a href="#fn5" class="footnote-ref"
+id="fnref5" role="doc-noteref"><sup>5</sup></a>. Per processori di tipo
+x86 <a
+href="https://software.intel.com/content/www/br/pt/develop/articles/memory-level-roofline-model-with-advisor.html">esistono
+tool che permettono di analizzare</a> le performance dei programmi da
+questo punto di vista.</p>
+<h5 data-number="4.2.2.1.4" id="sec-3_arch_mem-11"><span
+class="book-secnum">4.2.2.1.4 </span>Configurazioni</h5>
+<p>Nel seguito assumeremo che le dimensioni delle memorie e dei blocchi
+di cache siano sempre uguali a potenze del 2. Come vedremo, questo
+permette di passare abbastanza velocemente dalla posizione di un blocco
+in memoria centrale ad uno in cache semplicemente scomponendo in maniera
+diversa l’indirizzo considerato.</p>
+<h6 data-number="4.2.2.1.4.1" id="sec-3_arch_mem-12"><span
+class="book-secnum">4.2.2.1.4.1 </span>La cache <em>direct
+mapped</em></h6>
+<p>In una cache direct mapped, ciascuno dei blocchi in memoria centrale
+è mappato su uno ed uno solo blocco nella cache. Dato l’indice
+<code>ix</code> del blocco in memoria, l’indice <code>ixc</code> del
+blocco in cache ad esso associato è la parte bassa della codifica
+binaria di <code>ix</code>.</p>
+<p><img
+src="assets/1eb55986e2da68c812906861c211632c9dee10b25c93f93601887b03a94039a9.bdc2ddea.svg"
+loading="lazy" /></p>
+<p>Facciamo l’esempio di un sistema equipaggiato da una memoria centrale
+di 4GiB, con una cache di 8 blocchi, ciascuno di 16 byte. Supponiamo di
+considerare la richiesta di lettura di un byte da parte del processore
+(ad esempio durante una istruzione <code>lb</code>) verso la RAM
+all’indirizzo <code>0x3A</code> e che questa richiesta sia intercettata
+dalla cache.</p>
+<p>Tale indirizzo viene scomposto dalla cache in due parti</p>
+<ul>
+<li>byte offset (<code>bo</code>): identificatore del byte nel
+blocco</li>
+<li>block index (<code>ix</code>): indice del blocco nella memoria
+RAM</li>
+</ul>
+<p><img src="assets/cache-dm-address.78429155.svg"
+id="fig-cache-dm-address" loading="lazy" /></p>
+<p>Come dicevamo, in una cache direct mapped, ogni blocco della RAM può
+essere trasferito (“piazzato” o “mappato” sono sinonimi spesso usati)
+esattamente in una e una sola posizione della cache (politica di
+<em>placement</em>). Dato che la RAM è più grande della cache, ne segue
+che molti diversi blocchi della RAM potranno trasferirsi sullo stesso
+blocco della cache (ovviamente in momenti separati). Una volta scomposto
+l’indirizzo come sopra, la cache deve capire</p>
+<ul>
+<li>quale è l’indice <code>ixc</code> del blocco nella cache
+corrispondente a quello richiesto</li>
+<li>se il blocco presente a quell’indice è proprio quello richiesto o
+uno degli altri che possono essere mappati su di esso</li>
+</ul>
+<p>Per far questo, l’indice <code>ix</code> viene scomposto in due
+parti:</p>
+<ul>
+<li>i <span class="math inline">q</span> bit meno significativi di
+<code>ix</code> sono proprio l’indice <code>ixc</code> (<span
+class="math inline">q = log_2\{\textrm{n. blocchi cache}\}</span>).</li>
+<li>i rimanenti bit di <code>ix</code> sono chiamati <code>tag</code> e
+servono per distinguere fra i blocchi mappabili nello stesso
+<code>ixc</code>.</li>
+</ul>
+<p>Se la cache ha, ad esempio, solo 8 blocchi, l’indice <code>ixc</code>
+nella cache è di 3 bit quindi per l’indirizzo <code>0x3A</code> avremo
+che:</p>
+<p><img src="assets/cache-dm-ix-tag.c7523965.svg"
+id="fig-cache-dm-ix-tag" loading="lazy" /></p>
+<p>Una volta calcolato <code>ixc</code> e <code>tag</code>, la cache
+controlla che il blocco interno in posizione <code>ixc</code> abbia
+effettivamente un tag pari a <code>tag</code> e sia <em>valido.</em> Se
+lo ha, allora può risolvere la richiesta leggendo il byte in posizione
+<code>[bo]</code> (e quindi si ha un <em>hit</em>). Altrimenti si ha un
+miss da risolvere leggendo il blocco necessario dalla RAM e
+sostituendolo nella posizione <code>ixc</code>.</p>
+<p><img src="assets/cropped-le_arch_caches_images-page-23.d7176e96.svg"
+id="fig-cropped-le-arch-caches-images-page-23" loading="lazy" /></p>
+<aside class="book-callout book-callout-exercise"><div class="book-callout-title">exercise</div><div class="book-callout-body">
+<p>Si assuma di avere una memoria centrale da 4GiB e una cache direct
+mapped da 1KiB con parole di 32 bit e blocchi da 32 byte. Si calcoli la
+dimensione di <code>bo</code>, <code>ixc</code> e <code>tag</code> e si
+disegni la scomposizione degli indirizzi.</p>
+</div></aside>
+<details class="book-callout book-callout-solution"><summary>Soluzione</summary><div class="book-callout-body">
+<ul>
+<li>blocchi da 32 byte: 5 bit di indirizzo per identificare il singolo
+byte;</li>
+<li>cache di 32 blocchi (1KiB/32 byte): 5 bit di indice
+(<code>ixc</code>) per identificare il blocco in cache;</li>
+<li>22 bit di etichetta = 32–5–5.</li>
+</ul>
+<p><img src="assets/cache-dm-ix-tag-ex.3d3a56af.svg"
+id="fig-cache-dm-ix-tag-ex" loading="lazy" /></p>
+</div></details>
+<h6 data-number="4.2.2.1.4.2" id="sec-3_arch_mem-13"><span
+class="book-secnum">4.2.2.1.4.2 </span>La cache direct mapped - esempio
+di funzionamento</h6>
+<p>Vediamo ora un esempio di simulazione di cache. Si consideri un
+sistema con le seguenti dimensioni:</p>
+<p><img src="assets/ex0-badge.2615c207.svg" id="fig-ex0-badge"
+loading="lazy" /></p>
+<p>La cache ha 4 blocchi di memoria, come indicati in figura, e riceve
+una sequenza di richieste in lettura mostrata sulla sinistra. Lo stato
+iniziale della cache è tale che solo 2 blocchi sono validi (bit V) e per
+ciascuno di essi sono indicati il tag (T) e l’indice in decimale del
+blocco di memoria ivi memorizzato (M); i valori T e M mostrati per i
+blocchi invalidi (V = ×) non sono significativi.</p>
+<p><img src="assets/ex0-blank-trace.608313c0.svg"
+id="fig-ex0-blank-trace" style="width: min(100%, 100%);"
+loading="lazy" /></p>
+<p>Le dimensioni dei campi degli indirizzi sono le seguenti:</p>
+<p><img src="assets/ex0-cache-data.3021b7a5.svg" id="fig-ex0-cache-data"
+loading="lazy" /></p>
+<p>Simulando la politica di sostituzione sopra descritta otteniamo la
+seguente traccia che indica se vi è un hit o miss e l’azione effettuata
+per ogni indirizzo (con effetto sul blocco della cache).</p>
+<p><img src="assets/ex0-complete-trace.402c88a4.svg"
+id="fig-ex0-complete-trace" loading="lazy" /></p>
+<h6 data-number="4.2.2.1.4.3" id="sec-3_arch_mem-14"><span
+class="book-secnum">4.2.2.1.4.3 </span>La cache totalmente
+associativa</h6>
+<p>Considerando la cache direct mapped, notiamo che essa sfrutta bene il
+principio di località spaziale<a href="#fn6" class="footnote-ref"
+id="fnref6" role="doc-noteref"><sup>6</sup></a> ma male quello di
+località temporale – al momento della sostituzione non si verifica da
+quanto tempo un blocco si trovi in cache e quindi quanto sia probabile
+che si tenti in breve tempo di accedere nuovamente a un blocco che è
+stato appena sostituito! Una soluzione che sfrutta anche il principio di
+località temporale è quella della cache totalmente associativa.</p>
+<p>In una cache totalmente associativa con <span
+class="math inline">N</span> blocchi, un blocco della memoria può essere
+memorizzato in uno qualsiasi di questi <span
+class="math inline">N</span> (non esiste più il vincolo che l’indice
+debba essere uguale).</p>
+<p><img
+src="assets/2752fe69847a4aa8f63844e4e0f488dc0db2953bb90914eaa8d4698329e57a21.918f1bca.svg"
+loading="lazy" /></p>
+<p>Di fatto, il tag è grande quanto l’intero indirizzo di un blocco in
+memoria primaria e la ricerca dell’informazione avviene confrontando in
+parallelo l’indirizzo cercato con tutti i tag.</p>
+<p>Al momento in cui si deve sostituire un blocco in cache,
+trasferendone uno dalla memoria di livello inferiore, occorre una
+politica di sostituzione. Per garantire la località temporale si può
+sostituire il blocco di cache meno recentemente usato (<strong>politica
+LRU – least recently used</strong>):</p>
+<aside class="book-callout book-callout-remark"><div class="book-callout-title">remark</div><div class="book-callout-body">
+<p>Ad ogni blocco <span class="math inline">b</span> della cache si
+associa un contatore che viene inizializzato al valore massimo ogni
+volta che si accede al blocco <span class="math inline">b</span> e
+diminuito di uno ogni volta che si accede ad un blocco <span
+class="math inline">c \neq b</span>: il candidato per la sostituzione è
+il blocco il cui contatore ha valore minimo.</p>
+</div></aside>
+<p>Tuttavia questo metodo è costoso e si preferisce adottare strategie
+più semplici (si veda ad esempio <a
+href="https://en.wikipedia.org/wiki/Cache_replacement_policies">questo
+link</a>) fra cui la scelta casuale.</p>
+<p>In pratica, la soluzione totalmente associativa non viene usata per
+cache di dimensioni ragionevolmente ampie (dalle decine di migliaia di
+byte in su) a causa del costo elevato in termini circuitali e di consumo
+di potenza (il tag è lungo, la circuiteria di confronto sull’intera
+etichetta per ogni blocco occupa molta area, la ricerca parallela su
+tutti i blocchi a ogni accesso consuma molta potenza).</p>
+<h6 data-number="4.2.2.1.4.4" id="sec-3_arch_mem-15"><span
+class="book-secnum">4.2.2.1.4.4 </span>La cache associativa ad <span
+class="math inline">n</span> vie</h6>
+<p>La cache associativa ad <span class="math inline">n</span> vie è un
+compromesso fra quella direct mapped e quella totalmente
+associativa.</p>
+<p>In una cache associativa ad <span class="math inline">n</span> vie un
+blocco della memoria può essere mappato in un qualsiasi blocco
+all’interno di un <em>insieme</em> di dimensione <span
+class="math inline">n</span>. Il meccanismo funziona come la cache
+direct mapped, ove l’indice del blocco nella cache a questo punto viene
+interpretato come indice dell’insieme.</p>
+<p><img
+src="assets/596c2d10f7425105675b339253f9b56481224842965b81e091a7a7f709b2f87a.3c6c6f4a.svg"
+loading="lazy" /></p>
+<p>Supponiamo che <span class="math inline">n=2</span> e che la cache
+abbia in totale 8 blocchi, vi saranno quindi 4 insiemi da 2 e quindi
+l’indice del blocco potrà andare da 0 a 3<a href="#fn7"
+class="footnote-ref" id="fnref7" role="doc-noteref"><sup>7</sup></a>. Il
+tag ricavato dall’indirizzo viene confrontato contemporaneamente con
+quelli dei due blocchi dell’insieme considerato. In pratica è come se
+avessimo due cache a indirizzamento diretto (di dimensione dimezzata)
+affiancate e le usassimo insieme.</p>
+<h6 data-number="4.2.2.1.4.5" id="sec-3_arch_mem-16"><span
+class="book-secnum">4.2.2.1.4.5 </span>Prestazioni dei vari tipi di
+cache</h6>
+<p>Consideriamo questa sequenza di indirizzi e una cache direct mapped
+con la seguente configurazione (molto piccola, giusto per fare un
+esempio):</p>
+<p><img src="assets/ex-nosa-badge.6bcc5c81.svg" id="fig-ex-nosa-badge"
+loading="lazy" /></p>
+<p><img src="assets/ex-nosa-cache-data.f36a34df.svg"
+id="fig-ex-nosa-cache-data" loading="lazy" /></p>
+<p><img src="assets/ex-nosa-complete-trace.0c925bc8.svg"
+id="fig-ex-nosa-complete-trace" style="width: min(100%, 100%);"
+loading="lazy" /></p>
+<p>Confrontiamo il comportamento della stessa sequenza su una cache con
+le stesse dimensioni ma associativa a 2 vie (blocco indicato da numero
+insieme e lettera associata all’elemento dell’insieme):</p>
+<p><img src="assets/ex-sa-complete-trace.6d71daeb.svg"
+id="fig-ex-sa-complete-trace" style="width: min(100%, 100%);"
+loading="lazy" /></p>
+<p>E una cache con le stesse dimensioni ma totalmente associativa
+(blocco indicato da numero insieme e lettera associata all’elemento
+dell’insieme):</p>
+<p><img src="assets/ex-ca-complete-trace.6122cb5c.svg"
+id="fig-ex-ca-complete-trace" style="width: min(100%, 100%);"
+loading="lazy" /></p>
+<p>Si può notare che, per la stessa sequenza, la cache direct mapped
+ottiene 0 hit, quella associativa a 2 vie ottiene 1 hit e quella
+totalmente associativa ne ottiene 2.</p>
+<h6 data-number="4.2.2.1.4.6" id="sec-3_arch_mem-17"><span
+class="book-secnum">4.2.2.1.4.6 </span>Riassunto delle configurazioni
+possibili di una cache:</h6>
+<table>
+<thead>
+<tr>
+<th>tecnica</th>
+<th>cache ind. diretto</th>
+<th>cache compl. assoc.</th>
+<th><span class="math inline">n</span> vie</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>mapping blocco</td>
+<td>univoco</td>
+<td>qualunque</td>
+<td>qualunque in un insieme</td>
+</tr>
+<tr>
+<td>identificazione blocco</td>
+<td>per indice e etichetta</td>
+<td>per etichetta</td>
+<td>per insieme ed etichetta</td>
+</tr>
+<tr>
+<td>sostituzione</td>
+<td>univoca</td>
+<td>casuale/LRU</td>
+<td>casuale/LRU</td>
+</tr>
+</tbody>
+</table>
+<h4 data-number="4.2.2.2" id="sec-3_arch_mem-18"><span
+class="book-secnum">4.2.2.2 </span>Compromessi</h4>
+<h5 data-number="4.2.2.2.1" id="sec-3_arch_mem-19"><span
+class="book-secnum">4.2.2.2.1 </span>Sulle dimensioni</h5>
+<p>In generale, con blocchi più grandi si sfrutta meglio la località
+spaziale ma, a parità di dimensioni, se il blocco cresce troppo il
+numero dei blocchi diminuisce eccessivamente – aumenta la probabilità di
+dover sostituire un blocco in cache per trasferirvi l’informazione
+necessaria.</p>
+<p>Inoltre blocchi troppo grandi aumentano il costo di un miss – aumenta
+la penalità del trasferimento dal livello inferiore, il cui tempo è la
+somma del tempo dovuto al trasferimento della prima parola e di quello
+dovuto al resto del trasferimento (si deve tener conto della dimensione
+del bus fra la RAM e la cache!) Sperimentalmente dimensioni utili del
+blocco per ottenere miss rate accettabili sono da 16 a 128 byte (= da 4
+a 32 parole);</p>
+<h5 data-number="4.2.2.2.2" id="sec-3_arch_mem-20"><span
+class="book-secnum">4.2.2.2.2 </span>Sulla organizzazione</h5>
+<p>La struttura a pipeline della CPU può richiedere la lettura di una
+istruzione contemporaneamente alla lettura o scrittura di un dato:
+quindi conviene introdurre cache separate per istruzioni e dati (split
+cache). La cache istruzioni funziona solo in lettura, la cache dati
+funziona in lettura e in scrittura; le due cache funzionano in modo
+indipendente e di fatto si raddoppia la larghezza di banda della
+memoria.</p>
+<p>Un altro modo di ottimizzare l’organizzazione della cache è quello di
+usare una cache di II (III e così via) livello per tamponare il miss
+penalty.</p>
+<aside class="book-callout book-callout-example"><div class="book-callout-title">Esempio di sistema reale</div><div class="book-callout-body">
+<p>Nel 2022 un multiprocessore AMD Ryzen 9 Pro 3900 possedeva 12
+processori ciascuno con 32KiB di cache istruzioni associativa a 8 vie e
+32KiB di cache dati, sempre a 8 vie ed entrambe di primo livello;
+ciascun processore inoltre possiede una cache di secondo livello di
+512KiB a 8 vie. Vi è poi una cache di terzo livello di 64MiB complessivi
+a 16 vie, divisa in quattro porzioni da 16MiB, ciascuna condivisa dai 3
+processori dello stesso core complex (CCX).</p>
+</div></aside>
+<section id="footnotes" class="footnotes footnotes-end-of-document"
+role="doc-endnotes">
+<hr />
+<ol>
+<li id="fn1"><p>Di fatto, viene sfruttata la lettura di una intera
+pagina associata ad una riga. Il burst può arrivare fino a 8 parole.<a
+href="#fnref1" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn2"><p>La tecnologia di una SRAM è differente dalla DRAM poiché
+al posto delle capacità si usano delle porte logiche in retroazione. Non
+c’è bisogno di cicli di refresh.<a href="#fnref2" class="footnote-back"
+role="doc-backlink">↩︎</a></p></li>
+<li id="fn3"><p>1GiB di DRAM può costare delle decine di euro, 1 GiB di
+SRAM può costare nell’ordine delle migliaia di euro poiché ciascun bit
+ha bisogno di più transistor per essere memorizzato.<a href="#fnref3"
+class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn4"><p>Allo stesso indirizzo sono associati due valori diversi
+dell’informazione contenuta.<a href="#fnref4" class="footnote-back"
+role="doc-backlink">↩︎</a></p></li>
+<li id="fn5"><p>Meno miss significa meno dati transitanti attraverso
+l’interfaccia verso la DRAM e quindi più intensità.<a href="#fnref5"
+class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn6"><p>Proprio per il fatto che mantiene blocchi di dati
+adiacenti.<a href="#fnref6" class="footnote-back"
+role="doc-backlink">↩︎</a></p></li>
+<li id="fn7"><p>A differenza di una direct mapped che nella stessa
+configurazione avrebbe 3 bit di indice.<a href="#fnref7"
+class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+</ol>
+</section>
