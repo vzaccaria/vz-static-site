@@ -2676,15 +2676,19 @@ dd {
   color: var(--ds-colors-fg2);
 }
 
-.course-book__sections .course-book__level-2 {
-  padding-left: 0.8rem;
-  font-size: 0.8rem;
+/* Without numbers, indentation shows the hierarchy; wrapped titles hang under their first line. */
+.course-book__sections li > a {
+  padding-left: 0.9rem;
+  text-indent: -0.9rem;
 }
 
-.course-book__sections span {
-  margin-right: 0.35rem;
-  font-family: var(--ds-fonts-mono), ui-monospace, monospace;
-  font-size: 0.75rem;
+.course-book__sections .course-book__level-1 {
+  margin-left: 0.9rem;
+}
+
+.course-book__sections .course-book__level-2 {
+  margin-left: 2.1rem;
+  font-size: 0.8rem;
 }
 
 .course-book__body {
@@ -2725,11 +2729,6 @@ dd {
 .course-book__body h4 { font-size: var(--ds-sizes-print-lg); }
 .course-book__body h5,
 .course-book__body h6 { font-size: var(--ds-sizes-print-md); }
-
-.book-secnum {
-  color: var(--ds-colors-fg3);
-  font-weight: 400;
-}
 
 .course-book__body img {
   max-width: 100%;

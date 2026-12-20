@@ -39,11 +39,13 @@ const ENTITIES: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"'
 
 // Pandoc wraps long lines, also between a tag name and its attributes.
 const MATH_RE = /<span\s+class="math (inline|display)">([\s\S]*?)<\/span>/g;
+// Online pages carry no section numbers: heading prefixes and the "(§2.2.3)" after section links.
+const SECTION_NUMBER_RE = /<span\s+class="book-secnum">[^<]*<\/span>|\s*\(§<a\s+href="[^"]*">[^<]*<\/a>\)/g;
 // Links to chapter pages (`<id>.html#target`) written by mdbook for chapters outside the build.
 const CHAPTER_LINK_RE = /<a\s+href="([^"#/]+)\.html(#[^"]*)?"([^>]*)>([\s\S]*?)<\/a>/g;
 
 /**
- * Site HTML of a chapter fragment: math rendered with KaTeX at build time,
+ * Site HTML of a chapter fragment: section numbers removed, math rendered with KaTeX at build time,
  * links to published chapters pointing to their pages, links to unpublished
  * chapters (exercises) reduced to their text, figures under the book assets.
  */
@@ -51,6 +53,7 @@ export function renderCourseBookHtml(fragment: string, record: CourseManifestRec
   const published = new Set(book.chapters.map(({ id }) => id));
   const assets = withBasePath(`${record.href}dispense/assets/`);
   return fragment
+    .replace(SECTION_NUMBER_RE, "")
     .replace(MATH_RE, (_m, mode, tex) =>
       katex.renderToString(tex.replace(/&(amp|lt|gt|quot|#39);/g, (_e: string, name: string) => ENTITIES[name]), {
         displayMode: mode === "display",

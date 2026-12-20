@@ -68,10 +68,7 @@ const next = book.chapters[index + 1];
                         <ol class="course-book__sections">
                           {sections.map((heading) => (
                             <li class={`course-book__level-${heading.level - topLevel + 1}`}>
-                              <a href={`#${heading.id}`}>
-                                {heading.number && <span>{heading.number}</span>}
-                                {heading.text}
-                              </a>
+                              <a href={`#${heading.id}`}>{heading.text}</a>
                             </li>
                           ))}
                         </ol>
