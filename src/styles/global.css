@@ -2758,10 +2758,12 @@ dd {
 .course-book__body h5,
 .course-book__body h6 { font-size: var(--ds-sizes-print-md); }
 
+/* Figures are sized for the printed page: enlarge them a little on screen, never past the column. */
 .course-book__body img {
-  max-width: 100%;
+  zoom: 1.2;
+  max-width: calc(100% / 1.2);
   height: auto;
-  margin: 1.2rem auto;
+  margin: 1rem auto;
 }
 
 .course-book__body figure {
@@ -2783,6 +2785,13 @@ dd {
   overflow-x: auto;
   background: var(--ds-colors-bg_code);
   padding: 0.8rem 1rem;
+  font-size: 0.85rem;
+  line-height: 1.45;
+}
+
+/* Shiki sets the theme background inline; keep the site's code background. */
+.course-book__body pre.shiki {
+  background-color: var(--ds-colors-bg_code) !important;
 }
 
 .course-book__body .katex-display {

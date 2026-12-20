@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import katex from "katex";
+import { createHighlighter } from "shiki";
 import type { CourseManifestRecord } from "./course-manifests";
 import { withBasePath } from "./site";
 
@@ -36,6 +37,12 @@ export function courseBookParts(book: CourseBook) {
 }
 
 const ENTITIES: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', "#39": "'" };
+const ENTITY_RE = /&(amp|lt|gt|quot|#39);/g;
+
+// Code blocks arrive unhighlighted (`<pre class="lang"><code>`); the notes' `asm` is RISC-V.
+const CODE_LANGUAGES: Record<string, string> = { asm: "riscv", c: "c", cpp: "cpp" };
+const CODE_RE = /<pre\s+class="([\w-]+)"><code>([\s\S]*?)<\/code><\/pre>/g;
+const highlighter = createHighlighter({ themes: ["github-light"], langs: [...new Set(Object.values(CODE_LANGUAGES))] });
 
 // Pandoc wraps long lines, also between a tag name and its attributes.
 const MATH_RE = /<span\s+class="math (inline|display)">([\s\S]*?)<\/span>/g;
@@ -45,20 +52,22 @@ const SECTION_NUMBER_RE = /<span\s+class="book-secnum">[^<]*<\/span>|\s*\(§<a\s
 const CHAPTER_LINK_RE = /<a\s+href="([^"#/]+)\.html(#[^"]*)?"([^>]*)>([\s\S]*?)<\/a>/g;
 
 /**
- * Site HTML of a chapter fragment: section numbers removed, math rendered with KaTeX at build time,
- * links to published chapters pointing to their pages, links to unpublished
- * chapters (exercises) reduced to their text, figures under the book assets.
+ * Site HTML of a chapter fragment: section numbers removed, math rendered with KaTeX
+ * and code highlighted with Shiki at build time, links to published chapters
+ * pointing to their pages, links to unpublished chapters (exercises) reduced to
+ * their text, figures under the book assets.
  */
-export function renderCourseBookHtml(fragment: string, record: CourseManifestRecord, book: CourseBook) {
+export async function renderCourseBookHtml(fragment: string, record: CourseManifestRecord, book: CourseBook) {
   const published = new Set(book.chapters.map(({ id }) => id));
   const assets = withBasePath(`${record.href}dispense/assets/`);
+  const shiki = await highlighter;
+  const decode = (text: string) => text.replace(ENTITY_RE, (_e, name: string) => ENTITIES[name]);
   return fragment
     .replace(SECTION_NUMBER_RE, "")
+    .replace(CODE_RE, (whole, lang: string, code: string) =>
+      CODE_LANGUAGES[lang] ? shiki.codeToHtml(decode(code), { lang: CODE_LANGUAGES[lang], theme: "github-light" }) : whole)
     .replace(MATH_RE, (_m, mode, tex) =>
-      katex.renderToString(tex.replace(/&(amp|lt|gt|quot|#39);/g, (_e: string, name: string) => ENTITIES[name]), {
-        displayMode: mode === "display",
-        throwOnError: false,
-      }))
+      katex.renderToString(decode(tex), { displayMode: mode === "display", throwOnError: false }))
     .replace(CHAPTER_LINK_RE, (_m, id, hash = "", attrs, text) =>
       published.has(id) ? `<a href="${withBasePath(courseBookHref(record, id))}${hash}"${attrs}>${text}</a>` : text)
     .replace(/src="assets\//g, `src="${assets}`);
@@ -74,5 +83,5 @@ export async function loadCourseBookPage(
     readFile(path.join(dir, `${chapter}.html`), "utf8"),
     readFile(path.join(dir, `${chapter}.json`), "utf8"),
   ]);
-  return { headings: JSON.parse(toc).headings, html: renderCourseBookHtml(fragment, record, book) };
+  return { headings: JSON.parse(toc).headings, html: await renderCourseBookHtml(fragment, record, book) };
 }
