@@ -57,6 +57,7 @@ export type CourseEvent = {
   people: string[];
   artifacts: string[];
   external_links: string[];
+  book_chapters?: string[];
 };
 
 export type CourseManifest = {
@@ -170,9 +171,11 @@ function checkReferences(manifest: CourseManifest, issues: string[]) {
     );
   });
 
+  const bookChapters = new Set(manifest.book?.chapters ?? []);
   manifest.schedule.events.forEach((event, index) => {
     check(event.people, people, `schedule.events[${index}].people`);
     check(event.artifacts, artifacts, `schedule.events[${index}].artifacts`);
+    check(event.book_chapters ?? [], bookChapters, `schedule.events[${index}].book_chapters`);
     check(
       event.external_links,
       externalLinks,

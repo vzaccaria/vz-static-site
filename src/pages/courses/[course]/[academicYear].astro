@@ -50,9 +50,13 @@ const announcements = [...manifest.announcements].sort(
   (left, right) =>
     Date.parse(right.published_at) - Date.parse(left.published_at),
 );
-const schedule = buildCourseSchedule(manifest);
-const resourceGroups = resolveCourseResourceGroups(manifest);
 const book = await loadCourseBook(record);
+const bookTitles = new Map(book?.chapters.map(({ id, title }) => [id, title]));
+const schedule = buildCourseSchedule(manifest, (id) => ({
+  title: `${book!.title} — ${bookTitles.get(id)}`,
+  href: withBasePath(courseBookHref(record, id)),
+}));
+const resourceGroups = resolveCourseResourceGroups(manifest);
 const announcementDate = new Intl.DateTimeFormat(manifest.site.locale, {
   day: "numeric",
   month: "short",

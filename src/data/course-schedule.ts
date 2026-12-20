@@ -67,7 +67,14 @@ export function driveDownloadHref(href: string) {
     : href;
 }
 
-export function buildCourseSchedule(manifest: CourseManifest): CourseSchedule {
+/**
+ * `bookChapter` resolves an event's `book_chapters` to the online notes page
+ * (title, href); those links are shown as notes materials, after the artifacts.
+ */
+export function buildCourseSchedule(
+  manifest: CourseManifest,
+  bookChapter?: (id: string) => { title: string; href: string },
+): CourseSchedule {
   const { locale, timezone: timeZone } = manifest.site;
   const labels = courseLabels(locale);
   const weekdayName = new Intl.DateTimeFormat(locale, { weekday: "short", timeZone });
@@ -155,6 +162,11 @@ export function buildCourseSchedule(manifest: CourseManifest): CourseSchedule {
       ...event.external_links.map((id) => {
         const link = links.get(id)!;
         return { id, title: link.title, href: link.href, materialHref: link.href, download: false };
+      }),
+      // The manifest validator only accepts book_chapters listed in its book.
+      ...(event.book_chapters ?? []).map((id) => {
+        const { title, href } = bookChapter!(id);
+        return { id: `notes-book-${id}`, title, href, materialHref: href, download: false };
       }),
     ];
     const materials = MATERIAL_KINDS.flatMap(({ prefix, kind }) => {
