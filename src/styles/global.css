@@ -2664,6 +2664,16 @@ dd {
   text-decoration: none;
 }
 
+/* Chapters sit under their part heading; wrapped titles hang under their first line. */
+.course-book__toc section > ol {
+  padding-left: 0.9rem !important;
+}
+
+.course-book__toc section > ol > li > a {
+  padding-left: 0.9rem;
+  text-indent: -0.9rem;
+}
+
 .course-book__toc a[aria-current="page"] {
   color: var(--ds-colors-accent);
   font-weight: var(--ds-weight-bold);
