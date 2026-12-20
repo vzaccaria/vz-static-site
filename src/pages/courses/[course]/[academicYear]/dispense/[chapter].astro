@@ -34,6 +34,7 @@ const page = await loadCourseBookPage(record, book, chapter.id);
 const sectionHeadings = page.headings.filter((heading) => !heading.id.startsWith("part-"));
 const topLevel = Math.min(...sectionHeadings.map((heading) => heading.level));
 const sections = sectionHeadings.filter((heading) => heading.level <= topLevel + 1);
+const partLabels = manifest.book?.part_labels ?? {};
 const previous = book.chapters[index - 1];
 const next = book.chapters[index + 1];
 ---
@@ -54,7 +55,7 @@ const next = book.chapters[index + 1];
           {
             courseBookParts(book).map((part) => (
               <section>
-                {part.title && <h2>{part.title}</h2>}
+                {part.title && <h2>{partLabels[part.title] ?? part.title}</h2>}
                 <ol>
                   {part.chapters.map((item) => (
                     <li>
@@ -89,7 +90,7 @@ const next = book.chapters[index + 1];
 
     <article class="course-book__body">
       <header class="course-book__header">
-        <p class="eyebrow">{book.title} · {chapter.part ?? manifest.site.short_title}</p>
+        <p class="eyebrow">{book.title} · {chapter.part ? (partLabels[chapter.part] ?? chapter.part) : manifest.site.short_title}</p>
         <h1>{chapter.title}</h1>
       </header>
       <Fragment set:html={page.html} />

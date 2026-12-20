@@ -2647,9 +2647,27 @@ dd {
 }
 
 .course-book__toc h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
   margin: 1rem 0 0.35rem;
   color: var(--ds-colors-fg2);
   font-weight: var(--ds-weight-bold);
+}
+
+/* Part headings as a mini ruler: ── RETI LOGICHE ────── */
+.course-book__toc h2::before,
+.course-book__toc h2::after {
+  content: "";
+  border-top: var(--ds-border_width-bw1) solid var(--ds-colors-border_soft);
+}
+
+.course-book__toc h2::before {
+  flex: 0 0 0.6rem;
+}
+
+.course-book__toc h2::after {
+  flex: 1;
 }
 
 .course-book__toc ol {

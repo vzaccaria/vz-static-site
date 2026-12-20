@@ -90,6 +90,7 @@ export type CourseManifest = {
   book?: {
     title: string;
     chapters: string[];
+    part_labels?: Record<string, string>;
   };
 };
 
