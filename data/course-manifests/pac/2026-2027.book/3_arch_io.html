@@ -40,7 +40,8 @@ comando arrivi direttamente alla periferica.</p>
 IO</em> e prevede che ogni periferica possieda dei registri,
 indirizzabili come celle di memoria dal processore, attraverso i quali è
 possibile produrre azioni specifiche della periferica (come stampare un
-carattere a video, ecc.)[^3_arch_io–1]. La collezione dei registri
+carattere a video, ecc.)<a href="#fn1" class="footnote-ref" id="fnref1"
+role="doc-noteref"><sup>1</sup></a>. La collezione dei registri
 associati alla periferica è chiamata <strong>porta di accesso</strong>
 oppure <strong>porta di I/O</strong>. Le tipologie di registri sono le
 seguenti:</p>
@@ -133,8 +134,9 @@ attraverso lo scambio di messaggi cadenzati nel tempo. In generale,
 affinché una conversazione (transazione) possa procedere senza intoppi
 (ovvero sia <em>valida</em>), è necessario che le due entità condividano
 e rispettino delle regole che riguardano chi, quando e quanto può
-parlare sul bus stesso[^3_arch_io–2]. L’insieme di queste regole va
-sotto il nome di <em>protocollo di comunicazione</em>. Le regole di
+parlare sul bus stesso<a href="#fn2" class="footnote-ref" id="fnref2"
+role="doc-noteref"><sup>2</sup></a>. L’insieme di queste regole va sotto
+il nome di <em>protocollo di comunicazione</em>. Le regole di
 comunicazione di un protocollo dipendono dalle caratteristiche del bus
 che può essere <em>sincrono</em> o <em>asincrono</em>:</p>
 <h4 data-number="4.5.0.1" id="sec-3_arch_io-4"><span
@@ -349,3 +351,16 @@ fa uso di una periferica dovremo programmare i registri della periferica
 specificando dove e quanti dati leggere/scrivere da/verso la memoria e
 attendere, in maniera asincrona (ovvero anche facendo altro), il termine
 dell’operazione che è segnalato da un interrupt.</p>
+<section id="footnotes" class="footnotes footnotes-end-of-document"
+role="doc-endnotes">
+<hr />
+<ol>
+<li id="fn1"><p>Ad esempio, leggere dall’indirizzo <code>0xff00</code>
+nel GameBoy originale produceva una maschera di bit che rappresentava
+l’insieme di pulsanti premuti in un particolare istante.<a
+href="#fnref1" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn2"><p>Come nella vita, prima di parlare bisogna aspettare che
+chi sta parlando finisca di farlo.<a href="#fnref2"
+class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+</ol>
+</section>

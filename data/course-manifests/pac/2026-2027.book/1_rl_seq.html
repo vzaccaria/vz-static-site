@@ -70,8 +70,9 @@ tecnologia. Ad esempio, quando <span class="math inline">R=0</span> e
 class="math inline">S</span> in un istante <span
 class="math inline">a</span> provoca un cambiamento su <span
 class="math inline">Q</span> solo dopo <span class="math inline">\Delta
-t</span>, come si può vedere da questo <em>diagramma
-temporale[^1_rl_seq–1]</em>:</p>
+t</span>, come si può vedere da questo <em>diagramma temporale<a
+href="#fn1" class="footnote-ref" id="fnref1"
+role="doc-noteref"><sup>1</sup></a></em>:</p>
 <p><img src="assets/wave-sr.999a24e7.svg" id="fig-wave-sr"
 style="height: min(100%, 3cm);" loading="lazy" /></p>
 <p>Per un bistabile SR, potremo descrivere la legge che lega <span
@@ -258,7 +259,8 @@ style="height: min(100%, 3cm);" loading="lazy" /></p>
 class="math inline">AB</span> è ancora zero mentre <span
 class="math inline">C</span> è già a 1.</p>
 <p>Tutto ciò provoca una variazione temporanea del valore stabile di
-<span class="math inline">S</span> [^1_rl_seq–2] che purtroppo induce
+<span class="math inline">S</span> <a href="#fn2" class="footnote-ref"
+id="fnref2" role="doc-noteref"><sup>2</sup></a> che purtroppo induce
 anche quella del valore di <span class="math inline">Q</span> in uscita
 dimostrando che il circuito non funziona come dovrebbe. Per risolvere
 questo problema è necessario fare in modo che gli ingressi <span
@@ -738,3 +740,22 @@ quando è 1 inverte il valore dello stato corrente:</p>
 </tr>
 </tbody>
 </table>
+<section id="footnotes" class="footnotes footnotes-end-of-document"
+role="doc-endnotes">
+<hr />
+<ol>
+<li id="fn1"><p>Sistema di assi cartesiani, con in ascissa il tempo (in
+istanti discreti), in ordinata i vari segnali i cui valori logici si
+succedono al trascorrere del tempo.<a href="#fnref1"
+class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn2"><p>La variazione di un segnale altrimenti stabile è
+chiamata in gergo “hazard statico” e necessariamente è caratterizzata da
+un numero pari di possibili transizioni, poiché alla fine il segnale
+deve tornare ad avere il valore iniziale. Gli hazard dinamici
+caratterizzano segnali che già per loro natura variano da 0 a 1 o
+viceversa. In questo caso, se oltre la variazione ammessa si aggiungono
+un numero pari di transizioni spurie allora queste sono chiamate hazard
+dinamici.<a href="#fnref2" class="footnote-back"
+role="doc-backlink">↩︎</a></p></li>
+</ol>
+</section>
