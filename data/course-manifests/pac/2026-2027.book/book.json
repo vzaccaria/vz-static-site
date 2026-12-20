@@ -23,7 +23,7 @@
     },
     {
       "id": "2_isa_block",
-      "title": "Conversione di programmi C in assembly RISC-V",
+      "title": "Conversione del C in assembly RISC-V",
       "part": "Principi di conversione dei programmi in linguaggio macchina"
     },
     {

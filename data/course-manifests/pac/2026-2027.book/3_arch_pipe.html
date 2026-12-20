@@ -1,8 +1,6 @@
 <h1 data-number="4" id="part-4"><span class="book-secnum">Parte 4 ·
 </span>Principi di architettura di un processore e sistemi
 operativi</h1>
-<h2 data-number="4.1" id="sec-3_arch_pipe-1"><span
-class="book-secnum">4.1 </span>Progetto del processore</h2>
 <p>Il processore RISC-V è un’architettura RISC (Reduced Instruction Set
 Computer) ovvero esegue soltanto istruzioni semplici in un ciclo base
 ridotto. È una cosiddetta architettura LOAD/STORE: gli operandi dell’ALU
@@ -12,16 +10,15 @@ CPU e non possono provenire direttamente dalla memoria.</p>
 il processore con pochi blocchi base e che esistono tecniche di
 ottimizzazione (come il <em>pipelining</em> per velocizzare
 l’esecuzione).</p>
-<h3 data-number="4.1.1" id="sec-3_arch_pipe-2"><span
-class="book-secnum">4.1.1 </span>Fasi di esecuzione delle
-istruzioni</h3>
+<h2 data-number="4.1" id="sec-3_arch_pipe-1"><span
+class="book-secnum">4.1 </span>Fasi di esecuzione delle istruzioni</h2>
 <p>In generale, il processore esegue l’istruzione contenuta alla cella
 di memoria puntata dal program counter (PC). L’esecuzione di
 un’istruzione influenza il valore del program counter corrente
 incrementandolo o cambiandolo. Al termine dell’esecuzione il ciclo si
 ripete, a partire dal nuovo valore del program counter.</p>
-<h4 data-number="4.1.1.1" id="sec-3_arch_pipe-3"><span
-class="book-secnum">4.1.1.1 </span>Istruzioni di tipo R</h4>
+<h3 data-number="4.1.1" id="sec-3_arch_pipe-2"><span
+class="book-secnum">4.1.1 </span>Istruzioni di tipo R</h3>
 <p>Se consideriamo che il PC punti ad una istruzione di tipo R, dato il
 suo formato di codifica a 32 bit:</p>
 <p><img src="assets/riscv-instf-ri-rtype.fb75b781.svg"
@@ -40,8 +37,8 @@ registri sorgente codificati nei campi <code>rs1</code> ed
 <li>Scrittura del risultato nel registro indirizzato da
 <code>rd</code>.</li>
 </ol>
-<h4 data-number="4.1.1.2" id="sec-3_arch_pipe-4"><span
-class="book-secnum">4.1.1.2 </span>Istruzioni di tipo I</h4>
+<h3 data-number="4.1.2" id="sec-3_arch_pipe-3"><span
+class="book-secnum">4.1.2 </span>Istruzioni di tipo I</h3>
 <p>Se consideriamo invece una istruzione di tipo I come quelle di
 caricamento da memoria in registro (<code>ld</code>):</p>
 <p><img src="assets/riscv-instf-load.0f3626fe.svg"
@@ -61,8 +58,8 @@ determinata tramite <code>func3</code></li>
 <li>Scrittura del risultato nel registro indirizzato da
 <code>rd</code>.</li>
 </ol>
-<h4 data-number="4.1.1.3" id="sec-3_arch_pipe-5"><span
-class="book-secnum">4.1.1.3 </span>Istruzioni di tipo S</h4>
+<h3 data-number="4.1.3" id="sec-3_arch_pipe-4"><span
+class="book-secnum">4.1.3 </span>Istruzioni di tipo S</h3>
 <p>Alla stessa stregua, per una istruzione di tipo S:</p>
 <p><img src="assets/riscv-instf-store.89e04102.svg"
 id="fig-riscv-instf-store-2" loading="lazy" /></p>
@@ -81,8 +78,8 @@ con <code>imm</code> (con estensione di segno a 64 bit)</li>
 appena calcolato, considerando le dimensioni specificate in
 <code>func3</code>.</li>
 </ol>
-<h4 data-number="4.1.1.4" id="sec-3_arch_pipe-6"><span
-class="book-secnum">4.1.1.4 </span>Istruzioni di tipo SB</h4>
+<h3 data-number="4.1.4" id="sec-3_arch_pipe-5"><span
+class="book-secnum">4.1.4 </span>Istruzioni di tipo SB</h3>
 <p>Per finire per una istruzione di salto di tipo SB:</p>
 <p><img src="assets/riscv-instf-sb.e0eb1f60.svg"
 id="fig-riscv-instf-sb-3" loading="lazy" /></p>
@@ -102,9 +99,9 @@ counter.</li>
 <code>rs1-rs2</code> e della funzionalità dell’istruzione
 (<code>func3</code>).</li>
 </ol>
-<h4 data-number="4.1.1.5" id="sec-3_arch_pipe-7"><span
-class="book-secnum">4.1.1.5 </span>Aspetti comuni dell’esecuzione di
-istruzioni</h4>
+<h3 data-number="4.1.5" id="sec-3_arch_pipe-6"><span
+class="book-secnum">4.1.5 </span>Aspetti comuni dell’esecuzione di
+istruzioni</h3>
 <p>Per ogni tipo di istruzione i primi 2 passi da eseguire sono
 identici:</p>
 <ol type="1">
@@ -142,9 +139,9 @@ registro sorgente</li>
 <li>Le istruzioni di salto condizionato possono cambiare l’indirizzo
 dell’istruzione successiva in base al risultato del confronto.</li>
 </ul>
-<h3 data-number="4.1.2" id="sec-3_arch_pipe-8"><span
-class="book-secnum">4.1.2 </span>Progetto controllore/datapath (singolo
-ciclo)</h3>
+<h2 data-number="4.2" id="sec-3_arch_pipe-7"><span
+class="book-secnum">4.2 </span>Progetto controllore/datapath (singolo
+ciclo)</h2>
 <p>Nel progetto di sistemi digitali di grande complessità (e la CPU è
 uno di questi) è preferibile scomporre il sistema in due blocchi
 principali interagenti, ovvero il datapath e l’unità di controllo:</p>
@@ -162,8 +159,8 @@ chiamati <strong>controllori</strong>.</p></li>
 blocchi attivare sulla base dell’istruzione corrente<a href="#fn1"
 class="footnote-ref" id="fnref1"
 role="doc-noteref"><sup>1</sup></a>.</p>
-<h4 data-number="4.1.2.1" id="sec-3_arch_pipe-9"><span
-class="book-secnum">4.1.2.1 </span>Datapath</h4>
+<h3 data-number="4.2.1" id="sec-3_arch_pipe-8"><span
+class="book-secnum">4.2.1 </span>Datapath</h3>
 <p>L’unità di elaborazione (datapath) del processore RISC-V è a grandi
 linee strutturata secondo le azioni descritte nella sezione
 precedente:</p>
@@ -239,9 +236,9 @@ segue:</p>
 </tbody>
 </table>
 <p>Si veda successivamente per l’implementazione.</p>
-<h5 data-number="4.1.2.1.1" id="sec-3_arch_pipe-10"><span
-class="book-secnum">4.1.2.1.1 </span>Interazione fra i blocchi del
-datapath</h5>
+<h4 data-number="4.2.1.1" id="sec-3_arch_pipe-9"><span
+class="book-secnum">4.2.1.1 </span>Interazione fra i blocchi del
+datapath</h4>
 <p>Analizziamo ora come i blocchi del datapath interagiscono per portare
 a termine l’esecuzione di un’istruzione. La prima fase, ovvero la fase
 di fetch coinvolge i seguenti blocchi:</p>
@@ -286,8 +283,8 @@ loading="lazy" /></p>
 <p><img
 src="assets/c653003cfc3d72087aa78f3db062e06fed694e2a98f617171c3e947357de1ebd.623ce322.svg"
 loading="lazy" /></p>
-<h4 data-number="4.1.2.2" id="sec-3_arch_pipe-11"><span
-class="book-secnum">4.1.2.2 </span>Controllore</h4>
+<h3 data-number="4.2.2" id="sec-3_arch_pipe-10"><span
+class="book-secnum">4.2.2 </span>Controllore</h3>
 <p>Come si è visto, il controllore è quell’unità che decide quando e
 quali blocchi attivare (attraverso gli opportuni segnali di controllo) a
 seconda delle istruzioni da eseguire. Ad esempio, una istruzione
@@ -460,8 +457,8 @@ loading="lazy" /></p>
 <p><img
 src="assets/fcf2084350cd1d061a137834383d5116a67c3591f9b841372bbfd3faa488cc96.dea192c2.svg"
 loading="lazy" /></p>
-<h4 data-number="4.1.2.3" id="sec-3_arch_pipe-12"><span
-class="book-secnum">4.1.2.3 </span>Temporizzazione</h4>
+<h3 data-number="4.2.3" id="sec-3_arch_pipe-11"><span
+class="book-secnum">4.2.3 </span>Temporizzazione</h3>
 <p>Consideriamo una implementazione a singolo ciclo che esegue una
 istruzione di load. Si ipotizza che il program counter dell’istruzione
 da eseguire sia disponibile sul fronte di discesa del clock (0). Una
@@ -483,8 +480,8 @@ impedisce che si possano realizzare architetture singolo ciclo con un
 alto numero di istruzioni al secondo. Vedremo che è possibile
 ottimizzare queste architetture attraverso il concetto di
 pipelining.</p>
-<h4 data-number="4.1.2.4" id="sec-3_arch_pipe-13"><span
-class="book-secnum">4.1.2.4 </span>Implementazione interna ALU</h4>
+<h3 data-number="4.2.4" id="sec-3_arch_pipe-12"><span
+class="book-secnum">4.2.4 </span>Implementazione interna ALU</h3>
 <p>In questa sezione analizzeremo la composizione interna del blocco
 ALU:</p>
 <p><img
@@ -510,12 +507,12 @@ ciascuna ALU1:</li>
 </ul>
 <p>In particolare, il segnale <code>Bn</code> è simile al segnale <span
 class="math inline">b_{neg}</span> visto nella sezione <a
-href="1_rl_fc.html#sec-1_rl_fc-31">Sommatore di numeri in codifica in
-complemento a due</a> (§<a
-href="1_rl_fc.html#sec-1_rl_fc-31">2.1.6.3</a>) ovvero permette di
-calcolare l’opposto <span class="math inline">-b</span> per poter
-effettuare anche sottrazioni. Il segnale <code>sel</code> permette
-invece di scegliere quale risultato produrre in uscita.</p>
+href="1_rl_fc.html#sec-1_rl_fc-30">Sommatore di numeri in codifica in
+complemento a due</a> (§<a href="1_rl_fc.html#sec-1_rl_fc-30">2.6.3</a>)
+ovvero permette di calcolare l’opposto <span
+class="math inline">-b</span> per poter effettuare anche sottrazioni. Il
+segnale <code>sel</code> permette invece di scegliere quale risultato
+produrre in uscita.</p>
 <table>
 <thead>
 <tr>
@@ -572,9 +569,9 @@ class="math inline">=-2^{63}</span> e <code>B</code><span
 class="math inline">=1</span> si otterrebbe <code>0x0</code>); un’ALU
 completa usa come <code>L</code> lo XOR fra <code>Set63</code> e il bit
 di overflow.</p>
-<h4 data-number="4.1.2.5" id="sec-3_arch_pipe-14"><span
-class="book-secnum">4.1.2.5 </span>Implementazione interna register
-file</h4>
+<h3 data-number="4.2.5" id="sec-3_arch_pipe-13"><span
+class="book-secnum">4.2.5 </span>Implementazione interna register
+file</h3>
 <p>Il register file è simile a ciò che è stato presentato nella parte
 dei circuiti sequenziali, con la particolarità di avere due porte di
 lettura invece che una:</p>
@@ -598,14 +595,14 @@ un certo intervallo di tempo, nel ciclo successivo. Si noti che è
 possibile leggere, allo stesso momento, il valore del registro
 correntemente in scrittura. Il valore letto sarà ovviamente quello
 precedente alla scrittura.</p>
-<h3 data-number="4.1.3" id="sec-3_arch_pipe-15"><span
-class="book-secnum">4.1.3 </span>Progetto controllore/datapath
-(multi-ciclo pipelined)</h3>
+<h2 data-number="4.3" id="sec-3_arch_pipe-14"><span
+class="book-secnum">4.3 </span>Progetto controllore/datapath
+(multi-ciclo pipelined)</h2>
 <p>Il <strong>pipelining</strong> è una tecnica per migliorare le
 prestazioni basata sulla sovrapposizione dell’esecuzione di più
 istruzioni appartenenti ad un flusso di esecuzione sequenziale.</p>
-<h4 data-number="4.1.3.1" id="sec-3_arch_pipe-16"><span
-class="book-secnum">4.1.3.1 </span>Idea alla base del pipelining</h4>
+<h3 data-number="4.3.1" id="sec-3_arch_pipe-15"><span
+class="book-secnum">4.3.1 </span>Idea alla base del pipelining</h3>
 <p>Nel diagramma temporale esposto nella sezione temporizzazione:</p>
 <p><img src="assets/mipsarch-monocycle-wave.e513c60b.svg"
 id="fig-pipe-mipsarch-monocycle-wave" style="width: min(100%, 100%);"
@@ -665,8 +662,8 @@ pipelining è pari al numero di stadi di pipeline. In linea teorica
 quindi, una CPU pipeline a 5 stadi è 5 volte più veloce della stessa CPU
 senza pipeline, in termini di completamento di una istruzione rispetto
 alla successiva.</p>
-<h4 data-number="4.1.3.2" id="sec-3_arch_pipe-17"><span
-class="book-secnum">4.1.3.2 </span>Uso delle risorse</h4>
+<h3 data-number="4.3.2" id="sec-3_arch_pipe-16"><span
+class="book-secnum">4.3.2 </span>Uso delle risorse</h3>
 <p>Può risultare utile evidenziare le risorse effettivamente usate da
 ciascuno stadio di esecuzione dell’istruzione. Questo è importante per
 identificare eventuali conflitti su risorse come il register file che
@@ -706,8 +703,8 @@ id="fig-mipsarch-multicycle-wave-rf" style="width: min(100%, 70%);"
 loading="lazy" /></p>
 <p>come vedremo, non sempre sarà possibile risolvere in maniera ottimale
 tali conflitti sulle risorse.</p>
-<h4 data-number="4.1.3.3" id="sec-3_arch_pipe-18"><span
-class="book-secnum">4.1.3.3 </span>I conflitti</h4>
+<h3 data-number="4.3.3" id="sec-3_arch_pipe-17"><span
+class="book-secnum">4.3.3 </span>I conflitti</h3>
 <p>L’esempio visto sopra è un esempio di <strong>conflitto
 strutturale</strong>, ovvero è un tentativo di usare la stessa risorsa
 da parte di diverse istruzioni in modi diversi nello stesso intervallo
@@ -722,8 +719,8 @@ controllo</strong> quando vi è un tentativo di prendere una decisione
 sulla prossima istruzione da eseguire prima che la condizione sia
 valutata (il caso dei salti). Nei prossimi paragrafi affronteremo tali
 tipi di conflitti.</p>
-<h5 data-number="4.1.3.3.1" id="sec-3_arch_pipe-19"><span
-class="book-secnum">4.1.3.3.1 </span>Il conflitto sui dati</h5>
+<h4 data-number="4.3.3.1" id="sec-3_arch_pipe-18"><span
+class="book-secnum">4.3.3.1 </span>Il conflitto sui dati</h4>
 <p>Si ha una <strong>dipendenza di dato</strong> (data dependence) tra
 due istruzioni consecutive ma non necessariamente adiacenti <span
 class="math inline">i_1, \ldots i_2</span> se <span
@@ -743,8 +740,8 @@ soddisfacibile e quindi diventa un <strong>conflitto sui
 dati</strong>:</p>
 <p><img src="assets/expipe3-pipe-hazards-complete.40e6b626.svg"
 id="fig-expipe3-pipe-hazards-complete" loading="lazy" /></p>
-<h5 data-number="4.1.3.3.2" id="sec-3_arch_pipe-20"><span
-class="book-secnum">4.1.3.3.2 </span>Il conflitto sul controllo</h5>
+<h4 data-number="4.3.3.2" id="sec-3_arch_pipe-19"><span
+class="book-secnum">4.3.3.2 </span>Il conflitto sul controllo</h4>
 <p>Per alimentare la pipeline si deve prelevare un’istruzione ad ogni
 ciclo di clock, però la decisione relativa al salto condizionato non
 viene presa fino allo stadio M. Questo ritardo nel determinare
@@ -753,16 +750,15 @@ o conflitto di salto condizionato. Questi conflitti sono statisticamente
 meno frequenti dei conflitti sui dati.</p>
 <p><img src="assets/expipe4-pipe-hazards-complete.5b6b5800.svg"
 id="fig-expipe4-pipe-hazards-complete" loading="lazy" /></p>
-<h4 data-number="4.1.3.4" id="sec-3_arch_pipe-21"><span
-class="book-secnum">4.1.3.4 </span>Soluzioni ai conflitti sui dati</h4>
+<h3 data-number="4.3.4" id="sec-3_arch_pipe-20"><span
+class="book-secnum">4.3.4 </span>Soluzioni ai conflitti sui dati</h3>
 <p>Le soluzioni al conflitto sui dati sono molteplici e se ne possono
 impiegare diverse nello stesso momento. Riprendiamo il problema iniziale
 del conflitto di dati fra due istruzioni <code>sub</code>:</p>
 <p><img src="assets/expipe3-pipe-hazards-complete.40e6b626.svg"
 id="fig-expipe3-pipe-hazards-complete-2" loading="lazy" /></p>
-<h5 data-number="4.1.3.4.1" id="sec-3_arch_pipe-22"><span
-class="book-secnum">4.1.3.4.1 </span>La tecnica degli stalli
-hardware</h5>
+<h4 data-number="4.3.4.1" id="sec-3_arch_pipe-21"><span
+class="book-secnum">4.3.4.1 </span>La tecnica degli stalli hardware</h4>
 <p>È possibile risolvere il problema modificando i circuiti di controllo
 della CPU e fermando la seconda istruzione nello stadio D, dopo che è
 stata letta, fintanto che la prima non ha scritto nel register file.
@@ -789,9 +785,9 @@ id="fig-expipe6-pipe-sim-complete" loading="lazy" /></p>
 all’altra (<em>back-to-back</em>):</p>
 <p><img src="assets/expipe7-pipe-sim-complete.e719cb21.svg"
 id="fig-expipe7-pipe-sim-complete" loading="lazy" /></p>
-<h5 data-number="4.1.3.4.2" id="sec-3_arch_pipe-23"><span
-class="book-secnum">4.1.3.4.2 </span>La tecnica delle <code>nop</code>
-software</h5>
+<h4 data-number="4.3.4.2" id="sec-3_arch_pipe-22"><span
+class="book-secnum">4.3.4.2 </span>La tecnica delle <code>nop</code>
+software</h4>
 <p>Vi è un equivalente software alla tecnica degli stalli hardware che
 consiste nell’inserire (da parte del compilatore) delle istruzioni ‘nop’
 (no operation) fra quelle che hanno dipendenza:</p>
@@ -826,9 +822,9 @@ sub x3, x1, x2
 ...
 lw x16, 100(x18)
 lw x17, 200(x19)</code></pre>
-<h5 data-number="4.1.3.4.3" id="sec-3_arch_pipe-24"><span
-class="book-secnum">4.1.3.4.3 </span>La tecnica della propagazione
-(forwarding)</h5>
+<h4 data-number="4.3.4.3" id="sec-3_arch_pipe-23"><span
+class="book-secnum">4.3.4.3 </span>La tecnica della propagazione
+(forwarding)</h4>
 <p>Riprendiamo l’esempio iniziale del conflitto sui dati per fare alcune
 considerazioni:</p>
 <p><img src="assets/expipe3-pipe-hazards-complete.40e6b626.svg"
@@ -878,8 +874,8 @@ sequenza di istruzioni <code>lw,sw</code>:</p>
 <p><img src="assets/expipe10-pipe-hazards-complete.4ac5cc3e.svg"
 id="fig-expipe10-pipe-hazards-complete" loading="lazy" /></p>
 <p>In questo caso nessun ciclo deve essere speso in stallo.</p>
-<h6 data-number="4.1.3.4.3.1" id="sec-3_arch_pipe-25"><span
-class="book-secnum">4.1.3.4.3.1 </span>Unità di controllo</h6>
+<h5 data-number="4.3.4.3.1" id="sec-3_arch_pipe-24"><span
+class="book-secnum">4.3.4.3.1 </span>Unità di controllo</h5>
 <p>Dal punto di vista implementativo, esiste una unità di controllo
 aggiuntiva (di forwarding) che date le istruzioni correntemente in
 esecuzione nella pipeline (stato della <strong>pipeline</strong>)
@@ -893,9 +889,9 @@ loading="lazy" /></p>
 stesso registro (ad esempio nella sequenza <code>add x2, x1, x3</code>,
 <code>sub x2, x2, x4</code>, <code>add x5, x2, x6</code>) allora la
 forwarding unit prenderà quello più recente ovvero E/M.</p>
-<h4 data-number="4.1.3.5" id="sec-3_arch_pipe-26"><span
-class="book-secnum">4.1.3.5 </span>Soluzioni ai conflitti sul
-controllo</h4>
+<h3 data-number="4.3.5" id="sec-3_arch_pipe-25"><span
+class="book-secnum">4.3.5 </span>Soluzioni ai conflitti sul
+controllo</h3>
 <p>Riprendiamo l’architettura pipelined:</p>
 <p><img
 src="assets/d3d2ae7d42ba03abbacdcab19178b3a3fdc189ee8c048fab67e472f2a5a68200.8f853623.svg"
@@ -958,9 +954,8 @@ branch, soffriremmo comunque di un ritardo fra la preparazione di
 <code>x2</code> e la lettura dello stesso dalla <code>beq</code>:</p>
 <p><img src="assets/expipe13-pipe-sim-complete.1e013f8a.svg"
 id="fig-expipe13-pipe-sim-complete" loading="lazy" /></p>
-<h3 data-number="4.1.4" id="sec-3_arch_pipe-27"><span
-class="book-secnum">4.1.4 </span>Criteri di misura delle
-prestazioni</h3>
+<h2 data-number="4.4" id="sec-3_arch_pipe-26"><span
+class="book-secnum">4.4 </span>Criteri di misura delle prestazioni</h2>
 <p>Le considerazioni precedenti riguardanti gli stalli portano a
 definire alcune metriche per misurare le prestazioni di un’architettura
 pipeline; la prima è la <em>latenza</em>:</p>

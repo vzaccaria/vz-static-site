@@ -1,13 +1,10 @@
 <h1 data-number="3" id="part-3"><span class="book-secnum">Parte 3 ·
 </span>Principi di conversione dei programmi in linguaggio macchina</h1>
-<h3 data-number="3.3.5" id="sec-2_isa_fun-1"><span
-class="book-secnum">3.3.5 </span>Conversione di funzioni C</h3>
 <p>Per capire come tradurre una funzione (o sottoprogramma) in assembly,
 è necessario capire qual è il modello (o convenzione) di chiamata a
 sottoprogramma utilizzato dal RISC-V.</p>
-<h4 data-number="3.3.5.1" id="sec-2_isa_fun-2"><span
-class="book-secnum">3.3.5.1 </span>Il modello di chiamata a
-funzione</h4>
+<h2 data-number="3.7" id="sec-2_isa_fun-1"><span class="book-secnum">3.7
+</span>Il modello di chiamata a funzione</h2>
 <p>Per introdurre i termini usati di seguito consideriamo, come esempio,
 il seguente programma:</p>
 <pre class="c"><code>void g() {
@@ -415,8 +412,8 @@ fortunati, i registri <code>s*</code> funzionano esattamente così!</p>
   addi sp,sp,16
   jr ra</code></pre>
 </div></aside>
-<h4 data-number="3.3.5.2" id="sec-2_isa_fun-3"><span
-class="book-secnum">3.3.5.2 </span>Passaggio di parametri complessi</h4>
+<h2 data-number="3.8" id="sec-2_isa_fun-2"><span class="book-secnum">3.8
+</span>Passaggio di parametri complessi</h2>
 <p>Nel caso in cui alcuni dei parametri della funzione siano delle
 <code>struct</code> (gli array puri vengono passati per indirizzo) il
 modello di chiamata si complica. In linea di principio un vero

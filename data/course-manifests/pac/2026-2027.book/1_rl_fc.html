@@ -77,18 +77,15 @@ risorse condivise (macchine a stati):</p>
 src="assets/b9216fed4a1b321712320db9b08ae4ab4baccd5b31ab5399d784d9af715b0a6d.2c095fdc.svg"
 loading="lazy" /></p>
 <h2 data-number="2.1" id="sec-1_rl_fc-1"><span class="book-secnum">2.1
-</span>Funzioni combinatorie</h2>
-<h3 data-number="2.1.1" id="sec-1_rl_fc-2"><span
-class="book-secnum">2.1.1 </span>Introduzione</h3>
+</span>Introduzione</h2>
 <p>In questa parte analizzeremo le modalità con cui:</p>
 <ul>
 <li>esprimere una funzione logica combinatoria</li>
 <li>valutare il costo di implementazione della stessa</li>
 <li>minimizzare tale costo attraverso algoritmi consolidati</li>
 </ul>
-<h3 data-number="2.1.2" id="sec-1_rl_fc-3"><span
-class="book-secnum">2.1.2 </span>Rappresentazione di funzioni
-combinatorie</h3>
+<h2 data-number="2.2" id="sec-1_rl_fc-2"><span class="book-secnum">2.2
+</span>Rappresentazione di funzioni combinatorie</h2>
 <p>La rappresentazione della stessa funzione combinatoria può variare a
 seconda di ciò a cui siamo interessati. La rappresentazione tabellare dà
 una visione dettagliata del comportamento della funzione per ciascun
@@ -96,8 +93,8 @@ input, mentre quella funzionale e a rete logica danno informazioni sulla
 struttura dell’implementazione. Da ultima, la rappresentazione algebrica
 è più comoda delle altre per operazioni di minimizzazione (della quale
 si parlerà nel dettaglio più avanti).</p>
-<h4 data-number="2.1.2.1" id="sec-1_rl_fc-4"><span
-class="book-secnum">2.1.2.1 </span>Rappresentazione tabellare</h4>
+<h3 data-number="2.2.1" id="sec-1_rl_fc-3"><span
+class="book-secnum">2.2.1 </span>Rappresentazione tabellare</h3>
 <p>Anche detta ‘tabella della verità’, questa rappresentazione elenca
 tutte le combinazioni dei valori di ingresso e il corrispondente valore
 della funzione.</p>
@@ -453,8 +450,8 @@ class="math inline">\mathbb{B}^{2} \rightarrow
 </table>
 <p>dove abbiamo usato una colonna differente per ciascuna uscita della
 funzione.</p>
-<h4 data-number="2.1.2.2" id="sec-1_rl_fc-5"><span
-class="book-secnum">2.1.2.2 </span>Rappresentazione funzionale</h4>
+<h3 data-number="2.2.2" id="sec-1_rl_fc-4"><span
+class="book-secnum">2.2.2 </span>Rappresentazione funzionale</h3>
 <p>Per creare funzioni arbitrariamente complesse si compongono le
 funzioni elementari sfruttando la <em>composizione matematica di
 funzioni</em><a href="#fn4" class="footnote-ref" id="fnref4"
@@ -712,8 +709,8 @@ class="math inline">\color{gray}{\text{AND}(a,\text{NOT}(b))}</span></th>
 </table>
 </div></details>
 </div></aside>
-<h4 data-number="2.1.2.3" id="sec-1_rl_fc-6"><span
-class="book-secnum">2.1.2.3 </span>Rappresentazione algebrica</h4>
+<h3 data-number="2.2.3" id="sec-1_rl_fc-5"><span
+class="book-secnum">2.2.3 </span>Rappresentazione algebrica</h3>
 <p>Si può notare come la notazione puramente funzionale adottata risulti
 verbosa e che anche la tabella della verità, a meno di avere poche
 variabili in ingresso, sia uno strumento poco efficace.</p>
@@ -963,9 +960,8 @@ operatore <strong>universale</strong>.</p>
 <p>Dimostrare che anche l’operatore <span
 class="math inline">\text{NOR}</span> è universale.</p>
 </div></aside>
-<h4 data-number="2.1.2.4" id="sec-1_rl_fc-7"><span
-class="book-secnum">2.1.2.4 </span>Rappresentazione come rete
-logica</h4>
+<h3 data-number="2.2.4" id="sec-1_rl_fc-6"><span
+class="book-secnum">2.2.4 </span>Rappresentazione come rete logica</h3>
 <p>L’ultimo tipo di rappresentazione che vedremo è quello a <em>rete
 logica</em>. È un formato grafico (invece che matematico) che ricalca
 l’implementazione (circuito elettronico) che realizza tale funzione; in
@@ -1032,9 +1028,9 @@ sugli archi). Infine, le uscite della funzione sono i segnali designati
 come suoi risultati: spesso sono uscite di porte non collegate ad altre
 porte, ma un’uscita può anche alimentare altre porte o coincidere
 direttamente con un ingresso.</p>
-<h5 data-number="2.1.2.4.1" id="sec-1_rl_fc-8"><span
-class="book-secnum">2.1.2.4.1 </span>Ricavare l’espressione Booleana dal
-diagramma logico</h5>
+<h4 data-number="2.2.4.1" id="sec-1_rl_fc-7"><span
+class="book-secnum">2.2.4.1 </span>Ricavare l’espressione Booleana dal
+diagramma logico</h4>
 <p>Da un diagramma logico, è possibile ricavare la corrispondente
 espressione algebrica Booleana; supponiamo di avere questo diagramma in
 cui sono etichettati i segnali intermedi e in cui usiamo una porta <span
@@ -1055,9 +1051,9 @@ p + \bar{c} + q = \bar{a}b + \bar{c} + c\bar{a}
 </span></p>
 <p>Si noti che, in un dato istante, il valore dell’uscita dipende dal
 valore degli ingressi in quell’istante.</p>
-<h5 data-number="2.1.2.4.2" id="sec-1_rl_fc-9"><span
-class="book-secnum">2.1.2.4.2 </span>Ricavare la tabella della verità
-dal diagramma logico</h5>
+<h4 data-number="2.2.4.2" id="sec-1_rl_fc-8"><span
+class="book-secnum">2.2.4.2 </span>Ricavare la tabella della verità dal
+diagramma logico</h4>
 <p>La tabella di verità di un circuito combinatorio può anche essere
 ricavata per <strong>simulazione</strong> del funzionamento del circuito
 logico stesso.</p>
@@ -1205,9 +1201,8 @@ tabella di verità.</p>
 </table>
 </div></details>
 </div></aside>
-<h3 data-number="2.1.3" id="sec-1_rl_fc-10"><span
-class="book-secnum">2.1.3 </span>Principi di sintesi delle funzioni
-combinatorie</h3>
+<h2 data-number="2.3" id="sec-1_rl_fc-9"><span class="book-secnum">2.3
+</span>Principi di sintesi delle funzioni combinatorie</h2>
 <p>La sintesi di una funzione combinatoria dalla sua tabella di verità
 consiste nel ricavare l’espressione booleana corrispondente e la
 relativa rete logica (il circuito digitale).</p>
@@ -1215,8 +1210,8 @@ relativa rete logica (il circuito digitale).</p>
 più espressioni booleane (e quindi più circuiti) equivalenti, il che
 comporta tipicamente un ulteriore obiettivo per il processo di sintesi,
 ovvero quello di ricavare la <em>soluzione meno costosa</em>.</p>
-<p>Ad esempio, nella sezione <a href="#sec-1_rl_fc-6">Rappresentazione
-algebrica</a> (§<a href="#sec-1_rl_fc-6">2.1.2.3</a>) abbiamo visto che
+<p>Ad esempio, nella sezione <a href="#sec-1_rl_fc-5">Rappresentazione
+algebrica</a> (§<a href="#sec-1_rl_fc-5">2.2.3</a>) abbiamo visto che
 esistono delle uguaglianze fra espressioni dell’algebra Booleana come la
 proprietà distributiva:</p>
 <p><span class="math display">
@@ -1236,9 +1231,9 @@ definire il concetto di costo di una rete logica. Successivamente
 vedremo una procedura guidata, basata su regole dell’algebra Booleana,
 per trovare (“sintetizzare”) la soluzione migliore dal punto di vista
 del costo.</p>
-<h4 data-number="2.1.3.1" id="sec-1_rl_fc-11"><span
-class="book-secnum">2.1.3.1 </span>Costo e prestazioni di una rete
-logica</h4>
+<h3 data-number="2.3.1" id="sec-1_rl_fc-10"><span
+class="book-secnum">2.3.1 </span>Costo e prestazioni di una rete
+logica</h3>
 <p>Il <strong>costo</strong> di una rete logica dipende
 dall’<strong>area di silicio</strong> occupata dalla sua implementazione
 elettronica. Questo dipende dalla libreria di componenti utilizzata per
@@ -1256,9 +1251,9 @@ id="fnref6" role="doc-noteref"><sup>6</sup></a>. A tal fine si lavora in
 termini di stime approssimate di tali quantità chiamate <em>cifre di
 merito</em> che devono essere rapide ma coerenti con i risultati
 attesi.</p>
-<h5 data-number="2.1.3.1.1" id="sec-1_rl_fc-12"><span
-class="book-secnum">2.1.3.1.1 </span>Stime del costo di una rete
-logica</h5>
+<h4 data-number="2.3.1.1" id="sec-1_rl_fc-11"><span
+class="book-secnum">2.3.1.1 </span>Stime del costo di una rete
+logica</h4>
 <p>Trascureremo qui il costo relativo alle connessioni (<em>wiring</em>)
 e considereremo solo il costo relativo alle porte logiche <span
 class="math inline">\text{AND}</span> e <span
@@ -1318,9 +1313,9 @@ class="math inline">ab+ac</span> avremmo</p>
 </tr>
 </tbody>
 </table>
-<h5 data-number="2.1.3.1.2" id="sec-1_rl_fc-13"><span
-class="book-secnum">2.1.3.1.2 </span>Stime del ritardo di una rete
-logica</h5>
+<h4 data-number="2.3.1.2" id="sec-1_rl_fc-12"><span
+class="book-secnum">2.3.1.2 </span>Stime del ritardo di una rete
+logica</h4>
 <p>Nella realizzazione pratica di un circuito, il cambiamento del valore
 di un segnale verso le uscite si propaga con una velocità che
 tipicamente dipende dalle caratteristiche elettriche dei componenti
@@ -1385,8 +1380,8 @@ porte, <span class="math inline">R</span> è <span
 class="math inline">\Delta t*n</span> dove <span
 class="math inline">n</span> è il numero di porte sul cammino
 critico.</p>
-<h4 data-number="2.1.3.2" id="sec-1_rl_fc-14"><span
-class="book-secnum">2.1.3.2 </span>Forme POS e SOP</h4>
+<h3 data-number="2.3.2" id="sec-1_rl_fc-13"><span
+class="book-secnum">2.3.2 </span>Forme POS e SOP</h3>
 <p>Assumiamo che la struttura del circuito sia <em>a due livelli</em>,
 ovvero, il numero di porte attraverso le quali un valore degli ingressi
 si propaga alle uscite può essere al massimo due<a href="#fn7"
@@ -1440,8 +1435,8 @@ prodotti (o somme nel caso di POS) sono <strong>mintermini</strong> (o
 <strong>maxtermini</strong> nel caso di POS).</p>
 <p>Essa è derivata direttamente dall’applicazione ripetuta della
 <em>espansione di Boole</em>.</p>
-<h5 data-number="2.1.3.2.1" id="sec-1_rl_fc-15"><span
-class="book-secnum">2.1.3.2.1 </span>Prima forma canonica</h5>
+<h4 data-number="2.3.2.1" id="sec-1_rl_fc-14"><span
+class="book-secnum">2.3.2.1 </span>Prima forma canonica</h4>
 <p>Prima di definire la prima forma canonica, introduciamo l’espansione
 di Boole. Essa è sempre definita rispetto ad una variabile.</p>
 <aside class="book-callout book-callout-definition"><div class="book-callout-title">Espansione di Boole rispetto ad una variabile</div><div class="book-callout-body">
@@ -1644,8 +1639,8 @@ class="math inline">b</span> non è un mintermine di <span
 class="math inline">f</span> poiché non contiene <span
 class="math inline">a</span>.</p>
 </div></aside>
-<h5 data-number="2.1.3.2.2" id="sec-1_rl_fc-16"><span
-class="book-secnum">2.1.3.2.2 </span>Seconda forma canonica</h5>
+<h4 data-number="2.3.2.2" id="sec-1_rl_fc-15"><span
+class="book-secnum">2.3.2.2 </span>Seconda forma canonica</h4>
 <p>L’espressione della funzione è il prodotto logico di tutti (e soli) i
 termini somma delle variabili di ingresso corrispondenti agli 0 della
 funzione. I termini somma sono chiamati <strong>maxtermini</strong>.</p>
@@ -1886,9 +1881,8 @@ d + abc \bar{d} + abcd
 <p>L’ultima espressione è effettivamente composta tutta da mintermini
 della funzione originaria</p>
 </div></aside>
-<h3 data-number="2.1.4" id="sec-1_rl_fc-17"><span
-class="book-secnum">2.1.4 </span>Minimizzazione con il metodo di
-Karnaugh</h3>
+<h2 data-number="2.4" id="sec-1_rl_fc-16"><span class="book-secnum">2.4
+</span>Minimizzazione con il metodo di Karnaugh</h2>
 <p>In questa sezione, vedremo come ridurre il costo di una (o più)
 funzione(i) booleana(e) espressa(e) in forma di Somma di Prodotti (SOP),
 in generale partendo dalla prima forma canonica. Ci concentreremo su SOP
@@ -1897,8 +1891,8 @@ poiché la POS è duale ed i principi sono gli stessi.</p>
 esposti precedentemente, ipotizzando che il circuito sia implementato su
 due livelli. Il primo metodo è quello di Karnaugh e fornisce una
 soluzione ottima al problema.</p>
-<h4 data-number="2.1.4.1" id="sec-1_rl_fc-18"><span
-class="book-secnum">2.1.4.1 </span>Introduzione al metodo</h4>
+<h3 data-number="2.4.1" id="sec-1_rl_fc-17"><span
+class="book-secnum">2.4.1 </span>Introduzione al metodo</h3>
 <p>Questo metodo si propone di identificare forme minime a due livelli
 applicando la regola di riduzione <em>distributiva + neutro</em>
 (dn)</p>
@@ -2028,8 +2022,8 @@ mintermini a distanza di Hamming unitaria.</p>
 <p>Per far questo bisogna organizzare i dati della funzione in modo tale
 che questi mintermini siano visibili e vicini. Lo scopo della mappa di
 Karnaugh è proprio questo.</p>
-<h4 data-number="2.1.4.2" id="sec-1_rl_fc-19"><span
-class="book-secnum">2.1.4.2 </span>La mappa di Karnaugh</h4>
+<h3 data-number="2.4.2" id="sec-1_rl_fc-18"><span
+class="book-secnum">2.4.2 </span>La mappa di Karnaugh</h3>
 <p>Una mappa di Karnaugh per una funzione <span
 class="math inline">f</span> di <span class="math inline">n</span>
 variabili è una griglia (mappa) con <span class="math inline">2^n</span>
@@ -2175,8 +2169,8 @@ id="fig-kmap-posizione-mintermini-esempio" loading="lazy" /></p>
 un solo bit. Questo accade anche per le configurazioni nelle colonne (e
 righe) ai bordi della matrice.</p>
 </div></aside>
-<h4 data-number="2.1.4.3" id="sec-1_rl_fc-20"><span
-class="book-secnum">2.1.4.3 </span>Implicanti e raggruppamenti</h4>
+<h3 data-number="2.4.3" id="sec-1_rl_fc-19"><span
+class="book-secnum">2.4.3 </span>Implicanti e raggruppamenti</h3>
 <p>A questo punto siamo quasi pronti a sfruttare la mappa per
 minimizzare la funzione; abbiamo bisogno prima di un’altra
 definizione:</p>
@@ -2250,9 +2244,8 @@ primi essenziali</p>
 src="assets/fig-kmap-esempio-implicanti-primi-essenziali.0567bfe2.svg"
 id="fig-kmap-esempio-implicanti-primi-essenziali" loading="lazy" /></p>
 <p>mentre gli altri raggruppamenti sono solamente primi.</p>
-<h4 data-number="2.1.4.4" id="sec-1_rl_fc-21"><span
-class="book-secnum">2.1.4.4 </span>Definizione del metodo di
-Karnaugh</h4>
+<h3 data-number="2.4.4" id="sec-1_rl_fc-20"><span
+class="book-secnum">2.4.4 </span>Definizione del metodo di Karnaugh</h3>
 <aside class="book-callout book-callout-definition"><div class="book-callout-title">copertura</div><div class="book-callout-body">
 <p>Una <strong>copertura</strong> è un sottoinsieme degli implicanti
 identificati tale per cui nessun 1 della funzione rimane scoperto e
@@ -2406,8 +2399,8 @@ f(a,b,c,d) = \bar{a}\bar{b}\bar{d} + \bar{a}b\bar{c} + abd + a\bar{b}c
 <p><img
 src="assets/fig-kmap-definizione-del-metodo-di-karnaugh-3.bf4db00a.svg"
 id="fig-kmap-definizione-del-metodo-di-karnaugh-3" loading="lazy" /></p>
-<h4 data-number="2.1.4.5" id="sec-1_rl_fc-22"><span
-class="book-secnum">2.1.4.5 </span>Condizioni di indifferenza</h4>
+<h3 data-number="2.4.5" id="sec-1_rl_fc-21"><span
+class="book-secnum">2.4.5 </span>Condizioni di indifferenza</h3>
 <p>La specifica di un progetto (la descrizione di quello che si vuole
 progettare) contiene, spesso, delle condizioni di indifferenza
 sull’uscita (denominate anche <em>don’t care set</em> o <span
@@ -2891,8 +2884,8 @@ motivo la forma minima è:</p>
 f(a,b,c,d) = ab + \bar{b}d
 </span></p>
 </div></aside>
-<h3 data-number="2.1.5" id="sec-1_rl_fc-23"><span
-class="book-secnum">2.1.5 </span>Funzioni di uso comune</h3>
+<h2 data-number="2.5" id="sec-1_rl_fc-22"><span class="book-secnum">2.5
+</span>Funzioni di uso comune</h2>
 <p>Come vedremo, un processore programmabile è un circuito logico molto
 complesso. È ragionevole pensare che le funzioni combinatorie usate al
 suo interno siano caratterizzate da centinaia di ingressi e uscite, cosa
@@ -2908,8 +2901,8 @@ class="footnote-ref" id="fnref12" role="doc-noteref"><sup>12</sup></a>.
 In questa parte del corso vedremo alcuni dei blocchi funzionali<a
 href="#fn13" class="footnote-ref" id="fnref13"
 role="doc-noteref"><sup>13</sup></a> più importanti.</p>
-<h4 data-number="2.1.5.1" id="sec-1_rl_fc-24"><span
-class="book-secnum">2.1.5.1 </span>Selettore (Multiplexer)</h4>
+<h3 data-number="2.5.1" id="sec-1_rl_fc-23"><span
+class="book-secnum">2.5.1 </span>Selettore (Multiplexer)</h3>
 <p>In via approssimata, un selettore permette di condividere fra più
 canali di ingresso un solo canale di uscita; esso è importante quando
 esiste una sola risorsa da condividere.</p>
@@ -3207,8 +3200,8 @@ poter prototipare circuiti complessi. Per fare un esempio reale, nel
 conteneva al suo interno più di 1 milione e 300 mila LUT
 configurabili.</p>
 </div></aside>
-<h4 data-number="2.1.5.2" id="sec-1_rl_fc-25"><span
-class="book-secnum">2.1.5.2 </span>Deselettore (Demultiplexer)</h4>
+<h3 data-number="2.5.2" id="sec-1_rl_fc-24"><span
+class="book-secnum">2.5.2 </span>Deselettore (Demultiplexer)</h3>
 <p>Un deselettore (o <em>demultiplexer</em>) a <span
 class="math inline">n</span> ingressi di selezione è una funzione
 multiuscita con due parametri di <span class="math inline">n</span> e
@@ -3320,8 +3313,8 @@ prefissandole con la lettera <span class="math inline">o</span>:</p>
 </tbody>
 </table>
 </div></aside>
-<h4 data-number="2.1.5.3" id="sec-1_rl_fc-26"><span
-class="book-secnum">2.1.5.3 </span>Decoder</h4>
+<h3 data-number="2.5.3" id="sec-1_rl_fc-25"><span
+class="book-secnum">2.5.3 </span>Decoder</h3>
 <p>Un decoder da <span class="math inline">n</span> ingressi a <span
 class="math inline">2^n</span> uscite è una funzione ad un ingresso di
 <span class="math inline">n</span> bit e <span
@@ -3403,8 +3396,8 @@ quell’ingresso (le altre combinazioni di ingresso non si presentano e si
 possono trattare come condizioni di indifferenza); si sintetizzi un
 encoder a 2 bit.</p>
 </div></aside>
-<h4 data-number="2.1.5.4" id="sec-1_rl_fc-27"><span
-class="book-secnum">2.1.5.4 </span>Comparatore</h4>
+<h3 data-number="2.5.4" id="sec-1_rl_fc-26"><span
+class="book-secnum">2.5.4 </span>Comparatore</h3>
 <p>Un comparatore a due operandi <span class="math inline">a</span> e
 <span class="math inline">b</span> di <span class="math inline">k</span>
 bit produce 3 valori binari <span class="math inline">o_0, o_1,
@@ -3591,8 +3584,8 @@ porte XNOR.</p>
 </span></p>
 </div></details>
 </div></aside>
-<h3 data-number="2.1.6" id="sec-1_rl_fc-28"><span
-class="book-secnum">2.1.6 </span>Funzioni aritmetiche</h3>
+<h2 data-number="2.6" id="sec-1_rl_fc-27"><span class="book-secnum">2.6
+</span>Funzioni aritmetiche</h2>
 <p>In questa parte, vedremo come implementare alcuni blocchi per
 effettuare operazioni su numeri in codifica binaria naturale. È
 consigliabile ripassare tale codifica su un qualsiasi libro di testo
@@ -3651,8 +3644,8 @@ sommatore partendo da blocchi che effettuano la somma di operandi ad 1
 bit (proprio come le colonne di cui sopra), estendendo poi il progetto a
 <span class="math inline">k</span> bit sia per numeri in codifica
 binaria naturale che in complemento a 2.</p>
-<h4 data-number="2.1.6.1" id="sec-1_rl_fc-29"><span
-class="book-secnum">2.1.6.1 </span>Half e full adder</h4>
+<h3 data-number="2.6.1" id="sec-1_rl_fc-28"><span
+class="book-secnum">2.6.1 </span>Half e full adder</h3>
 <p>Un half-adder è un circuito che prende 2 bit in ingresso
 (corrispondenti ai due operandi <span class="math inline">a</span> e
 <span class="math inline">b</span> da 1 bit), e produce due bit in
@@ -3776,9 +3769,9 @@ loading="lazy" /></p>
 </tr>
 </tbody>
 </table>
-<h4 data-number="2.1.6.2" id="sec-1_rl_fc-30"><span
-class="book-secnum">2.1.6.2 </span>Sommatore di numeri in codifica
-binaria naturale</h4>
+<h3 data-number="2.6.2" id="sec-1_rl_fc-29"><span
+class="book-secnum">2.6.2 </span>Sommatore di numeri in codifica binaria
+naturale</h3>
 <p>Un sommatore a <span class="math inline">k</span> bit può essere
 costruito da <span class="math inline">k-1</span> full adder e 1 half
 adder. Per <span class="math inline">k=4</span> la struttura è la
@@ -3795,9 +3788,9 @@ class="math inline">b_1</span> e così via. La somma finale effettiva è
 nei bit <span class="math inline">s_3, \ldots s_0</span>. Se il riporto
 finale <span class="math inline">c_{out}</span> è pari ad uno, c’è stato
 un overflow.</p>
-<h4 data-number="2.1.6.3" id="sec-1_rl_fc-31"><span
-class="book-secnum">2.1.6.3 </span>Sommatore di numeri in codifica in
-complemento a due</h4>
+<h3 data-number="2.6.3" id="sec-1_rl_fc-30"><span
+class="book-secnum">2.6.3 </span>Sommatore di numeri in codifica in
+complemento a due</h3>
 <p>In complemento a due, la somma di due numeri è equivalente a quella
 naturale. Tuttavia, con qualche accorgimento, è possibile estendere la
 struttura del sommatore in modo che sia possibile effettuare anche la
@@ -3847,8 +3840,8 @@ di semplice somma e sottrazione. Fra le operazioni comuni, svolte in
 un’architettura di processore, ritroviamo quelle di confronto oppure di
 tipo logico; l’estensione del circuito visto precedentemente per
 supportare queste operazioni è chiamata Unità Aritmetico Logica.</p>
-<h4 data-number="2.1.6.4" id="sec-1_rl_fc-32"><span
-class="book-secnum">2.1.6.4 </span>Unità aritmetico logica (ALU)</h4>
+<h3 data-number="2.6.4" id="sec-1_rl_fc-31"><span
+class="book-secnum">2.6.4 </span>Unità aritmetico logica (ALU)</h3>
 <p>Una unità aritmetico logica è un blocco che riceve due operandi di
 <span class="math inline">k</span> bit <span
 class="math inline">a</span> e <span class="math inline">b</span>, ed un
@@ -3935,8 +3928,8 @@ che è progettata secondo i criteri esposti precedentemente. Come
 anticipazione, possiamo dire che il numero di bit dei suoi operandi è
 64, può eseguire al massimo 16 funzioni, e possiede, fra le altre cose,
 un bit di esito <span class="math inline">Z</span>.</p>
-<h5 data-number="2.1.6.4.1" id="sec-1_rl_fc-33"><span
-class="book-secnum">2.1.6.4.1 </span>Note implementative</h5>
+<h4 data-number="2.6.4.1" id="sec-1_rl_fc-32"><span
+class="book-secnum">2.6.4.1 </span>Note implementative</h4>
 <p>Da un lato, è possibile realizzare tali circuiti aritmetici con i
 classici metodi di sintesi visti fino ad ora, considerando come ingressi
 <span class="math inline">s,a,b</span> e come uscite <span

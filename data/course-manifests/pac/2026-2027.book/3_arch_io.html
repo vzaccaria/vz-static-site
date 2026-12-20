@@ -6,7 +6,7 @@ periferiche di ingresso (e.g., tastiera, mouse, scheda di rete) e uscita
 (stampante, scheda di rete e altro). In questa sezione vedremo le
 nozioni di base per poter comprendere come ciò avviene, sia a livello
 hardware (attraverso il bus) che a livello software (interrupt).</p>
-<h2 data-number="4.3" id="sec-3_arch_io-1"><span class="book-secnum">4.3
+<h2 data-number="4.7" id="sec-3_arch_io-1"><span class="book-secnum">4.7
 </span>Il memory mapped I/O</h2>
 <p>Sappiamo già che la connessione con la memoria principale avviene
 tramite 3 tipi di canali che abbiamo chiamato <strong>bus di
@@ -90,7 +90,7 @@ int uart16550_getchar() {
   return -1;              // altrimenti ritorna -1
 }</code></pre>
 </div></aside>
-<h2 data-number="4.4" id="sec-3_arch_io-2"><span class="book-secnum">4.4
+<h2 data-number="4.8" id="sec-3_arch_io-2"><span class="book-secnum">4.8
 </span>Tipologie di utilizzatori del bus</h2>
 <p>Quando parliamo di bus condiviso, significa che il canale di
 comunicazione fra la CPU e una o più periferiche, compresa la memoria, è
@@ -127,7 +127,7 @@ su RISC-V.</p>
 id="fig-key-cropped-le-arch-caches-images-page-45" loading="lazy" /></p>
 <p><img src="assets/cropped-le_arch_caches_images-page-59.b30a01fb.svg"
 id="fig-cropped-le-arch-caches-images-page-59" loading="lazy" /></p>
-<h2 data-number="4.5" id="sec-3_arch_io-3"><span class="book-secnum">4.5
+<h2 data-number="4.9" id="sec-3_arch_io-3"><span class="book-secnum">4.9
 </span>Sincronizzazione</h2>
 <p>Un bus permette di far comunicare due entità (e.g. cpu e periferiche)
 attraverso lo scambio di messaggi cadenzati nel tempo. In generale,
@@ -139,8 +139,8 @@ role="doc-noteref"><sup>2</sup></a>. L’insieme di queste regole va sotto
 il nome di <em>protocollo di comunicazione</em>. Le regole di
 comunicazione di un protocollo dipendono dalle caratteristiche del bus
 che può essere <em>sincrono</em> o <em>asincrono</em>:</p>
-<h4 data-number="4.5.0.1" id="sec-3_arch_io-4"><span
-class="book-secnum">4.5.0.1 </span>Bus sincrono</h4>
+<h4 data-number="4.9.0.1" id="sec-3_arch_io-4"><span
+class="book-secnum">4.9.0.1 </span>Bus sincrono</h4>
 <p>Un bus sincrono include un segnale di clock e il protocollo specifica
 cosa deve accadere facendo riferimento ai fronti del clock stesso. Usare
 un bus sincrono implica semplicità di implementazione delle periferiche
@@ -177,8 +177,8 @@ dato è pronto attraverso il segnale di <code>ready</code>:</p>
 <p><img src="assets/ready-semisynchronous-bus.c1ed6949.svg"
 id="fig-ready-semisynchronous-bus" style="width: min(100%, 70%);"
 loading="lazy" /></p>
-<h4 data-number="4.5.0.2" id="sec-3_arch_io-5"><span
-class="book-secnum">4.5.0.2 </span>Bus asincrono</h4>
+<h4 data-number="4.9.0.2" id="sec-3_arch_io-5"><span
+class="book-secnum">4.9.0.2 </span>Bus asincrono</h4>
 <p>In un bus asincrono non esiste un clock; le regole sono specificate
 tramite un protocollo di handshaking che fa uso di due linee aggiuntive
 (<code>req/ack</code>) ma che è indipendente dai tempi di risposta delle
@@ -195,13 +195,13 @@ protocollo potrebbe essere la seguente:</p>
 <p><img src="assets/asynchronous-bus.7c9cb817.svg"
 id="fig-asynchronous-bus" style="width: min(100%, 70%);"
 loading="lazy" /></p>
-<h2 data-number="4.6" id="sec-3_arch_io-6"><span class="book-secnum">4.6
-</span>Condivisione del bus</h2>
+<h2 data-number="4.10" id="sec-3_arch_io-6"><span
+class="book-secnum">4.10 </span>Condivisione del bus</h2>
 <p>Quando due o più dispositivi master possono accedere ad un unico bus
 in condivisione si pongono problemi di realizzabilità che vedremo in
 questa sezione.</p>
-<h4 data-number="4.6.0.1" id="sec-3_arch_io-7"><span
-class="book-secnum">4.6.0.1 </span>Aspetti di implementazione
+<h4 data-number="4.10.0.1" id="sec-3_arch_io-7"><span
+class="book-secnum">4.10.0.1 </span>Aspetti di implementazione
 fisica</h4>
 <p>Per rendere realizzabile elettricamente un accesso condiviso sono
 necessari opportuni “elementi funzionali” chiamati circuiti di
@@ -236,8 +236,8 @@ tradizionali:</p>
 <p><img
 src="assets/ceddcface0a4c01f3c076111a1e95723f9387a2b841df965c1d46afee59d37ae.7ffe61c4.svg"
 loading="lazy" /></p>
-<h4 data-number="4.6.0.2" id="sec-3_arch_io-8"><span
-class="book-secnum">4.6.0.2 </span>Arbitraggio</h4>
+<h4 data-number="4.10.0.2" id="sec-3_arch_io-8"><span
+class="book-secnum">4.10.0.2 </span>Arbitraggio</h4>
 <p>Nel caso vi siano più master (ad esempio, CPU e DMA) è necessario un
 circuito che decida chi può avere il controllo del bus. Il circuito
 “Arbitro”, una volta ricevuti i segnali di richiesta di accesso al bus
@@ -260,8 +260,8 @@ permette di evitarla)</li>
 quando i master differiscono significativamente in termini di uso di
 banda)</li>
 </ul>
-<h2 data-number="4.7" id="sec-3_arch_io-9"><span class="book-secnum">4.7
-</span>Trasferimento dei dati sul bus</h2>
+<h2 data-number="4.11" id="sec-3_arch_io-9"><span
+class="book-secnum">4.11 </span>Trasferimento dei dati sul bus</h2>
 <p>In questa sezione ipotizzeremo di lavorare con un bus semi-sincrono
 arbitrato (ispirato all’architettura di bus <a
 href="https://en.wikipedia.org/wiki/Advanced_Microcontroller_Bus_Architecture#AMBA_protocol_specifications">AMBA
@@ -325,8 +325,8 @@ singola transazione burst:</li>
 <p><img src="assets/synchronous-bus-burst-pipe.041c95c2.svg"
 id="fig-synchronous-bus-burst-pipe" style="width: min(100%, 70%);"
 loading="lazy" /></p>
-<h2 data-number="4.8" id="sec-3_arch_io-10"><span
-class="book-secnum">4.8 </span>Il DMA</h2>
+<h2 data-number="4.12" id="sec-3_arch_io-10"><span
+class="book-secnum">4.12 </span>Il DMA</h2>
 <p>Vi sono alcune periferiche che potrebbero produrre molti dati e che
 necessiterebbero di una serie di richieste da parte della CPU che quindi
 sprecherebbe cicli preziosi per richieste banali di dati per poi

@@ -1,7 +1,5 @@
 <h1 data-number="3" id="part-3"><span class="book-secnum">Parte 3 ·
 </span>Principi di conversione dei programmi in linguaggio macchina</h1>
-<h2 data-number="3.3" id="sec-2_isa_block-1"><span
-class="book-secnum">3.3 </span>Conversione del C in assembly RISC-V</h2>
 <p>In questo corso seguiremo alcune convenzioni per la conversione del
 codice C in assemblatore che si ispirano a come funziona un classico
 compilatore C. Per questo motivo le regole che vedremo sono abbastanza
@@ -18,8 +16,8 @@ in un’apposita finestra. Si suggerisce di usare l’opzione
 <code>-O0</code> per generare codice non ottimizzato, più facile da
 comprendere.</p>
 </div></aside>
-<h3 data-number="3.3.1" id="sec-2_isa_block-2"><span
-class="book-secnum">3.3.1 </span>Struttura di un programma assembly</h3>
+<h2 data-number="3.3" id="sec-2_isa_block-1"><span
+class="book-secnum">3.3 </span>Struttura di un programma assembly</h2>
 <p>Un programma in esecuzione è caratterizzato dal contenuto delle zone
 di memoria occupate (che corrispondono a intervalli di indirizzi
 virtuali). Tali zone sono chiamate <strong>sezioni</strong>.</p>
@@ -201,8 +199,8 @@ allineato dipende dall’architettura; nel caso del RISC-V il tempo
 necessario a leggere o scrivere la variabile può essere più alto
 rispetto al caso allineato (questo sarà più chiaro quando vedremo la
 struttura della memoria).</p>
-<h3 data-number="3.3.2" id="sec-2_isa_block-3"><span
-class="book-secnum">3.3.2 </span>Conversione delle variabili C</h3>
+<h2 data-number="3.4" id="sec-2_isa_block-2"><span
+class="book-secnum">3.4 </span>Conversione delle variabili C</h2>
 <p>In linguaggio C, una variabile è un oggetto formale e ha</p>
 <ul>
 <li>un nome per identificarla e farne uso</li>
@@ -211,8 +209,8 @@ class="book-secnum">3.3.2 </span>Conversione delle variabili C</h3>
 <p>Per capire come queste vengono convertite in linguaggio assemblatore
 bisogna distinguere fra variabili globali e variabili locali ad una
 funzione.</p>
-<h4 data-number="3.3.2.1" id="sec-2_isa_block-4"><span
-class="book-secnum">3.3.2.1 </span>Variabili globali</h4>
+<h3 data-number="3.4.1" id="sec-2_isa_block-3"><span
+class="book-secnum">3.4.1 </span>Variabili globali</h3>
 <p>In assemblatore, una variabile globale C è convertita in uno o più
 elementi di memoria che hanno una collocazione identificata con un nome
 (anche chiamata <em>etichetta</em>). Ad esempio, la variabile globale
@@ -304,8 +302,8 @@ ld      a5,0(a5)
 sw      a4,0(a5)         # *p = a4
 </code></pre>
 </div></aside>
-<h4 data-number="3.3.2.2" id="sec-2_isa_block-5"><span
-class="book-secnum">3.3.2.2 </span>Variabili locali</h4>
+<h3 data-number="3.4.2" id="sec-2_isa_block-4"><span
+class="book-secnum">3.4.2 </span>Variabili locali</h3>
 <p>Vi sono vari modi in cui dichiarare una variabile locale ad una
 funzione che dipendono da come viene utilizzata; vedremo nel dettaglio
 questo quando parleremo di funzioni:</p>
@@ -319,9 +317,9 @@ uso.</p></li>
 <li><p><strong>una variabile di tipo array (o struct)</strong> viene
 allocata nel record di attivazione.</p></li>
 </ul>
-<h3 data-number="3.3.3" id="sec-2_isa_block-6"><span
-class="book-secnum">3.3.3 </span>Conversione di espressioni e
-assegnamenti</h3>
+<h2 data-number="3.5" id="sec-2_isa_block-5"><span
+class="book-secnum">3.5 </span>Conversione di espressioni e
+assegnamenti</h2>
 <p>I compilatori traducono in linguaggio macchina la valutazione di una
 espressione algebrica affrontando in modo ottimizzato i seguenti passi
 schematici:</p>
@@ -376,9 +374,9 @@ funzione, ad esempio</p>
 <p>l’invocazione va convertita utilizzando le convenzioni introdotte
 successivamente.</p>
 </div></aside>
-<h3 data-number="3.3.4" id="sec-2_isa_block-7"><span
-class="book-secnum">3.3.4 </span>Conversione dei costrutti di
-controllo</h3>
+<h2 data-number="3.6" id="sec-2_isa_block-6"><span
+class="book-secnum">3.6 </span>Conversione dei costrutti di
+controllo</h2>
 <p>In questa sezione considereremo alcuni costrutti di controllo
 fondamentali ovvero <code>if-then-else</code> e <code>while</code>. Per
 quanto riguarda il costrutto <code>for</code>:</p>
@@ -394,9 +392,9 @@ while(condizione) {
 }</code></pre>
 <p>Nel seguito quindi ci occuperemo solo di come tradurre il
 <code>while</code>.</p>
-<h4 data-number="3.3.4.1" id="sec-2_isa_block-8"><span
-class="book-secnum">3.3.4.1 </span>Conversione di
-<code>if-then-else</code></h4>
+<h3 data-number="3.6.1" id="sec-2_isa_block-7"><span
+class="book-secnum">3.6.1 </span>Conversione di
+<code>if-then-else</code></h3>
 <p>Si consideri il seguente pseudo codice C:</p>
 <pre class="c"><code>if(condizione) {
   // ..bodyThen
@@ -443,9 +441,8 @@ fineIf:
       # istruzioni dopo l&#39;if
       ...</code></pre>
 </div></aside>
-<h4 data-number="3.3.4.2" id="sec-2_isa_block-9"><span
-class="book-secnum">3.3.4.2 </span>Conversione di
-<code>while</code></h4>
+<h3 data-number="3.6.2" id="sec-2_isa_block-8"><span
+class="book-secnum">3.6.2 </span>Conversione di <code>while</code></h3>
 <p>Si consideri il seguente pseudo codice C:</p>
 <pre class="c"><code>while(condizione) {
   // ..bodyWhile

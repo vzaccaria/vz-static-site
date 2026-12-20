@@ -44,10 +44,10 @@ retroazione tale che vi possono essere solo due stati di equilibrio per
 i valori interni. Gli ingressi di tale bistabile sono tipicamente
 utilizzati per <em>forzare</em> il cambiamento dall’uno all’altro stato
 mentre le uscite corrispondono al valore dello stato stesso.</p>
-<h3 data-number="2.1.7" id="sec-1_rl_seq-1"><span
-class="book-secnum">2.1.7 </span>Elementi di memoria</h3>
-<h4 data-number="2.1.7.1" id="sec-1_rl_seq-2"><span
-class="book-secnum">2.1.7.1 </span>Bistabile di tipo SR</h4>
+<h2 data-number="2.7" id="sec-1_rl_seq-1"><span class="book-secnum">2.7
+</span>Elementi di memoria</h2>
+<h3 data-number="2.7.1" id="sec-1_rl_seq-2"><span
+class="book-secnum">2.7.1 </span>Bistabile di tipo SR</h3>
 <p>Per descrivere un <strong>bistabile</strong> partiamo con un esempio
 semplice chiamato <em>bistabile SR</em>. Questo è un componente logico
 con due ingressi <span class="math inline">(S,R)</span> (ciascuno ad un
@@ -226,8 +226,8 @@ equivalenti sotto le condizioni date.</p>
 <aside class="book-callout book-callout-definition"><div class="book-callout-title">latch</div><div class="book-callout-body">
 <p><em>Latch</em> è sinonimo di bistabile.</p>
 </div></aside>
-<h4 data-number="2.1.7.2" id="sec-1_rl_seq-3"><span
-class="book-secnum">2.1.7.2 </span>Hazard e sincronizzazione</h4>
+<h3 data-number="2.7.2" id="sec-1_rl_seq-3"><span
+class="book-secnum">2.7.2 </span>Hazard e sincronizzazione</h3>
 <p>L’uso dei bistabili è caratterizzato da alcuni accorgimenti senza i
 quali i circuiti in cui vengono usati non potrebbero funzionare
 correttamente. Uno dei problemi principali è costituito dagli “hazard”
@@ -291,8 +291,8 @@ class="math inline">S</span> (<span class="math inline">Q</span> infatti
 rimane a zero):</p>
 <p><img src="assets/wave-hz-2.5f6d1e43.svg" id="fig-wave-hz-2"
 style="height: min(100%, 3cm);" loading="lazy" /></p>
-<h4 data-number="2.1.7.3" id="sec-1_rl_seq-4"><span
-class="book-secnum">2.1.7.3 </span>Bistabile di tipo D</h4>
+<h3 data-number="2.7.3" id="sec-1_rl_seq-4"><span
+class="book-secnum">2.7.3 </span>Bistabile di tipo D</h3>
 <p>Il catalogo di componenti bistabili è variegato, ovvero è possibile
 usare differenti componenti che pur fornendo un bit di memoria hanno
 diversi segnali in ingresso. Iniziamo col bistabile di tipo <span
@@ -342,9 +342,9 @@ class="math inline">Q</span> replica il comportamento di <span
 class="math inline">D</span> in “ritardo”:</p>
 <p><img src="assets/wave-d-0.c3fbc599.svg" id="fig-wave-d-0"
 style="width: min(100%, 10cm);" loading="lazy" /></p>
-<h4 data-number="2.1.7.4" id="sec-1_rl_seq-5"><span
-class="book-secnum">2.1.7.4 </span>Il problema della trasparenza e i
-flip-flop edge triggered</h4>
+<h3 data-number="2.7.4" id="sec-1_rl_seq-5"><span
+class="book-secnum">2.7.4 </span>Il problema della trasparenza e i
+flip-flop edge triggered</h3>
 <p>Si noti che se D cambia mentre il clock è asserito, l’output cambia
 anch’esso. Per questo motivo, il latch si dice
 <strong>trasparente</strong>.</p>
@@ -440,9 +440,9 @@ clock alto produce un effetto nell’emiciclo successivo:</p>
 <p><img src="assets/wave-sr-ms-0.f21a7725.svg" id="fig-wave-sr-ms-0"
 style="width: min(100%, 10cm);" loading="lazy" /></p>
 </div></aside>
-<h4 data-number="2.1.7.5" id="sec-1_rl_seq-6"><span
-class="book-secnum">2.1.7.5 </span>Struttura generale di un circuito
-basato su flip-flop</h4>
+<h3 data-number="2.7.5" id="sec-1_rl_seq-6"><span
+class="book-secnum">2.7.5 </span>Struttura generale di un circuito
+basato su flip-flop</h3>
 <p>Nella progettazione di circuiti sequenziali è necessario distinguere
 fra <strong>circuiti asincroni</strong> (che non fanno uso di elementi
 con clock in ingresso) e <strong>sincroni</strong> (come i flip-flop).
@@ -486,8 +486,8 @@ determinato solamente dai loro valori negli istanti discreti
 corrispondenti alla discesa del clock:</p>
 <p><img src="assets/wave-sc.bb8b0936.svg" id="fig-wave-sc"
 loading="lazy" /></p>
-<h5 data-number="2.1.7.5.1" id="sec-1_rl_seq-7"><span
-class="book-secnum">2.1.7.5.1 </span>Il segnale di reset</h5>
+<h4 data-number="2.7.5.1" id="sec-1_rl_seq-7"><span
+class="book-secnum">2.7.5.1 </span>Il segnale di reset</h4>
 <p>Qual è il valore del flip-flop appena si accende il circuito e finché
 non si scrive un dato? Il valore è casuale e, come intuibile, è
 necessario impostarlo ad un valore iniziale (valore di reset,
@@ -496,13 +496,13 @@ sempre disponibile (e utilizzato) un segnale di reset globale attivo
 nella fase iniziale dell’accensione e che scrive nei flip-flop uno 0.
 Questo è un segnale che daremo implicitamente per definito nella
 seguente trattazione.</p>
-<h3 data-number="2.1.8" id="sec-1_rl_seq-8"><span
-class="book-secnum">2.1.8 </span>Blocchi sequenziali</h3>
+<h2 data-number="2.8" id="sec-1_rl_seq-8"><span class="book-secnum">2.8
+</span>Blocchi sequenziali</h2>
 <p>Così come la logica combinatoria è caratterizzata da blocchi di uso
 comune, anche quella sequenziale lo è. In questa sezione analizzeremo
 alcuni dei blocchi sequenziali più utilizzati nella progettazione.</p>
-<h5 data-number="2.1.8.0.1" id="sec-1_rl_seq-9"><span
-class="book-secnum">2.1.8.0.1 </span>Registro parallelo</h5>
+<h4 data-number="2.8.0.1" id="sec-1_rl_seq-9"><span
+class="book-secnum">2.8.0.1 </span>Registro parallelo</h4>
 <p>Un registro parallelo ad <span class="math inline">n</span> bit è la
 composizione di diversi flip-flop in grado di memorizzare <span
 class="math inline">n</span> bit contemporaneamente. Ecco un esempio con
@@ -531,8 +531,8 @@ class="math inline">n</span> bit.</p>
 onnipresenti. Essi mantengono i valori dei registri di uso generale, il
 program counter del calcolatore e, quando si usa il pipelining,
 permettono di implementare il disaccoppiamento tra stadi.</p>
-<h5 data-number="2.1.8.0.2" id="sec-1_rl_seq-10"><span
-class="book-secnum">2.1.8.0.2 </span>Registro seriale/parallelo</h5>
+<h4 data-number="2.8.0.2" id="sec-1_rl_seq-10"><span
+class="book-secnum">2.8.0.2 </span>Registro seriale/parallelo</h4>
 <p>Con l’introduzione di alcuni multiplexer, il registro parallelo può
 essere trasformato in un registro seriale-parallelo in ingresso (SPin) e
 parallelo in uscita. Questo significa che è possibile, settando
@@ -545,8 +545,8 @@ id="fig-serial-parallel" loading="lazy" /></p>
 <p>Un uso pratico di questi shift register è quello per la conversione
 tra interfacce seriale/parallelo come ad esempio in una interfaccia UART
 (che vedremo successivamente).</p>
-<h5 data-number="2.1.8.0.3" id="sec-1_rl_seq-11"><span
-class="book-secnum">2.1.8.0.3 </span>Banco di registri</h5>
+<h4 data-number="2.8.0.3" id="sec-1_rl_seq-11"><span
+class="book-secnum">2.8.0.3 </span>Banco di registri</h4>
 <p>Supponiamo di avere <span class="math inline">n</span> flip-flop e di
 voler scegliere in quale degli <span class="math inline">n</span>
 flip-flop scrivere un determinato valore (o da quale leggere). Il blocco
@@ -568,8 +568,8 @@ l’indirizzo per pilotare il multiplexer in uscita:</p>
 id="fig-register-file" loading="lazy" /></p>
 <p><img src="assets/wave-regfile.f7495bcd.svg" id="fig-wave-regfile"
 style="width: min(100%, 80%);" loading="lazy" /></p>
-<h5 data-number="2.1.8.0.4" id="sec-1_rl_seq-12"><span
-class="book-secnum">2.1.8.0.4 </span>Contatore</h5>
+<h4 data-number="2.8.0.4" id="sec-1_rl_seq-12"><span
+class="book-secnum">2.8.0.4 </span>Contatore</h4>
 <p>Un contatore è un registro che incrementa il proprio valore (in
 codifica binaria) ad ogni colpo di clock. La struttura è la
 seguente:</p>
@@ -582,8 +582,8 @@ style="width: min(100%, 60%);" loading="lazy" /></p>
 modella esattamente il comportamento del <em>program counter</em>. Esso
 infatti è un registro che viene incrementato di una certa quantità ad
 ogni ciclo di clock.</p>
-<h5 data-number="2.1.8.0.5" id="sec-1_rl_seq-13"><span
-class="book-secnum">2.1.8.0.5 </span>Pipelining</h5>
+<h4 data-number="2.8.0.5" id="sec-1_rl_seq-13"><span
+class="book-secnum">2.8.0.5 </span>Pipelining</h4>
 <p>Un accurato posizionamento dei registri può aiutare ad incrementare
 la frequenza del clock attraverso una tecnica nota come pipelining.</p>
 <p>Si assuma di avere il circuito in alto nella seguente figura. Il
@@ -639,8 +639,8 @@ loading="lazy" /></p>
 <p>che è il doppio rispetto alla versione precedente. Vedremo che questa
 tecnica è adottata estensivamente nei processori moderni per aumentarne
 le prestazioni in termini di risultati al secondo.</p>
-<h4 data-number="2.1.8.1" id="sec-1_rl_seq-14"><span
-class="book-secnum">2.1.8.1 </span>Altri bistabili</h4>
+<h3 data-number="2.8.1" id="sec-1_rl_seq-14"><span
+class="book-secnum">2.8.1 </span>Altri bistabili</h3>
 <p>Esistono altri bistabili oltre a D ed SR. Il primo che vediamo è il
 flip-flop JK: esso è un bistabile sincrono a due ingressi <span
 class="math inline">J</span> e <span class="math inline">K</span> uguale

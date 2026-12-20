@@ -1,8 +1,8 @@
 <h1 data-number="4" id="part-4"><span class="book-secnum">Parte 4 ·
 </span>Principi di architettura di un processore e sistemi
 operativi</h1>
-<h2 data-number="4.9" id="sec-3_arch_os-1"><span class="book-secnum">4.9
-</span>Obiettivi fondamentali di un OS</h2>
+<h2 data-number="4.13" id="sec-3_arch_os-1"><span
+class="book-secnum">4.13 </span>Obiettivi fondamentali di un OS</h2>
 <p>Originariamente il <strong>sistema operativo</strong> (SO) era
 semplicemente una libreria di funzioni riutilizzabili da più programmi
 per effettuare operazioni comuni sull’hardware sottostante. Ad esempio,
@@ -30,16 +30,16 @@ CPU che la memoria sono risorse che devono essere condivise in maniera
 “giusta” ed efficiente fra i vari programmi, in modo che questi possano
 portare avanti la propria esecuzione.</p></li>
 </ul>
-<h3 data-number="4.9.1" id="sec-3_arch_os-2"><span
-class="book-secnum">4.9.1 </span>Il nostro sistema operativo di
+<h3 data-number="4.13.1" id="sec-3_arch_os-2"><span
+class="book-secnum">4.13.1 </span>Il nostro sistema operativo di
 riferimento</h3>
 <p>In questa parte del corso vedremo come il sistema operativo Linux (e
 di fatto la maggior parte dei sistemi operativi “di uso generico”)
 raggiunge questi obiettivi. Linux è un SO reale, usato da milioni di
 calcolatori e soprattutto open source, ovvero tutti ne possiamo guardare
 e studiare la implementazione.</p>
-<h3 data-number="4.9.2" id="sec-3_arch_os-3"><span
-class="book-secnum">4.9.2 </span>La nozione di processo</h3>
+<h3 data-number="4.13.2" id="sec-3_arch_os-3"><span
+class="book-secnum">4.13.2 </span>La nozione di processo</h3>
 <p>Prima però abbiamo bisogno di introdurre una definizione:</p>
 <aside class="book-callout book-callout-definition"><div class="book-callout-title">processo</div><div class="book-callout-body">
 <p>Un processo è un <strong>programma in esecuzione</strong> ed è
@@ -88,11 +88,11 @@ ovvero dovuta all’esecuzione di una particolare istruzione da parte
 della CPU oppure asincrona (ovvero un interrupt) che è invece
 un’interruzione dovuta ad eventi esterni alla CPU stessa.</p></li>
 </ul>
-<h2 data-number="4.10" id="sec-3_arch_os-4"><span
-class="book-secnum">4.10 </span>Meccanismi di supporto al sistema
+<h2 data-number="4.14" id="sec-3_arch_os-4"><span
+class="book-secnum">4.14 </span>Meccanismi di supporto al sistema
 operativo</h2>
-<h3 data-number="4.10.1" id="sec-3_arch_os-5"><span
-class="book-secnum">4.10.1 </span>I livelli di privilegio</h3>
+<h3 data-number="4.14.1" id="sec-3_arch_os-5"><span
+class="book-secnum">4.14.1 </span>I livelli di privilegio</h3>
 <p>La modalità o privilegio corrente di esecuzione di una CPU regola
 l’uso di alcune istruzioni che modificano profondamente come la CPU (e
 tutto l’hardware) è governato.</p>
@@ -180,8 +180,8 @@ residente anche durante l’esecuzione, ad esempio per programmare il
 timer quando manca l’estensione Sstc. Di fatti, il sistema operativo
 Linux usa solo le modalità U (per i processi) ed S (per il sistema vero
 e proprio, a meno che non venga configurato in altri modi).</p>
-<h4 data-number="4.10.1.1" id="sec-3_arch_os-6"><span
-class="book-secnum">4.10.1.1 </span>Il registro di stato</h4>
+<h4 data-number="4.14.1.1" id="sec-3_arch_os-6"><span
+class="book-secnum">4.14.1.1 </span>Il registro di stato</h4>
 <p>Fra tutti i registri CSR uno in particolare è il più importante di
 tutti. Esso è chiamato “registro di stato del programma” (PSR).</p>
 <p>Nel RISC-V è chiamato <code>sstatus</code> e contiene le seguenti
@@ -196,8 +196,8 @@ all’ultima eccezione (bit SPIE)</li>
 </ul>
 <p>Dove con il termine interruzione intendiamo uno degli eventi
 descritti nella prossima sezione.</p>
-<h3 data-number="4.10.2" id="sec-3_arch_os-7"><span
-class="book-secnum">4.10.2 </span>Le eccezioni e gli interrupt</h3>
+<h3 data-number="4.14.2" id="sec-3_arch_os-7"><span
+class="book-secnum">4.14.2 </span>Le eccezioni e gli interrupt</h3>
 <p>Le transizioni da modalità U a modalità S possono avvenire solo a
 causa di particolari eventi chiamati “eccezioni”:</p>
 <aside class="book-callout book-callout-definition"><div class="book-callout-title">eccezione</div><div class="book-callout-body">
@@ -252,8 +252,8 @@ role="doc-noteref"><sup>2</sup></a>.</p>
 <p><img
 src="assets/cb9803bbb64af84aa0590dbb3ce96abc069d1e4c85fc31a152eb53f8e71c8d17.4d4a9aa5.svg"
 loading="lazy" /></p>
-<h5 data-number="4.10.2.0.1" id="sec-3_arch_os-8"><span
-class="book-secnum">4.10.2.0.1 </span>Eccezioni nel processore
+<h5 data-number="4.14.2.0.1" id="sec-3_arch_os-8"><span
+class="book-secnum">4.14.2.0.1 </span>Eccezioni nel processore
 RISC-V</h5>
 <p>RISC-V supporta sia interrupt che trap e identifica ciascuna di esse
 tramite un numero detto <em>numero eccezione</em>. In particolare, per
@@ -301,8 +301,8 @@ campi del registro <code>sstatus</code>:</p>
 <p><img
 src="assets/46e7ad7ba5d042a2adb653d161f6f90ae5d4debd6b8c9c93f5744103245c250b.d6b0f8bb.svg"
 loading="lazy" /></p>
-<h6 data-number="4.10.2.0.1.1" id="sec-3_arch_os-9"><span
-class="book-secnum">4.10.2.0.1.1 </span>Particolarità dei registri
+<h6 data-number="4.14.2.0.1.1" id="sec-3_arch_os-9"><span
+class="book-secnum">4.14.2.0.1.1 </span>Particolarità dei registri
 macchina per la gestione degli interrupt</h6>
 <p>Vi sono due modi in cui <code>stvec</code> viene usato:</p>
 <ul>
@@ -518,8 +518,8 @@ abbiamo completato la gestione di quell’interrupt, il PLIC non ascolterà
 più da quella periferica. Per una specifica completa del PLIC si <a
 href="https://github.com/riscv/riscv-plic-spec/blob/master/riscv-plic.adoc">veda
 questo file</a>.</p>
-<h6 data-number="4.10.2.0.1.2" id="sec-3_arch_os-10"><span
-class="book-secnum">4.10.2.0.1.2 </span>Esempio di interrupt handler
+<h6 data-number="4.14.2.0.1.2" id="sec-3_arch_os-10"><span
+class="book-secnum">4.14.2.0.1.2 </span>Esempio di interrupt handler
 globale per RISC-V</h6>
 <p>Un esempio di routine eseguita da un interrupt è la seguente
 <code>handle_trap</code>:</p>
@@ -546,8 +546,8 @@ void handle_trap() {
 routine sullo stack e di eseguire <code>sret</code> al ritorno della
 stessa (grazie al parametro <code>"supervisor"</code>; senza parametro
 GCC genera <code>mret</code>).</p>
-<h6 data-number="4.10.2.0.1.3" id="sec-3_arch_os-11"><span
-class="book-secnum">4.10.2.0.1.3 </span>Esempio di gestione del
+<h6 data-number="4.14.2.0.1.3" id="sec-3_arch_os-11"><span
+class="book-secnum">4.14.2.0.1.3 </span>Esempio di gestione del
 PLIC</h6>
 <p>Le routine di gestione degli interrupt delle periferiche sono gestite
 dalla routine puntata da <code>isr_handler[9]</code>. Tale routine deve
@@ -562,8 +562,8 @@ gestita:</p>
   // back to PLIC
   plic.claim_complete = int_num;
 }</code></pre>
-<h3 data-number="4.10.3" id="sec-3_arch_os-12"><span
-class="book-secnum">4.10.3 </span>Uso dei meccanismi di supporto da
+<h3 data-number="4.14.3" id="sec-3_arch_os-12"><span
+class="book-secnum">4.14.3 </span>Uso dei meccanismi di supporto da
 parte del sistema operativo.</h3>
 <p>In questo corso vedremo 3 delle attività fondamentali del sistema
 operativo, ovvero:</p>
@@ -614,8 +614,8 @@ funzionamento del processo corrente (quanto tempo questa ha consumato).
 Questo può scatenare la sostituzione del processo in esecuzione corrente
 con un altro.</p></li>
 </ul>
-<h2 data-number="4.11" id="sec-3_arch_os-13"><span
-class="book-secnum">4.11 </span>Le chiamate di sistema</h2>
+<h2 data-number="4.15" id="sec-3_arch_os-13"><span
+class="book-secnum">4.15 </span>Le chiamate di sistema</h2>
 <p>Ogni architettura ha una istruzione particolare per produrre
 eccezioni sincrone (o trap). Questa istruzione è tipicamente utilizzata
 per richiedere al sistema operativo l’esecuzione di un particolare
@@ -658,8 +658,8 @@ direttamente un servizio attraverso una funzione
   // |
   // +--&gt; mette SYS_write in a7, 1 in a0, s in a1, strlen(s) in a2 e invoca ecall
 }</code></pre>
-<h2 data-number="4.12" id="sec-3_arch_os-14"><span
-class="book-secnum">4.12 </span>La virtualizzazione della CPU</h2>
+<h2 data-number="4.16" id="sec-3_arch_os-14"><span
+class="book-secnum">4.16 </span>La virtualizzazione della CPU</h2>
 <p>Senza la <em>virtualizzazione della CPU</em>, un processo avrebbe il
 monopolio fisico della CPU stessa. Questo significa che prima di
 eseguire un altro processo quello corrente deve terminare. Ovviamente se
@@ -713,8 +713,8 @@ sulla base del proprio stato; la lista dei processi in
 <p><img
 src="assets/72e65871f7fe1ae0b71fbd1a39d72c9f869ccc2f2aeaba925f6bf8fb9c756625.25e82668.svg"
 loading="lazy" /></p>
-<h3 data-number="4.12.1" id="sec-3_arch_os-15"><span
-class="book-secnum">4.12.1 </span>Il cambio di contesto (context
+<h3 data-number="4.16.1" id="sec-3_arch_os-15"><span
+class="book-secnum">4.16.1 </span>Il cambio di contesto (context
 switch)</h3>
 <p>La transizione da <code>esecuzione</code> a <code>pronto</code>
 avviene tipicamente al termine della gestione di un interrupt del timer.
@@ -734,8 +734,8 @@ scheduler:</p>
 <p><img
 src="assets/30d557715887221f6b9f98ff05f92d8fadfe6259228841da84b2f768ab046705.33662a7c.svg"
 loading="lazy" /></p>
-<h3 data-number="4.12.2" id="sec-3_arch_os-16"><span
-class="book-secnum">4.12.2 </span>Scheduling “fair” dei processi</h3>
+<h3 data-number="4.16.2" id="sec-3_arch_os-16"><span
+class="book-secnum">4.16.2 </span>Scheduling “fair” dei processi</h3>
 <p>Lo scheduling dei processi di Linux è evoluto nel tempo. Qui
 analizzeremo le caratteristiche della versione più moderna.</p>
 <p>L’obiettivo dello scheduler di Linux è quello di <strong>condividere
@@ -773,8 +773,8 @@ class="math inline">i</span> è calcolato come:</p>
 </span></p>
 <p>Vediamo in un esempio come questo impatta sullo scheduling dei
 processi stessi.</p>
-<h4 data-number="4.12.2.1" id="sec-3_arch_os-17"><span
-class="book-secnum">4.12.2.1 </span>Esempio / Scheduling di tre
+<h4 data-number="4.16.2.1" id="sec-3_arch_os-17"><span
+class="book-secnum">4.16.2.1 </span>Esempio / Scheduling di tre
 processi</h4>
 <p>Il seguente diagramma temporale mostra l’assegnamento del processore,
 in ciascun istante di tempo (ascisse, in ms), a tre processi <span
@@ -813,8 +813,8 @@ coda. Ovviamente, negli istanti 2, 4, 6 etc. avremo dei cambi di
 contesto inevitabili.</p>
 <p><img src="assets/sched0-rt-diagram.9603efab.svg"
 id="fig-sched0-rt-diagram" loading="lazy" /></p>
-<h4 data-number="4.12.2.2" id="sec-3_arch_os-18"><span
-class="book-secnum">4.12.2.2 </span>Il tempo di esecuzione <span
+<h4 data-number="4.16.2.2" id="sec-3_arch_os-18"><span
+class="book-secnum">4.16.2.2 </span>Il tempo di esecuzione <span
 class="math inline">\rho</span></h4>
 <p><span class="math inline">\rho</span> è chiamato <em>tempo di
 esecuzione virtuale</em> (<code>vruntime</code>) per un motivo che sarà
@@ -864,8 +864,8 @@ saranno tutti uguali. Il tempo virtuale <span
 class="math inline">\rho</span> è quindi un utile strumento per misurare
 e confrontare lo stato di avanzamento dei processi anche quando questi
 hanno importanza differente.</p>
-<h4 data-number="4.12.2.3" id="sec-3_arch_os-19"><span
-class="book-secnum">4.12.2.3 </span>La gestione dell’attesa</h4>
+<h4 data-number="4.16.2.3" id="sec-3_arch_os-19"><span
+class="book-secnum">4.16.2.3 </span>La gestione dell’attesa</h4>
 <p>Supponiamo che <span class="math inline">C</span> vada in attesa dopo
 essere stato eseguito solo per 1ms all’istante 4 e starà in attesa solo
 per 1ms.</p>
@@ -962,8 +962,8 @@ id="fig-sched3-wakeup-conditions" loading="lazy" /></p>
 ricevuto il suo giusto quantitativo di tempo (almeno quanto quello di
 <span class="math inline">B</span>) per cui non può interromperne
 l’esecuzione.</p>
-<h2 data-number="4.13" id="sec-3_arch_os-20"><span
-class="book-secnum">4.13 </span>La virtualizzazione della memoria</h2>
+<h2 data-number="4.17" id="sec-3_arch_os-20"><span
+class="book-secnum">4.17 </span>La virtualizzazione della memoria</h2>
 <p>Se più processi vengono eseguiti simultaneamente (sono
 simultaneamente attivi) questi devono avere “spazio” nella memoria di
 lavoro e quindi lo spazio totale di memoria che si richiederebbe
@@ -1025,8 +1025,8 @@ del codice eseguibile</li>
 <li><em>durante l’esecuzione</em>: comprende lo stack e lo heap per
 l’allocazione dinamica della memoria.</li>
 </ul>
-<h3 data-number="4.13.1" id="sec-3_arch_os-21"><span
-class="book-secnum">4.13.1 </span>La paginazione</h3>
+<h3 data-number="4.17.1" id="sec-3_arch_os-21"><span
+class="book-secnum">4.17.1 </span>La paginazione</h3>
 <p>La paginazione è il tipo di implementazione della memoria virtuale
 nei calcolatori moderni. Essa consiste nel suddividere in
 <strong>pagine</strong> sia lo spazio di indirizzamento fisico che
@@ -1102,8 +1102,8 @@ di tutte le pagine che il processo ha implicitamente (stack) o
 esplicitamente (heap) richiesto al sistema durante la sua esecuzione.
 Queste informazioni sono presenti nelle cosiddette “virtual memory
 areas” di cui però non ci occuperemo.</p>
-<h4 data-number="4.13.1.1" id="sec-3_arch_os-22"><span
-class="book-secnum">4.13.1.1 </span>La tabella delle pagine</h4>
+<h4 data-number="4.17.1.1" id="sec-3_arch_os-22"><span
+class="book-secnum">4.17.1.1 </span>La tabella delle pagine</h4>
 <p>La tabella delle pagine è una funzione <span
 class="math inline">\textrm{NPV} \rightarrow \textrm{NPF}</span>
 differente per ogni processo. Come abbiamo visto questa mappatura è
@@ -1146,15 +1146,15 @@ in una tabella foglia; noi però non vedremo tali tecniche.</p>
 <p><img
 src="assets/8354a0c10ecf407c09a9f0b9b587a26dbfeb3fa31ea73e24c7d4feaa206744c7.ab14b09c.svg"
 loading="lazy" /></p>
-<h5 data-number="4.13.1.1.1" id="sec-3_arch_os-23"><span
-class="book-secnum">4.13.1.1.1 </span>Condivisione delle pagine</h5>
+<h5 data-number="4.17.1.1.1" id="sec-3_arch_os-23"><span
+class="book-secnum">4.17.1.1.1 </span>Condivisione delle pagine</h5>
 <p>Diversi processi possono condividere delle pagine (tipicamente pagine
 di codice o di libreria, ma anche di dati, tramite opportuni meccanismi
 messi a disposizione dal S.O.). Le pagine condivise sono presenti una
 sola volta nella memoria fisica ma possono avere indirizzi virtuali
 differenti a seconda dei processi.</p>
-<h5 data-number="4.13.1.1.2" id="sec-3_arch_os-24"><span
-class="book-secnum">4.13.1.1.2 </span>Protezione delle pagine</h5>
+<h5 data-number="4.17.1.1.2" id="sec-3_arch_os-24"><span
+class="book-secnum">4.17.1.1.2 </span>Protezione delle pagine</h5>
 <p>In tutti i processori, la tabella delle pagine viene estesa con
 alcuni bit di protezione, che definiscono le modalità di accesso
 consentite per quella pagina (i cosiddetti “diritti”); le modalità
@@ -1168,8 +1168,8 @@ eseguire)</li>
 <p>I diritti di accesso risultano particolarmente significativi nel caso
 di pagine condivise perché ad esempio, non vogliamo che un processo che
 usa una libreria condivisa possa anche scrivervi.</p>
-<h5 data-number="4.13.1.1.3" id="sec-3_arch_os-25"><span
-class="book-secnum">4.13.1.1.3 </span>Working set delle pagine</h5>
+<h5 data-number="4.17.1.1.3" id="sec-3_arch_os-25"><span
+class="book-secnum">4.17.1.1.3 </span>Working set delle pagine</h5>
 <p>Come abbiamo detto, non conviene tenere in memoria fisica tutte le
 pagine di un processo ma solo quelle più accedute. Tale nozione è
 formalizzata nel concetto di working set.</p>
@@ -1184,8 +1184,8 @@ OSX può presentare la seguente allocazione di pagine residenti:</p>
 <p><img src="assets/pagine-residenti.2f9eeebd.svg"
 id="fig-pagine-residenti" style="width: min(100%, 45%);"
 loading="lazy" /></p>
-<h5 data-number="4.13.1.1.4" id="sec-3_arch_os-26"><span
-class="book-secnum">4.13.1.1.4 </span>Ciclo di vita di una pagina</h5>
+<h5 data-number="4.17.1.1.4" id="sec-3_arch_os-26"><span
+class="book-secnum">4.17.1.1.4 </span>Ciclo di vita di una pagina</h5>
 <p>Quando viene eseguito un nuovo programma, il modulo “loader” del
 sistema operativo provvede a caricare solo alcune pagine del processo in
 memoria (tipicamente quelle di testo). Le altre pagine nella tabella
@@ -1258,8 +1258,8 @@ usata nelle tabelle degli esempi e degli esercizi.</li>
 </tr>
 </tbody>
 </table>
-<h4 data-number="4.13.1.2" id="sec-3_arch_os-27"><span
-class="book-secnum">4.13.1.2 </span>Implementazione efficiente della
+<h4 data-number="4.17.1.2" id="sec-3_arch_os-27"><span
+class="book-secnum">4.17.1.2 </span>Implementazione efficiente della
 paginazione</h4>
 <p>Sulla base di quanto descritto finora, ogni riferimento alla memoria
 potrebbe richiedere due accessi alla memoria di lavoro: uno per reperire
@@ -1274,8 +1274,8 @@ veloce è chiamata <em>translation lookaside buffer</em> (TLB).</p>
 <p><img
 src="assets/b94d30536f639c94be8f9a52fba5961c6b335f42ea93f8f1cee69b6844ed897a.32a1dc1b.svg"
 loading="lazy" /></p>
-<h5 data-number="4.13.1.2.1" id="sec-3_arch_os-28"><span
-class="book-secnum">4.13.1.2.1 </span>La memoria TLB</h5>
+<h5 data-number="4.17.1.2.1" id="sec-3_arch_os-28"><span
+class="book-secnum">4.17.1.2.1 </span>La memoria TLB</h5>
 <p>La TLB è una cache completamente associativa che mappa gli
 <code>NPV</code> ai <code>NPF</code>. Questa viene acceduta per ogni
 load e store. Quando vi è un cambio di processo può essere completamente
@@ -1289,8 +1289,8 @@ in RAM.</p>
 <p>Per convertire un indirizzo, la CPU segue il seguente algoritmo:</p>
 <p><img src="assets/tlb-algo.2ab53b01.svg" id="fig-tlb-algo"
 loading="lazy" /></p>
-<h5 data-number="4.13.1.2.2" id="sec-3_arch_os-29"><span
-class="book-secnum">4.13.1.2.2 </span>Cache indirizzata
+<h5 data-number="4.17.1.2.2" id="sec-3_arch_os-29"><span
+class="book-secnum">4.17.1.2.2 </span>Cache indirizzata
 virtualmente</h5>
 <p>Nella descrizione precedente, la cache è acceduta quando l’indirizzo
 è stato già tradotto in indirizzo fisico ma il passaggio tramite TLB ad
@@ -1308,8 +1308,8 @@ relativo.</li>
 <p><img
 src="assets/4a7a85d05a90197d4f69dfddeeaf7de775c6eeef34340b372835a60308c7b00b.e46ed6e5.svg"
 loading="lazy" /></p>
-<h5 data-number="4.13.1.2.3" id="sec-3_arch_os-30"><span
-class="book-secnum">4.13.1.2.3 </span>Confronti fra algoritmi di
+<h5 data-number="4.17.1.2.3" id="sec-3_arch_os-30"><span
+class="book-secnum">4.17.1.2.3 </span>Confronti fra algoritmi di
 sostituzione</h5>
 <p>Supponiamo di avere un sistema di memoria virtuale con i seguenti
 parametri:</p>

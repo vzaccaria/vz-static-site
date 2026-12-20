@@ -1,8 +1,6 @@
 <h1 data-number="4" id="part-4"><span class="book-secnum">Parte 4 ·
 </span>Principi di architettura di un processore e sistemi
 operativi</h1>
-<h2 data-number="4.2" id="sec-3_arch_mem-1"><span
-class="book-secnum">4.2 </span>Progetto del sottosistema di memoria</h2>
 <p>Fino ad ora abbiamo considerato la memoria istruzioni e dati come
 memoria veloce e grande (illimitata). Purtroppo, le memorie sono tanto
 più costose quanto più sono veloci e grandi. Inoltre, come vedremo, il
@@ -15,8 +13,8 @@ un programma non accede a tutte le istruzioni o a tutti i dati con
 uguale probabilità. La prima memoria che vedremo è la memoria DRAM,
 anche detta memoria di sistema del processore, la quale contiene tutti i
 dati e le istruzioni eseguite dal processore.</p>
-<h3 data-number="4.2.1" id="sec-3_arch_mem-2"><span
-class="book-secnum">4.2.1 </span>La memoria DRAM</h3>
+<h2 data-number="4.5" id="sec-3_arch_mem-1"><span
+class="book-secnum">4.5 </span>La memoria DRAM</h2>
 <p>In questo tipo di memoria, ogni bit è rappresentato da uno speciale
 elemento elettronico chiamato capacità. È una specie di secchiello
 d’acqua che può essere tutto pieno o tutto vuoto. Il secchiello però non
@@ -119,8 +117,8 @@ diagramma temporale) è il seguente (non vengono mostrati BA e BG):</p>
 id="fig-ddr4-basics-read-timing" loading="lazy" /></p>
 <p>Si noti che viene trasferito un dato diverso ad ogni semi-ciclo di
 clock (<em>double data rate</em>).</p>
-<h4 data-number="4.2.1.1" id="sec-3_arch_mem-3"><span
-class="book-secnum">4.2.1.1 </span>Velocità della DRAM</h4>
+<h3 data-number="4.5.1" id="sec-3_arch_mem-2"><span
+class="book-secnum">4.5.1 </span>Velocità della DRAM</h3>
 <p>Una DRAM costa poco poiché è relativamente semplice da costruire, ma
 consuma molta potenza elettrica e non è particolarmente performante dal
 punto di vista delle velocità di accesso (latenza) e trasferimento
@@ -163,8 +161,8 @@ ricorre a una gerarchia di memoria, che sostituisce alla singola unità
 di memoria presente nella “classica” architettura un insieme di memorie
 caratterizzate da diverse tecnologie, costi, prestazioni e modalità di
 accesso.</p>
-<h3 data-number="4.2.2" id="sec-3_arch_mem-4"><span
-class="book-secnum">4.2.2 </span>La memoria cache</h3>
+<h2 data-number="4.6" id="sec-3_arch_mem-3"><span
+class="book-secnum">4.6 </span>La memoria cache</h2>
 <p>Una tecnologia che permette tempi di accesso nell’ordine del
 subnanosecondo è la tecnologia SRAM<a href="#fn2" class="footnote-ref"
 id="fnref2" role="doc-noteref"><sup>2</sup></a>. Benché non sia
@@ -212,8 +210,8 @@ trova nella DRAM.</p>
 il tempo di lettura sarà meno del ciclo di clock del processore. Nel
 caso in cui tali dati non siano presenti, il processore dovrà utilizzare
 degli stalli hardware per attendere il dato dalla DRAM.</p>
-<h4 data-number="4.2.2.1" id="sec-3_arch_mem-5"><span
-class="book-secnum">4.2.2.1 </span>Organizzazione di una cache</h4>
+<h3 data-number="4.6.1" id="sec-3_arch_mem-4"><span
+class="book-secnum">4.6.1 </span>Organizzazione di una cache</h3>
 <p>La memoria cache è organizzata in blocchi (o <strong>linee</strong>)
 di parole, di uguale dimensione; il blocco è l’unità di trasferimento
 fra cache e RAM. I blocchi della memoria cache contengono copie di
@@ -232,8 +230,8 @@ provenienza (dalla memoria centrale) di tale blocco.</p>
 grado di copiare (caricare) blocchi dalla memoria centrale alla memoria
 cache, oppure di scaricare (ricopiandoli) blocchi dalla memoria cache
 alla memoria centrale.</p>
-<h5 data-number="4.2.2.1.1" id="sec-3_arch_mem-6"><span
-class="book-secnum">4.2.2.1.1 </span>Accessi in lettura</h5>
+<h4 data-number="4.6.1.1" id="sec-3_arch_mem-5"><span
+class="book-secnum">4.6.1.1 </span>Accessi in lettura</h4>
 <p>Ogni volta che il processore accede alla cache per leggere si possono
 verificare due casi:</p>
 <ul>
@@ -314,8 +312,8 @@ al massimo pari a 5 ns?</p>
 4 + 100 (1-\rho_\eta) \le 5 \rightarrow \rho_\eta \ge 0.99
 </span></p>
 </div></details>
-<h5 data-number="4.2.2.1.2" id="sec-3_arch_mem-7"><span
-class="book-secnum">4.2.2.1.2 </span>Accessi in scrittura</h5>
+<h4 data-number="4.6.1.2" id="sec-3_arch_mem-6"><span
+class="book-secnum">4.6.1.2 </span>Accessi in scrittura</h4>
 <p>Le operazioni in scrittura (store) da parte del processore sono
 gestite in maniera particolare. Da un lato, sottostanno alle stesse
 caratteristiche che abbiamo visto per la lettura, con la differenza che,
@@ -329,8 +327,8 @@ opzioni:</p>
 <li>il write-through</li>
 <li>il write-back</li>
 </ul>
-<h6 data-number="4.2.2.1.2.1" id="sec-3_arch_mem-8"><span
-class="book-secnum">4.2.2.1.2.1 </span>Il write-through</h6>
+<h5 data-number="4.6.1.2.1" id="sec-3_arch_mem-7"><span
+class="book-secnum">4.6.1.2.1 </span>Il write-through</h5>
 <p>La soluzione più semplice a questo problema è che una scrittura, in
 caso di hit, scrive simultaneamente in RAM e in cache
 (<strong>write-through</strong>). Il write-through induce una scrittura
@@ -348,8 +346,8 @@ della cache si occuperà di scrivere tali dati in memoria attraverso
 operazioni di scrittura asincrona; se le scritture sono relativamente
 rare e se il buffer è abbastanza grande (4-8 posizioni), si maschera per
 la CPU la lentezza delle scritture in RAM.</p>
-<h6 data-number="4.2.2.1.2.2" id="sec-3_arch_mem-9"><span
-class="book-secnum">4.2.2.1.2.2 </span>Il write-back</h6>
+<h5 data-number="4.6.1.2.2" id="sec-3_arch_mem-8"><span
+class="book-secnum">4.6.1.2.2 </span>Il write-back</h5>
 <p>Una soluzione alternativa del problema della consistenza è il
 <strong>write-back</strong>. In questo caso, al momento di una scrittura
 si scrive solo in cache. Il blocco modificato viene copiato in RAM solo
@@ -361,9 +359,9 @@ che nel caso precedente. Di solito, si aggiunge un ulteriore bit
 stato modificato in scrittura oppure no. Nel primo caso viene copiato in
 memoria in fase di sostituzione, nel secondo viene semplicemente
 scartato.</p>
-<h5 data-number="4.2.2.1.3" id="sec-3_arch_mem-10"><span
-class="book-secnum">4.2.2.1.3 </span>Considerazioni aggiuntive sulle
-prestazioni del processore e della memoria</h5>
+<h4 data-number="4.6.1.3" id="sec-3_arch_mem-9"><span
+class="book-secnum">4.6.1.3 </span>Considerazioni aggiuntive sulle
+prestazioni del processore e della memoria</h4>
 <p>Qualche paragrafo fa abbiamo visto la misura del tempo di accesso
 medio al dato. Quest’ultima è una misura che ci permette di confrontare
 (abbastanza grossolanamente) sistemi caratterizzati da hit rate
@@ -423,16 +421,16 @@ x86 <a
 href="https://software.intel.com/content/www/br/pt/develop/articles/memory-level-roofline-model-with-advisor.html">esistono
 tool che permettono di analizzare</a> le performance dei programmi da
 questo punto di vista.</p>
-<h5 data-number="4.2.2.1.4" id="sec-3_arch_mem-11"><span
-class="book-secnum">4.2.2.1.4 </span>Configurazioni</h5>
+<h4 data-number="4.6.1.4" id="sec-3_arch_mem-10"><span
+class="book-secnum">4.6.1.4 </span>Configurazioni</h4>
 <p>Nel seguito assumeremo che le dimensioni delle memorie e dei blocchi
 di cache siano sempre uguali a potenze del 2. Come vedremo, questo
 permette di passare abbastanza velocemente dalla posizione di un blocco
 in memoria centrale ad uno in cache semplicemente scomponendo in maniera
 diversa l’indirizzo considerato.</p>
-<h6 data-number="4.2.2.1.4.1" id="sec-3_arch_mem-12"><span
-class="book-secnum">4.2.2.1.4.1 </span>La cache <em>direct
-mapped</em></h6>
+<h5 data-number="4.6.1.4.1" id="sec-3_arch_mem-11"><span
+class="book-secnum">4.6.1.4.1 </span>La cache <em>direct
+mapped</em></h5>
 <p>In una cache direct mapped, ciascuno dei blocchi in memoria centrale
 è mappato su uno ed uno solo blocco nella cache. Dato l’indice
 <code>ix</code> del blocco in memoria, l’indice <code>ixc</code> del
@@ -510,9 +508,9 @@ byte;</li>
 <p><img src="assets/cache-dm-ix-tag-ex.3d3a56af.svg"
 id="fig-cache-dm-ix-tag-ex" loading="lazy" /></p>
 </div></details>
-<h6 data-number="4.2.2.1.4.2" id="sec-3_arch_mem-13"><span
-class="book-secnum">4.2.2.1.4.2 </span>La cache direct mapped - esempio
-di funzionamento</h6>
+<h5 data-number="4.6.1.4.2" id="sec-3_arch_mem-12"><span
+class="book-secnum">4.6.1.4.2 </span>La cache direct mapped - esempio di
+funzionamento</h5>
 <p>Vediamo ora un esempio di simulazione di cache. Si consideri un
 sistema con le seguenti dimensioni:</p>
 <p><img src="assets/ex0-badge.2615c207.svg" id="fig-ex0-badge"
@@ -534,9 +532,9 @@ seguente traccia che indica se vi è un hit o miss e l’azione effettuata
 per ogni indirizzo (con effetto sul blocco della cache).</p>
 <p><img src="assets/ex0-complete-trace.402c88a4.svg"
 id="fig-ex0-complete-trace" loading="lazy" /></p>
-<h6 data-number="4.2.2.1.4.3" id="sec-3_arch_mem-14"><span
-class="book-secnum">4.2.2.1.4.3 </span>La cache totalmente
-associativa</h6>
+<h5 data-number="4.6.1.4.3" id="sec-3_arch_mem-13"><span
+class="book-secnum">4.6.1.4.3 </span>La cache totalmente
+associativa</h5>
 <p>Considerando la cache direct mapped, notiamo che essa sfrutta bene il
 principio di località spaziale<a href="#fn6" class="footnote-ref"
 id="fnref6" role="doc-noteref"><sup>6</sup></a> ma male quello di
@@ -579,9 +577,9 @@ byte in su) a causa del costo elevato in termini circuitali e di consumo
 di potenza (il tag è lungo, la circuiteria di confronto sull’intera
 etichetta per ogni blocco occupa molta area, la ricerca parallela su
 tutti i blocchi a ogni accesso consuma molta potenza).</p>
-<h6 data-number="4.2.2.1.4.4" id="sec-3_arch_mem-15"><span
-class="book-secnum">4.2.2.1.4.4 </span>La cache associativa ad <span
-class="math inline">n</span> vie</h6>
+<h5 data-number="4.6.1.4.4" id="sec-3_arch_mem-14"><span
+class="book-secnum">4.6.1.4.4 </span>La cache associativa ad <span
+class="math inline">n</span> vie</h5>
 <p>La cache associativa ad <span class="math inline">n</span> vie è un
 compromesso fra quella direct mapped e quella totalmente
 associativa.</p>
@@ -602,9 +600,9 @@ tag ricavato dall’indirizzo viene confrontato contemporaneamente con
 quelli dei due blocchi dell’insieme considerato. In pratica è come se
 avessimo due cache a indirizzamento diretto (di dimensione dimezzata)
 affiancate e le usassimo insieme.</p>
-<h6 data-number="4.2.2.1.4.5" id="sec-3_arch_mem-16"><span
-class="book-secnum">4.2.2.1.4.5 </span>Prestazioni dei vari tipi di
-cache</h6>
+<h5 data-number="4.6.1.4.5" id="sec-3_arch_mem-15"><span
+class="book-secnum">4.6.1.4.5 </span>Prestazioni dei vari tipi di
+cache</h5>
 <p>Consideriamo questa sequenza di indirizzi e una cache direct mapped
 con la seguente configurazione (molto piccola, giusto per fare un
 esempio):</p>
@@ -630,9 +628,9 @@ loading="lazy" /></p>
 <p>Si può notare che, per la stessa sequenza, la cache direct mapped
 ottiene 0 hit, quella associativa a 2 vie ottiene 1 hit e quella
 totalmente associativa ne ottiene 2.</p>
-<h6 data-number="4.2.2.1.4.6" id="sec-3_arch_mem-17"><span
-class="book-secnum">4.2.2.1.4.6 </span>Riassunto delle configurazioni
-possibili di una cache:</h6>
+<h5 data-number="4.6.1.4.6" id="sec-3_arch_mem-16"><span
+class="book-secnum">4.6.1.4.6 </span>Riassunto delle configurazioni
+possibili di una cache:</h5>
 <table>
 <thead>
 <tr>
@@ -663,10 +661,10 @@ possibili di una cache:</h6>
 </tr>
 </tbody>
 </table>
-<h4 data-number="4.2.2.2" id="sec-3_arch_mem-18"><span
-class="book-secnum">4.2.2.2 </span>Compromessi</h4>
-<h5 data-number="4.2.2.2.1" id="sec-3_arch_mem-19"><span
-class="book-secnum">4.2.2.2.1 </span>Sulle dimensioni</h5>
+<h3 data-number="4.6.2" id="sec-3_arch_mem-17"><span
+class="book-secnum">4.6.2 </span>Compromessi</h3>
+<h4 data-number="4.6.2.1" id="sec-3_arch_mem-18"><span
+class="book-secnum">4.6.2.1 </span>Sulle dimensioni</h4>
 <p>In generale, con blocchi più grandi si sfrutta meglio la località
 spaziale ma, a parità di dimensioni, se il blocco cresce troppo il
 numero dei blocchi diminuisce eccessivamente – aumenta la probabilità di
@@ -679,8 +677,8 @@ dovuto al resto del trasferimento (si deve tener conto della dimensione
 del bus fra la RAM e la cache!) Sperimentalmente dimensioni utili del
 blocco per ottenere miss rate accettabili sono da 16 a 128 byte (= da 4
 a 32 parole);</p>
-<h5 data-number="4.2.2.2.2" id="sec-3_arch_mem-20"><span
-class="book-secnum">4.2.2.2.2 </span>Sulla organizzazione</h5>
+<h4 data-number="4.6.2.2" id="sec-3_arch_mem-19"><span
+class="book-secnum">4.6.2.2 </span>Sulla organizzazione</h4>
 <p>La struttura a pipeline della CPU può richiedere la lettura di una
 istruzione contemporaneamente alla lettura o scrittura di un dato:
 quindi conviene introdurre cache separate per istruzioni e dati (split
