@@ -93,7 +93,7 @@ export function essentialPrimes(fn: KmapFunction, primes = primeImplicants(fn)):
   );
 }
 
-export type Cover = { cover: string[]; terms: number; literals: number };
+export type MinimumCovers = { covers: string[][]; terms: number; literals: number };
 
 const covered = (cubes: string[]) => new Set(cubes.flatMap(cubeCells));
 export const coversAllOnes = (fn: KmapFunction, cubes: string[]) => {
@@ -101,27 +101,33 @@ export const coversAllOnes = (fn: KmapFunction, cubes: string[]) => {
   return onSet(fn).every((m) => cells.has(m));
 };
 
-/** A minimum cover: fewest primes, then fewest literals (essentials always included). */
-export function minimumCover(fn: KmapFunction, primes = primeImplicants(fn)): Cover {
+/**
+ * Every minimum cover: fewest primes, then fewest literals. Each contains the essentials,
+ * followed by the other primes in the order of `primes`; the first is the widget's default.
+ * The search tries the subsets of the remaining candidates by increasing size, which for
+ * at most four variables (a handful of candidates) is immediate.
+ */
+export function minimumCovers(fn: KmapFunction, primes = primeImplicants(fn)): MinimumCovers {
   const essentials = essentialPrimes(fn, primes);
   const done = covered(essentials);
   const left = onSet(fn).filter((m) => !done.has(m));
   const candidates = primes.filter((p) => !essentials.includes(p) && cubeCells(p).some((m) => left.includes(m)));
   const cost = (cubes: string[]) => cubes.reduce((sum, c) => sum + literalCount(c), 0);
   for (let k = 0; k <= candidates.length; k++) {
-    let best: string[] | null = null;
+    const found: string[][] = [];
     const choose = (start: number, picked: string[]) => {
       if (picked.length === k) {
         const cells = covered(picked);
-        if (left.every((m) => cells.has(m)) && (!best || cost(picked) < cost(best))) best = picked.slice();
+        if (left.every((m) => cells.has(m))) found.push(picked);
         return;
       }
       for (let i = start; i < candidates.length; i++) choose(i + 1, [...picked, candidates[i]]);
     };
     choose(0, []);
-    if (best) {
-      const cover = [...essentials, ...(best as string[])];
-      return { cover, terms: cover.length, literals: cost(cover) };
+    if (found.length) {
+      const literals = cost(essentials) + Math.min(...found.map(cost));
+      const covers = found.map((picked) => [...essentials, ...picked]).filter((cover) => cost(cover) === literals);
+      return { covers, terms: essentials.length + k, literals };
     }
   }
   throw new Error("kmap: primes do not cover the function");

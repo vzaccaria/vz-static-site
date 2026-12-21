@@ -3068,6 +3068,24 @@ dd {
   margin: 0.5rem 0 0;
 }
 
+.kmap-widget__forms {
+  margin: 0.5rem 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.25rem;
+}
+
+.kmap-widget__forms button {
+  width: 100%;
+  text-align: left;
+}
+
+.kmap-widget__forms [aria-pressed="true"] {
+  border-color: var(--ds-colors-accent);
+  background: color-mix(in srgb, var(--ds-colors-accent) 10%, transparent);
+}
+
 .kmap-widget__feedback {
   min-height: 1.6em;
   margin: 0.6rem 0;

@@ -5,10 +5,11 @@ import {
   cubeOf,
   essentialPrimes,
   groupRects,
-  minimumCover,
+  minimumCovers,
   parseFunction,
   primeImplicants,
   randomFunction,
+  tableString,
 } from "../src/data/kmap-model";
 import { initialState, parseKmapSpec, reduce, renderKmapWidget, type KmapState } from "../src/data/kmap-widget";
 
@@ -21,23 +22,53 @@ test("primes, essentials and minimum cover of the step-by-step example", () => {
   const fn = parseFunction(abcd, "1110110001110101");
   assert.deepEqual(sorted(primeImplicants(fn)), sorted(["0-0-", "--01", "1--1", "00-0", "-010", "101-"]));
   assert.deepEqual(sorted(essentialPrimes(fn)), sorted(["0-0-", "1--1"]));
-  const minimum = minimumCover(fn);
-  assert.deepEqual(sorted(minimum.cover), sorted(["0-0-", "1--1", "-010"]));
+  const minimum = minimumCovers(fn);
+  assert.deepEqual(minimum.covers.map(sorted), [sorted(["0-0-", "1--1", "-010"])]);
   assert.equal(minimum.literals, 7);
 });
+
+// Brute force over every subset of primes: the reference for minimumCovers().
+function bruteForceMinima(table: string) {
+  const fn = parseFunction(abcd, table);
+  const primes = primeImplicants(fn);
+  const found: { cover: string[]; cost: number }[] = [];
+  for (let mask = 1; mask < 1 << primes.length; mask++) {
+    const cover = primes.filter((_, i) => mask & (1 << i));
+    const cells = new Set(cover.flatMap(cubeCells));
+    if (fn.values.every((v, m) => v !== 1 || cells.has(m))) {
+      found.push({ cover, cost: cover.reduce((sum, c) => sum + [...c].filter((b) => b !== "-").length, 0) });
+    }
+  }
+  const terms = Math.min(...found.map((f) => f.cover.length));
+  const literals = Math.min(...found.filter((f) => f.cover.length === terms).map((f) => f.cost));
+  return found.filter((f) => f.cover.length === terms && f.cost === literals).map((f) => sorted(f.cover).join(" "));
+}
 
 test("a function with no essential primes and two minimum covers", () => {
   const fn = parseFunction(abcd, "1010110000110101");
   assert.equal(primeImplicants(fn).length, 8);
   assert.deepEqual(essentialPrimes(fn), []);
-  assert.deepEqual([minimumCover(fn).terms, minimumCover(fn).literals], [4, 12]);
+  const minimum = minimumCovers(fn);
+  assert.deepEqual([minimum.terms, minimum.literals], [4, 12]);
+  assert.deepEqual(minimum.covers.map((c) => sorted(c).join(" ")).sort(), bruteForceMinima("1010110000110101").sort());
+  assert.equal(minimum.covers.length, 2);
+});
+
+test("minimumCovers finds exactly the minimum covers of random functions", () => {
+  let seed = 11;
+  const random = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  for (let i = 0; i < 40; i++) {
+    const fn = randomFunction(abcd, i % 2 === 0, random);
+    const table = tableString(fn);
+    assert.deepEqual(minimumCovers(fn).covers.map((c) => sorted(c).join(" ")).sort(), bruteForceMinima(table).sort(), table);
+  }
 });
 
 test("don't cares widen primes without having to be covered", () => {
   const fn = parseFunction(abcd, "010xxx000x011111");
   assert.deepEqual(sorted(primeImplicants(fn)), sorted(["-0-1", "--01", "1--1", "-10-", "11--"]));
   assert.deepEqual(essentialPrimes(fn), ["11--"]);
-  assert.deepEqual(sorted(minimumCover(fn).cover), sorted(["11--", "-0-1"]));
+  assert.deepEqual(minimumCovers(fn).covers.map(sorted), [sorted(["11--", "-0-1"])]);
 });
 
 test("groups are rectangles of 2^k cells, also across the edges", () => {
@@ -97,20 +128,10 @@ test("cover task: redundant and non-minimum covers are explained, the minimum co
   assert.equal(minimum.feedback?.tone, "done");
 });
 
-// Every minimum cover is accepted, not only the one minimumCover() returns.
+// Every minimum cover is accepted, not only the first one minimumCovers() returns.
 test("cover task: each of several equivalent minimum covers completes", () => {
   const table = "1010110000110101";
-  const fn = parseFunction(abcd, table);
-  const primes = primeImplicants(fn);
-  const { terms, literals } = minimumCover(fn);
-  const minima: string[][] = [];
-  for (let mask = 1; mask < 1 << primes.length; mask++) {
-    const cover = primes.filter((_, i) => mask & (1 << i));
-    const cells = new Set(cover.flatMap(cubeCells));
-    const coversAll = fn.values.every((v, m) => v !== 1 || cells.has(m));
-    const cost = cover.reduce((sum, c) => sum + [...c].filter((b) => b !== "-").length, 0);
-    if (coversAll && cover.length === terms && cost === literals) minima.push(cover);
-  }
+  const minima = bruteForceMinima(table).map((c) => c.split(" "));
   assert.ok(minima.length >= 2);
   for (const cover of minima) {
     let state = initialState({ variables: abcd, table, task: "cover" });
@@ -133,6 +154,22 @@ test("explore: every edit shows the primes, essentials and minimum form of the n
   state = reduce(reduce(state, { type: "toggle", cell: 3 }), { type: "toggle", cell: 3 });
   assert.equal(state.fn.values[3], 0);
   assert.equal(renderKmapWidget(state), view);
+});
+
+test("explore: equivalent minimum forms are all listed and each can be drawn", () => {
+  let state = initialState({ variables: abcd, table: "1010110000110101", task: "explore" });
+  const view = renderKmapWidget(state);
+  assert.match(view, /2 forme minime equivalenti: 4 termini, 12 letterali/);
+  assert.equal(view.match(/data-action="form"/g)?.length, 2);
+  assert.match(view, /data-form="0" aria-pressed="true"/);
+  state = reduce(state, { type: "form", index: 1 });
+  const second = renderKmapWidget(state);
+  assert.match(second, /data-form="1" aria-pressed="true"/);
+  assert.notEqual(second, view);
+  // Editing the map goes back to the first form of the new function.
+  assert.equal(reduce(state, { type: "toggle", cell: 15 }).form, 0);
+  // A single minimum form: no list to choose from.
+  assert.doesNotMatch(renderKmapWidget(initialState({ variables: abcd, table: "1110110001110101", task: "explore" })), /data-action="form"/);
 });
 
 test("explore: «Cancella» empties the map, «Ripristina» restores the function of the note", () => {

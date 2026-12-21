@@ -2,7 +2,7 @@
 // `widget: kmap` becomes this widget at build time (renderKmapHost, called by
 // course-books.ts); mountKmapWidgets() then makes it interactive in the page.
 // Two kinds of widget: `task: explore` lets the student edit the map and shows, after
-// every edit, the primes, the essentials and a minimum cover computed by the engine;
+// every edit, the primes, the essentials and every minimum form computed by the engine;
 // the practice tasks (tabs primes, essentials, cover) check the student's own groups.
 // State changes are pure functions (State -> State) and every change renders
 // the whole widget again from the state, so the server and the page share the view.
@@ -18,13 +18,13 @@ import {
   isImplicant,
   layout,
   literalCount,
-  minimumCover,
+  minimumCovers,
   parseFunction,
   primeImplicants,
   randomFunction,
   tableString,
   termLiterals,
-  type Cover,
+  type MinimumCovers,
   type KmapFunction,
   type Task,
 } from "./kmap-model";
@@ -43,6 +43,8 @@ export type KmapState = {
   original: KmapFunction;
   task: Mode;
   withDontCares: boolean;
+  /** Explore: which of the equivalent minimum forms is drawn. */
+  form: number;
   /** Practice: the cells of the group being built. */
   selection: number[];
   groups: string[];
@@ -59,6 +61,7 @@ export type KmapAction =
   | { type: "reveal" }
   | { type: "reset" }
   | { type: "clear" }
+  | { type: "form"; index: number }
   | { type: "random"; random?: () => number }
   | { type: "dontcares"; on: boolean };
 
@@ -97,6 +100,7 @@ export function initialState(spec: KmapSpec): KmapState {
     original: fn,
     task: spec.task,
     withDontCares: fn.values.includes("x"),
+    form: 0,
     selection: [],
     groups: [],
     feedback: null,
@@ -104,14 +108,14 @@ export function initialState(spec: KmapSpec): KmapState {
   };
 }
 
-// Primes, essentials and a minimum cover depend only on the function.
-const analyses = new Map<string, { primes: string[]; essentials: string[]; minimum: Cover }>();
+// Primes, essentials and the minimum covers depend only on the function.
+const analyses = new Map<string, { primes: string[]; essentials: string[]; minimum: MinimumCovers }>();
 function analyze(fn: KmapFunction) {
   const key = `${fn.variables.join(",")}:${tableString(fn)}`;
   let result = analyses.get(key);
   if (!result) {
     const primes = primeImplicants(fn);
-    result = { primes, essentials: essentialPrimes(fn, primes), minimum: minimumCover(fn, primes) };
+    result = { primes, essentials: essentialPrimes(fn, primes), minimum: minimumCovers(fn, primes) };
     analyses.set(key, result);
   }
   return result;
@@ -119,24 +123,25 @@ function analyze(fn: KmapFunction) {
 
 function targets(state: KmapState) {
   const { primes, essentials, minimum } = analyze(state.fn);
-  return state.task === "primes" ? primes : state.task === "essentials" ? essentials : minimum.cover;
+  return state.task === "primes" ? primes : state.task === "essentials" ? essentials : minimum.covers[0];
 }
 
 type ShownGroup = { cube: string; color: string; faded?: boolean; essential?: boolean; inCover?: boolean };
 
 /**
  * Groups on the map: the student's in practice; in explore every prime, those of the
- * minimum cover first (essentials leading), the others faded.
+ * chosen minimum form first (essentials leading), the others faded.
  */
 function shownGroups(state: KmapState): ShownGroup[] {
   if (state.task !== "explore") return state.groups.map((cube, i) => ({ cube, color: COLORS[i % COLORS.length] }));
   const { primes, essentials, minimum } = analyze(state.fn);
+  const cover = minimum.covers[state.form] ?? [];
   const group = (cube: string): ShownGroup => ({
     cube,
     color: COLORS[primes.indexOf(cube) % COLORS.length],
     essential: essentials.includes(cube),
-    inCover: minimum.cover.includes(cube),
-    faded: !minimum.cover.includes(cube),
+    inCover: cover.includes(cube),
+    faded: !cover.includes(cube),
   });
   const rank = (g: ShownGroup) => (g.essential ? 0 : g.inCover ? 1 : 2);
   return primes.map(group).sort((a, b) => rank(a) - rank(b));
@@ -145,13 +150,13 @@ function shownGroups(state: KmapState): ShownGroup[] {
 const ones = (fn: KmapFunction) => fn.values.flatMap((v, m) => (v === 1 ? [m] : []));
 const literalSum = (cubes: string[]) => cubes.reduce((sum, c) => sum + literalCount(c), 0);
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
-const cleared = (state: KmapState): KmapState => ({ ...state, selection: [], groups: [], feedback: null, revealed: false });
+const cleared = (state: KmapState): KmapState => ({ ...state, form: 0, selection: [], groups: [], feedback: null, revealed: false });
 const NEXT_VALUE = { 0: 1, 1: "x", x: 0 } as const;
 
 /** Explore: a click cycles the cell through 0, 1 and don't care. */
 function edit(state: KmapState, cell: number): KmapState {
   const values = state.fn.values.map((v, m) => (m === cell ? NEXT_VALUE[v] : v));
-  return { ...state, fn: { ...state.fn, values } };
+  return { ...state, fn: { ...state.fn, values }, form: 0 };
 }
 
 function termText(cube: string, variables: string[]) {
@@ -271,6 +276,8 @@ export function reduce(state: KmapState, action: KmapAction): KmapState {
       return cleared(state.task === "explore" ? { ...state, fn: state.original } : state);
     case "clear":
       return cleared({ ...state, fn: { ...state.fn, values: state.fn.values.map(() => 0) } });
+    case "form":
+      return { ...state, form: action.index };
     case "random":
       return cleared({ ...state, fn: randomFunction(state.fn.variables, state.withDontCares, action.random) });
     case "dontcares":
@@ -383,9 +390,11 @@ function progressHtml(state: KmapState) {
 function summaryHtml(state: KmapState) {
   const { primes, essentials, minimum } = analyze(state.fn);
   if (!primes.length) return "Nessun 1 da coprire";
+  const forms = minimum.covers.length;
   return (
     `${plural(primes.length, "implicante primo", "implicanti primi")}, ${plural(essentials.length, "essenziale", "essenziali")} · ` +
-    `forma minima: ${plural(minimum.terms, "termine", "termini")}, ${plural(minimum.literals, "letterale", "letterali")}`
+    `${forms === 1 ? "forma minima" : `${forms} forme minime equivalenti`}: ` +
+    `${plural(minimum.terms, "termine", "termini")}, ${plural(minimum.literals, "letterale", "letterali")}`
   );
 }
 
@@ -409,12 +418,22 @@ function sideHtml(state: KmapState) {
         `</li>`,
     )
     .join("");
-  const terms = explore ? shown.filter((g) => g.inCover) : shown;
-  const sum =
-    explore || terms.length
-      ? `<p class="kmap-widget__sum"><var>f</var> = ${terms.length ? terms.map((g) => termHtml(g.cube, fn.variables)).join(" + ") : "0"}</p>`
-      : "";
+  const sumOf = (cubes: string[]) => (cubes.length ? cubes.map((c) => termHtml(c, fn.variables)).join(" + ") : "0");
   const progress = explore ? summaryHtml(state) : progressHtml(state);
+  let sum = shown.length ? `<p class="kmap-widget__sum"><var>f</var> = ${sumOf(shown.map((g) => g.cube))}</p>` : "";
+  if (explore) {
+    const { covers } = analyze(fn).minimum;
+    sum =
+      covers.length > 1
+        ? `<ol class="kmap-widget__forms">${covers
+            .map(
+              (cover, i) =>
+                `<li><button type="button" data-action="form" data-form="${i}" aria-pressed="${i === state.form}">` +
+                `<var>f</var> = ${sumOf(cover)}</button></li>`,
+            )
+            .join("")}</ol>`
+        : `<p class="kmap-widget__sum"><var>f</var> = ${sumOf(covers[0] ?? [])}</p>`;
+  }
   return `<div class="kmap-widget__side"><p class="kmap-widget__progress">${progress}</p><ol class="kmap-widget__groups">${items}</ol>${sum}</div>`;
 }
 
@@ -483,6 +502,7 @@ function actionOf(target: Element, event: Event): KmapAction | null {
   if (action === "dontcares") return event.type === "change" ? { type: "dontcares", on: (control as HTMLInputElement).checked } : null;
   if (event.type !== "click") return null;
   if (action === "task") return { type: "task", task: control.dataset.task as Task };
+  if (action === "form") return { type: "form", index: Number(control.dataset.form) };
   if (action === "remove") return { type: "remove", cube: control.dataset.cube! };
   if (action === "add" || action === "deselect" || action === "reveal" || action === "reset" || action === "random" || action === "clear") {
     return { type: action };
@@ -497,7 +517,11 @@ function focusKey(element: Element | null) {
   if (cell) return `[data-cell="${cell.dataset.cell}"]`;
   const control = element.closest<HTMLElement>("[data-action]");
   if (!control) return null;
-  const extra = control.dataset.task ? `[data-task="${control.dataset.task}"]` : "";
+  const extra = control.dataset.task
+    ? `[data-task="${control.dataset.task}"]`
+    : control.dataset.form
+      ? `[data-form="${control.dataset.form}"]`
+      : "";
   return `[data-action="${control.dataset.action}"]${extra}`;
 }
 
