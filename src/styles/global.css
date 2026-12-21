@@ -2901,6 +2901,12 @@ dd {
   color: var(--ds-colors-fg_inverse);
 }
 
+.kmap-widget button.is-primary:disabled {
+  border-color: currentColor;
+  background: transparent;
+  color: var(--ds-colors-fg3);
+}
+
 .kmap-widget__function {
   margin: 0.8rem 0 0.2rem;
   font-family: var(--ds-fonts-serif), serif;
@@ -2996,6 +3002,21 @@ dd {
 
 .kmap-widget__group.is-solution {
   stroke-dasharray: 5 3;
+}
+
+.kmap-widget__group.is-faded {
+  fill-opacity: 0.05;
+  stroke-opacity: 0.45;
+  stroke-dasharray: 3 3;
+}
+
+.kmap-widget__tag {
+  margin-left: auto;
+  font-family: var(--ds-fonts-mono, monospace);
+  font-size: 0.7rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ds-colors-success);
 }
 
 .kmap-widget__side {

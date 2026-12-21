@@ -1,6 +1,9 @@
 // Karnaugh-map practice widget of the online notes. A ```book-widget block with
 // `widget: kmap` becomes this widget at build time (renderKmapHost, called by
 // course-books.ts); mountKmapWidgets() then makes it interactive in the page.
+// Two kinds of tab: «Esplora» lets the student edit the map and walks through the
+// method step by step (primes, essentials, minimum cover), with the engine doing the
+// work; the practice tabs check the student's own groups.
 // State changes are pure functions (State -> State) and every change renders
 // the whole widget again from the state, so the server and the page share the view.
 
@@ -26,13 +29,18 @@ import {
   type Task,
 } from "./kmap-model";
 
-export type KmapSpec = { variables: string[]; table: string; task: Task };
+export type Mode = "explore" | Task;
+const MODES: Mode[] = ["explore", ...TASKS];
+export type KmapSpec = { variables: string[]; table: string; task: Mode };
 
 type Tone = "info" | "ok" | "error" | "done";
 export type KmapState = {
   fn: KmapFunction;
-  task: Task;
+  task: Mode;
+  /** Explore tab: 0 edits the map, 1-3 show primes, essentials, minimum cover. */
+  step: number;
   withDontCares: boolean;
+  /** Practice: the cells of the group being built. Explore: the cell last probed. */
   selection: number[];
   groups: string[];
   feedback: { tone: Tone; text: string } | null;
@@ -44,13 +52,18 @@ export type KmapAction =
   | { type: "add" }
   | { type: "deselect" }
   | { type: "remove"; cube: string }
-  | { type: "task"; task: Task }
+  | { type: "task"; task: Mode }
+  | { type: "next" }
+  | { type: "previous" }
   | { type: "reveal" }
   | { type: "reset" }
   | { type: "random"; random?: () => number }
   | { type: "dontcares"; on: boolean };
 
-const TASK_LABELS: Record<Task, string> = {
+const LAST_STEP = 3;
+
+const TASK_LABELS: Record<Mode, string> = {
+  explore: "Esplora",
   primes: "Implicanti primi",
   essentials: "Essenziali",
   cover: "Copertura minima",
@@ -72,10 +85,10 @@ export function parseKmapSpec(raw: unknown): KmapSpec {
   if (widget !== "kmap") throw new Error(`kmap: widget must be kmap, not ${String(widget)}`);
   const unknown = Object.keys(rest);
   if (unknown.length) throw new Error(`kmap: unknown option ${unknown.join(", ")}`);
-  if (!TASKS.includes(task as Task)) throw new Error(`kmap: task must be one of ${TASKS.join(", ")}`);
+  if (!MODES.includes(task as Mode)) throw new Error(`kmap: task must be one of ${MODES.join(", ")}`);
   if (typeof table === "number") throw new Error("kmap: quote the table ('0101…'), or YAML reads it as a number");
   const fn = parseFunction(variables, table);
-  return { variables: fn.variables, table: tableString(fn), task: task as Task };
+  return { variables: fn.variables, table: tableString(fn), task: task as Mode };
 }
 
 export function initialState(spec: KmapSpec): KmapState {
@@ -83,6 +96,7 @@ export function initialState(spec: KmapSpec): KmapState {
   return {
     fn,
     task: spec.task,
+    step: 0,
     withDontCares: fn.values.includes("x"),
     selection: [],
     groups: [],
@@ -109,10 +123,57 @@ function targets(state: KmapState) {
   return state.task === "primes" ? primes : state.task === "essentials" ? essentials : minimum.cover;
 }
 
+/** Groups on the map: the student's in practice, the current step's in explore. */
+function shownGroups(state: KmapState): { cube: string; color: string; faded?: boolean; essential?: boolean }[] {
+  if (state.task !== "explore") return state.groups.map((cube, i) => ({ cube, color: COLORS[i % COLORS.length] }));
+  if (state.step === 0) return [];
+  const { primes, essentials, minimum } = analyze(state.fn);
+  // A prime keeps its colour from step to step.
+  const group = (cube: string) => ({
+    cube,
+    color: COLORS[primes.indexOf(cube) % COLORS.length],
+    essential: state.step >= 2 && essentials.includes(cube),
+    faded: state.step === 2 && !essentials.includes(cube),
+  });
+  return (state.step === LAST_STEP ? minimum.cover : primes).map(group);
+}
+
 const ones = (fn: KmapFunction) => fn.values.flatMap((v, m) => (v === 1 ? [m] : []));
 const literalSum = (cubes: string[]) => cubes.reduce((sum, c) => sum + literalCount(c), 0);
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
-const cleared = (state: KmapState): KmapState => ({ ...state, selection: [], groups: [], feedback: null, revealed: false });
+const cleared = (state: KmapState): KmapState => ({ ...state, step: 0, selection: [], groups: [], feedback: null, revealed: false });
+const termList = (cubes: string[], variables: string[]) => cubes.map((c) => `<b>${termHtml(c, variables)}</b>`).join(", ");
+const NEXT_VALUE = { 0: 1, 1: "x", x: 0 } as const;
+
+/** Explore, step 0: a click cycles the cell through 0, 1 and don't care. */
+function edit(state: KmapState, cell: number): KmapState {
+  const values = state.fn.values.map((v, m) => (m === cell ? NEXT_VALUE[v] : v));
+  return { ...state, fn: { ...state.fn, values }, selection: [], feedback: null };
+}
+
+/** Explore, steps 1-3: what the clicked cell says about the current step. */
+function probe(state: KmapState, m: number): KmapState {
+  const { fn } = state;
+  const info = (text: string): KmapState => ({ ...state, selection: [m], feedback: { tone: "info", text } });
+  const v = fn.values[m];
+  if (v === 0) return info(`Il mintermine ${m} vale 0: nessun implicante lo copre.`);
+  if (v === "x") return info(`Il mintermine ${m} è una condizione di indifferenza: può allargare un raggruppamento, ma non va coperto.`);
+  const { primes, essentials, minimum } = analyze(fn);
+  const by = (cubes: string[]) => cubes.filter((c) => cubeCells(c).includes(m));
+  if (state.step === 1) {
+    const covering = by(primes);
+    return covering.length === 1
+      ? info(`Il mintermine ${m} è coperto da un solo implicante primo, ${termList(covering, fn.variables)}: quindi è essenziale.`)
+      : info(`Il mintermine ${m} è coperto da ${covering.length} implicanti primi (${termList(covering, fn.variables)}): da solo non ne rende essenziale nessuno.`);
+  }
+  if (state.step === 2) {
+    const essential = by(essentials);
+    return essential.length
+      ? info(`Il mintermine ${m} è già coperto dall'essenziale ${termList(essential, fn.variables)}.`)
+      : info(`Il mintermine ${m} non è coperto da nessun essenziale: per coprirlo serve uno fra ${termList(by(primes), fn.variables)}.`);
+  }
+  return info(`Nella copertura minima il mintermine ${m} è coperto da ${termList(by(minimum.cover), fn.variables)}.`);
+}
 
 function termText(cube: string, variables: string[]) {
   const literals = termLiterals(cube, variables);
@@ -204,6 +265,7 @@ function add(state: KmapState): KmapState {
 export function reduce(state: KmapState, action: KmapAction): KmapState {
   switch (action.type) {
     case "toggle": {
+      if (state.task === "explore") return state.step === 0 ? edit(state, action.cell) : probe(state, action.cell);
       if (state.revealed) return state;
       const selection = state.selection.includes(action.cell)
         ? state.selection.filter((c) => c !== action.cell)
@@ -218,6 +280,14 @@ export function reduce(state: KmapState, action: KmapAction): KmapState {
       return { ...state, groups: state.groups.filter((g) => g !== action.cube), feedback: null, revealed: false };
     case "task":
       return cleared({ ...state, task: action.task });
+    case "next":
+      if (state.step === LAST_STEP) return state;
+      if (state.step === 0 && !state.fn.values.includes(1)) {
+        return { ...state, feedback: { tone: "error", text: "La funzione non ha nessun 1: non c'è niente da coprire." } };
+      }
+      return { ...state, step: state.step + 1, selection: [], feedback: null };
+    case "previous":
+      return state.step === 0 ? state : { ...state, step: state.step - 1, selection: [], feedback: null };
     case "reveal": {
       const solution = targets(state);
       const text =
@@ -293,7 +363,8 @@ function mapSvg(state: KmapState) {
       const m = cellAt(n, r, c);
       const v = fn.values[m];
       const selected = state.selection.includes(m);
-      const label = `Mintermine ${m}, ${assignment(m)}, valore ${v === "x" ? "indifferente" : v}`;
+      const hint = state.task === "explore" ? (state.step === 0 ? ", clic per cambiare valore" : ", clic per i dettagli") : "";
+      const label = `Mintermine ${m}, ${assignment(m)}, valore ${v === "x" ? "indifferente" : v}${hint}`;
       parts.push(
         `<g class="kmap-widget__cell${selected ? " is-selected" : ""}" data-cell="${m}" role="button" tabindex="0" aria-pressed="${selected}" aria-label="${label}">` +
           `<rect x="${left + c * CELL}" y="${top + r * CELL}" width="${CELL}" height="${CELL}"/>` +
@@ -304,15 +375,15 @@ function mapSvg(state: KmapState) {
     }),
   );
   const clip = `kmap-clip-${n}`;
-  const groups = state.groups.flatMap((cube, index) => {
+  const groups = shownGroups(state).flatMap(({ cube, color, faded }, index) => {
     const inset = 4 + (index % 4) * 3;
-    const color = COLORS[index % COLORS.length];
+    const classes = `kmap-widget__group${state.revealed ? " is-solution" : ""}${faded ? " is-faded" : ""}`;
     return groupRects(cube, n).map((g) => {
       const x0 = left + g.c0 * CELL + (g.openLeft ? -CELL / 2 : inset);
       const x1 = left + (g.c1 + 1) * CELL + (g.openRight ? CELL / 2 : -inset);
       const y0 = top + g.r0 * CELL + (g.openTop ? -CELL / 2 : inset);
       const y1 = top + (g.r1 + 1) * CELL + (g.openBottom ? CELL / 2 : -inset);
-      return `<rect class="kmap-widget__group${state.revealed ? " is-solution" : ""}" style="--group: ${color}" x="${x0}" y="${y0}" width="${x1 - x0}" height="${y1 - y0}" rx="10"/>`;
+      return `<rect class="${classes}" style="--group: ${color}" x="${x0}" y="${y0}" width="${x1 - x0}" height="${y1 - y0}" rx="10"/>`;
     });
   });
   return (
@@ -335,43 +406,94 @@ function progressHtml(state: KmapState) {
   return `Trovati: ${state.groups.length} di ${goal.length}`;
 }
 
-export function renderKmapWidget(state: KmapState) {
+const STEP_NAMES = ["Mappa", "Implicanti primi", "Essenziali", "Copertura minima"];
+
+/** Explanation of the current step of the explore tab, ending with the question to think about. */
+function stepText(state: KmapState) {
   const { fn } = state;
-  const tabs = TASKS.map(
-    (task) =>
-      `<button type="button" role="tab" aria-selected="${task === state.task}" data-action="task" data-task="${task}">${TASK_LABELS[task]}</button>`,
-  ).join("");
-  const groups = state.groups
+  if (state.step === 0) {
+    return "Modifica la funzione con un clic sulle celle (0 → 1 → –), poi premi «Avanti» per applicare il metodo un passo alla volta.";
+  }
+  const { primes, essentials, minimum } = analyze(fn);
+  const ask = (question: string) => ` <i>Prima di andare avanti:</i> ${question} Clicca una cella per verificarlo.`;
+  if (state.step === 1) {
+    return (
+      `<b>Passo 1 · implicanti primi.</b> I raggruppamenti di 1 (e di –) più grandi possibile, non contenuti in nessun altro: ` +
+      `${primes.length === 1 ? "c'è 1 implicante primo" : `sono ${primes.length}`}.` +
+      ask("quali 1 sono coperti da un solo implicante primo?")
+    );
+  }
+  if (state.step === 2) {
+    const head = "<b>Passo 2 · essenziali.</b> Un implicante primo è essenziale se è l'unico a coprire almeno un 1";
+    if (!essentials.length) return `${head}: questa funzione non ne ha, quindi gli 1 vanno coperti scegliendo fra i primi.${ask("quali primi conviene scegliere?")}`;
+    if (coversAllOnes(fn, essentials)) return `${head}: qui gli essenziali, in colore pieno, coprono già tutti gli 1.`;
+    return `${head}: qui ${essentials.length === 1 ? "ce n'è 1" : `sono ${essentials.length}`}, in colore pieno.${ask("quali 1 restano scoperti, e quale primo li copre col minor numero di letterali?")}`;
+  }
+  return (
+    `<b>Passo 3 · copertura minima.</b> Agli essenziali si aggiungono i primi che coprono gli 1 rimasti, col minor numero di termini e poi di letterali: ` +
+    `${plural(minimum.terms, "termine", "termini")} e ${plural(minimum.literals, "letterale", "letterali")}.`
+  );
+}
+
+function sideHtml(state: KmapState) {
+  const { fn } = state;
+  const explore = state.task === "explore";
+  const shown = shownGroups(state);
+  const items = shown
     .map(
-      (cube, index) =>
-        `<li><span class="kmap-widget__swatch" style="--group: ${COLORS[index % COLORS.length]}"></span>` +
+      ({ cube, color, essential }) =>
+        `<li><span class="kmap-widget__swatch" style="--group: ${color}"></span>` +
         `<span class="kmap-widget__term">${termHtml(cube, fn.variables)}</span>` +
-        `<button type="button" data-action="remove" data-cube="${cube}" aria-label="Rimuovi ${termText(cube, fn.variables)}">×</button></li>`,
+        (explore
+          ? essential ? `<span class="kmap-widget__tag">essenziale</span>` : ""
+          : `<button type="button" data-action="remove" data-cube="${cube}" aria-label="Rimuovi ${termText(cube, fn.variables)}">×</button>`) +
+        `</li>`,
     )
     .join("");
-  const sum = state.groups.length
-    ? `<p class="kmap-widget__sum"><var>f</var> = ${state.groups.map((c) => termHtml(c, fn.variables)).join(" + ")}</p>`
-    : "";
-  const feedback = state.feedback
-    ? `<p class="kmap-widget__feedback is-${state.feedback.tone}" role="status">${state.feedback.text}</p>`
-    : `<p class="kmap-widget__feedback" role="status"></p>`;
+  const final = explore ? state.step === LAST_STEP : shown.length > 0;
+  const sum = final ? `<p class="kmap-widget__sum"><var>f</var> = ${shown.map((g) => termHtml(g.cube, fn.variables)).join(" + ")}</p>` : "";
+  const progress = explore ? `Passo ${state.step} di ${LAST_STEP} · ${STEP_NAMES[state.step]}` : progressHtml(state);
+  return `<div class="kmap-widget__side"><p class="kmap-widget__progress">${progress}</p><ol class="kmap-widget__groups">${items}</ol>${sum}</div>`;
+}
+
+function actionsHtml(state: KmapState) {
+  const random =
+    `<button type="button" data-action="random">Nuova funzione</button>` +
+    `<label><input type="checkbox" data-action="dontcares"${state.withDontCares ? " checked" : ""}> con indifferenze</label>`;
+  if (state.task === "explore") {
+    return (
+      `<button type="button" data-action="previous"${state.step === 0 ? " disabled" : ""}>Indietro</button>` +
+      `<button type="button" class="is-primary" data-action="next"${state.step === LAST_STEP ? " disabled" : ""}>Avanti</button>` +
+      random
+    );
+  }
   return (
-    `<header class="kmap-widget__header"><p class="kmap-widget__eyebrow">Esercitati · mappe di Karnaugh</p>` +
-    `<div class="kmap-widget__tabs" role="tablist">${tabs}</div></header>` +
-    `<p class="kmap-widget__function">${functionHtml(fn)}</p>` +
-    `<p class="kmap-widget__goal">${GOALS[state.task]}</p>` +
-    `<div class="kmap-widget__board">${mapSvg(state)}` +
-    `<div class="kmap-widget__side"><p class="kmap-widget__progress">${progressHtml(state)}</p>` +
-    `<ol class="kmap-widget__groups">${groups}</ol>${sum}</div></div>` +
-    feedback +
-    `<div class="kmap-widget__actions">` +
     `<button type="button" class="is-primary" data-action="add"${state.revealed ? " disabled" : ""}>Aggiungi</button>` +
     `<button type="button" data-action="deselect"${state.selection.length ? "" : " disabled"}>Deseleziona</button>` +
     `<button type="button" data-action="reveal">Mostra soluzione</button>` +
     `<button type="button" data-action="reset">Ricomincia</button>` +
-    `<button type="button" data-action="random">Nuova funzione</button>` +
-    `<label><input type="checkbox" data-action="dontcares"${state.withDontCares ? " checked" : ""}> con indifferenze</label>` +
-    `</div>`
+    random
+  );
+}
+
+export function renderKmapWidget(state: KmapState) {
+  const { fn } = state;
+  const explore = state.task === "explore";
+  const tabs = MODES.map(
+    (task) =>
+      `<button type="button" role="tab" aria-selected="${task === state.task}" data-action="task" data-task="${task}">${TASK_LABELS[task]}</button>`,
+  ).join("");
+  const feedback = state.feedback
+    ? `<p class="kmap-widget__feedback is-${state.feedback.tone}" role="status">${state.feedback.text}</p>`
+    : `<p class="kmap-widget__feedback" role="status"></p>`;
+  return (
+    `<header class="kmap-widget__header"><p class="kmap-widget__eyebrow">${explore ? "Esplora" : "Esercitati"} · mappe di Karnaugh</p>` +
+    `<div class="kmap-widget__tabs" role="tablist">${tabs}</div></header>` +
+    `<p class="kmap-widget__function">${functionHtml(fn)}</p>` +
+    `<p class="kmap-widget__goal">${explore ? stepText(state) : GOALS[state.task as Task]}</p>` +
+    `<div class="kmap-widget__board">${mapSvg(state)}${sideHtml(state)}</div>` +
+    feedback +
+    `<div class="kmap-widget__actions">${actionsHtml(state)}</div>`
   );
 }
 
@@ -395,9 +517,12 @@ function actionOf(target: Element, event: Event): KmapAction | null {
   const action = control.dataset.action;
   if (action === "dontcares") return event.type === "change" ? { type: "dontcares", on: (control as HTMLInputElement).checked } : null;
   if (event.type !== "click") return null;
-  if (action === "task") return { type: "task", task: control.dataset.task as Task };
+  if (action === "task") return { type: "task", task: control.dataset.task as Mode };
   if (action === "remove") return { type: "remove", cube: control.dataset.cube! };
-  if (action === "add" || action === "deselect" || action === "reveal" || action === "reset" || action === "random") {
+  if (
+    action === "add" || action === "deselect" || action === "reveal" || action === "reset" || action === "random" ||
+    action === "next" || action === "previous"
+  ) {
     return { type: action };
   }
   return null;

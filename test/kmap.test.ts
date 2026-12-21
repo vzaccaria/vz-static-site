@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
+  cubeCells,
   cubeOf,
   essentialPrimes,
   groupRects,
@@ -94,6 +95,62 @@ test("cover task: redundant and non-minimum covers are explained, the minimum co
   let minimum = state;
   for (const cells of [[0, 1, 4, 5], [9, 11, 13, 15], [2, 10]]) minimum = addGroup(minimum, cells);
   assert.equal(minimum.feedback?.tone, "done");
+});
+
+// Every minimum cover is accepted, not only the one minimumCover() returns.
+test("cover task: each of several equivalent minimum covers completes", () => {
+  const table = "1010110000110101";
+  const fn = parseFunction(abcd, table);
+  const primes = primeImplicants(fn);
+  const { terms, literals } = minimumCover(fn);
+  const minima: string[][] = [];
+  for (let mask = 1; mask < 1 << primes.length; mask++) {
+    const cover = primes.filter((_, i) => mask & (1 << i));
+    const cells = new Set(cover.flatMap(cubeCells));
+    const coversAll = fn.values.every((v, m) => v !== 1 || cells.has(m));
+    const cost = cover.reduce((sum, c) => sum + [...c].filter((b) => b !== "-").length, 0);
+    if (coversAll && cover.length === terms && cost === literals) minima.push(cover);
+  }
+  assert.ok(minima.length >= 2);
+  for (const cover of minima) {
+    let state = initialState({ variables: abcd, table, task: "cover" });
+    for (const cube of cover) state = addGroup(state, cubeCells(cube));
+    assert.equal(state.feedback?.tone, "done", cover.join(" "));
+  }
+});
+
+test("explore: cells are edited on the map step, then probed on the later steps", () => {
+  let state = initialState({ variables: abcd, table: "1110110001110101", task: "explore" });
+  state = reduce(state, { type: "toggle", cell: 3 });
+  assert.equal(state.fn.values[3], 1);
+  state = reduce(state, { type: "toggle", cell: 3 });
+  assert.equal(state.fn.values[3], "x");
+  state = reduce(state, { type: "toggle", cell: 3 });
+  assert.equal(state.fn.values[3], 0);
+  state = reduce(state, { type: "next" });
+  assert.equal(state.step, 1);
+  // Minterm 4 is covered only by a'c' (0-0-), which is therefore essential.
+  const probed = reduce(state, { type: "toggle", cell: 4 });
+  assert.equal(probed.fn.values[4], 1);
+  assert.deepEqual(probed.selection, [4]);
+  assert.match(probed.feedback!.text, /un solo implicante primo.*essenziale/);
+  assert.match(reduce(state, { type: "toggle", cell: 0 }).feedback!.text, /coperto da 2 implicanti primi/);
+  state = reduce(reduce(state, { type: "next" }), { type: "toggle", cell: 10 });
+  assert.match(state.feedback!.text, /non è coperto da nessun essenziale/);
+  state = reduce(state, { type: "next" });
+  assert.equal(state.step, 3);
+  assert.equal(reduce(state, { type: "next" }).step, 3);
+  assert.match(reduce(state, { type: "toggle", cell: 10 }).feedback!.text, /copertura minima/);
+  assert.equal(reduce(state, { type: "random" }).step, 0);
+});
+
+test("explore: a function without ones cannot go past the map", () => {
+  // Cell 0 goes 1 -> x -> 0: the student has cleared the only 1.
+  let state = initialState({ variables: ["a", "b"], table: "1000", task: "explore" });
+  state = reduce(reduce(state, { type: "toggle", cell: 0 }), { type: "toggle", cell: 0 });
+  const next = reduce(state, { type: "next" });
+  assert.equal(next.step, 0);
+  assert.equal(next.feedback?.tone, "error");
 });
 
 test("widget specs are validated", () => {
