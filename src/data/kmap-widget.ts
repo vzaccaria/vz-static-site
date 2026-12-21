@@ -58,6 +58,7 @@ export type KmapAction =
   | { type: "task"; task: Task }
   | { type: "reveal" }
   | { type: "reset" }
+  | { type: "clear" }
   | { type: "random"; random?: () => number }
   | { type: "dontcares"; on: boolean };
 
@@ -268,6 +269,8 @@ export function reduce(state: KmapState, action: KmapAction): KmapState {
     }
     case "reset":
       return cleared(state.task === "explore" ? { ...state, fn: state.original } : state);
+    case "clear":
+      return cleared({ ...state, fn: { ...state.fn, values: state.fn.values.map(() => 0) } });
     case "random":
       return cleared({ ...state, fn: randomFunction(state.fn.variables, state.withDontCares, action.random) });
     case "dontcares":
@@ -416,13 +419,17 @@ function sideHtml(state: KmapState) {
 }
 
 function actionsHtml(state: KmapState) {
+  if (state.task === "explore") {
+    const edited = tableString(state.fn) !== tableString(state.original);
+    const empty = state.fn.values.every((v) => v === 0);
+    return (
+      `<button type="button" data-action="reset"${edited ? "" : " disabled"}>Ripristina</button>` +
+      `<button type="button" data-action="clear"${empty ? " disabled" : ""}>Cancella</button>`
+    );
+  }
   const random =
     `<button type="button" data-action="random">Nuova funzione</button>` +
     `<label><input type="checkbox" data-action="dontcares"${state.withDontCares ? " checked" : ""}> con indifferenze</label>`;
-  if (state.task === "explore") {
-    const edited = tableString(state.fn) !== tableString(state.original);
-    return `<button type="button" data-action="reset"${edited ? "" : " disabled"}>Ripristina</button>` + random;
-  }
   return (
     `<button type="button" class="is-primary" data-action="add"${state.revealed ? " disabled" : ""}>Aggiungi</button>` +
     `<button type="button" data-action="deselect"${state.selection.length ? "" : " disabled"}>Deseleziona</button>` +
@@ -477,7 +484,7 @@ function actionOf(target: Element, event: Event): KmapAction | null {
   if (event.type !== "click") return null;
   if (action === "task") return { type: "task", task: control.dataset.task as Task };
   if (action === "remove") return { type: "remove", cube: control.dataset.cube! };
-  if (action === "add" || action === "deselect" || action === "reveal" || action === "reset" || action === "random") {
+  if (action === "add" || action === "deselect" || action === "reveal" || action === "reset" || action === "random" || action === "clear") {
     return { type: action };
   }
   return null;

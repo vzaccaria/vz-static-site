@@ -135,14 +135,15 @@ test("explore: every edit shows the primes, essentials and minimum form of the n
   assert.equal(renderKmapWidget(state), view);
 });
 
-test("explore: «Ripristina» restores the function of the note, also after a random one", () => {
+test("explore: «Cancella» empties the map, «Ripristina» restores the function of the note", () => {
   const spec = { variables: abcd, table: "1110110001110101", task: "explore" as const };
-  let seed = 7;
-  const random = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-  let state = reduce(initialState(spec), { type: "random", random });
+  let state = reduce(initialState(spec), { type: "clear" });
+  assert.ok(state.fn.values.every((v) => v === 0));
+  assert.match(renderKmapWidget(state), /data-action="clear" disabled/);
   state = reduce(state, { type: "toggle", cell: 5 });
   state = reduce(state, { type: "reset" });
   assert.deepEqual(state.fn, initialState(spec).fn);
+  assert.doesNotMatch(renderKmapWidget(state), /data-action="(random|dontcares)"/);
 });
 
 test("explore: a function without ones has no primes and f = 0", () => {
