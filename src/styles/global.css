@@ -3019,6 +3019,14 @@ dd {
   color: var(--ds-colors-success);
 }
 
+.kmap-widget__tag.is-cover {
+  color: var(--ds-colors-fg2);
+}
+
+.kmap-widget__groups li.is-faded {
+  opacity: 0.6;
+}
+
 .kmap-widget__side {
   flex: 1 1 12rem;
   min-width: 0;

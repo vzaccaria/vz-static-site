@@ -10,7 +10,7 @@ import {
   primeImplicants,
   randomFunction,
 } from "../src/data/kmap-model";
-import { initialState, parseKmapSpec, reduce, type KmapState } from "../src/data/kmap-widget";
+import { initialState, parseKmapSpec, reduce, renderKmapWidget, type KmapState } from "../src/data/kmap-widget";
 
 const abcd = ["a", "b", "c", "d"];
 const sorted = (cubes: string[]) => [...cubes].sort();
@@ -119,38 +119,39 @@ test("cover task: each of several equivalent minimum covers completes", () => {
   }
 });
 
-test("explore: cells are edited on the map step, then probed on the later steps", () => {
+test("explore: every edit shows the primes, essentials and minimum form of the new function", () => {
   let state = initialState({ variables: abcd, table: "1110110001110101", task: "explore" });
+  const view = renderKmapWidget(state);
+  assert.doesNotMatch(view, /role="tablist"/);
+  assert.match(view, /6 implicanti primi, 2 essenziali · forma minima: 3 termini, 7 letterali/);
+  // Cell 3 cycles 0 -> 1 -> x -> 0.
   state = reduce(state, { type: "toggle", cell: 3 });
   assert.equal(state.fn.values[3], 1);
-  state = reduce(state, { type: "toggle", cell: 3 });
-  assert.equal(state.fn.values[3], "x");
-  state = reduce(state, { type: "toggle", cell: 3 });
+  // With minterm 3 the primes a'b' and a'd cover the top-left block: the summary follows.
+  assert.match(renderKmapWidget(state), /forma minima/);
+  assert.notEqual(renderKmapWidget(state), view);
+  state = reduce(reduce(state, { type: "toggle", cell: 3 }), { type: "toggle", cell: 3 });
   assert.equal(state.fn.values[3], 0);
-  state = reduce(state, { type: "next" });
-  assert.equal(state.step, 1);
-  // Minterm 4 is covered only by a'c' (0-0-), which is therefore essential.
-  const probed = reduce(state, { type: "toggle", cell: 4 });
-  assert.equal(probed.fn.values[4], 1);
-  assert.deepEqual(probed.selection, [4]);
-  assert.match(probed.feedback!.text, /un solo implicante primo.*essenziale/);
-  assert.match(reduce(state, { type: "toggle", cell: 0 }).feedback!.text, /coperto da 2 implicanti primi/);
-  state = reduce(reduce(state, { type: "next" }), { type: "toggle", cell: 10 });
-  assert.match(state.feedback!.text, /non è coperto da nessun essenziale/);
-  state = reduce(state, { type: "next" });
-  assert.equal(state.step, 3);
-  assert.equal(reduce(state, { type: "next" }).step, 3);
-  assert.match(reduce(state, { type: "toggle", cell: 10 }).feedback!.text, /copertura minima/);
-  assert.equal(reduce(state, { type: "random" }).step, 0);
+  assert.equal(renderKmapWidget(state), view);
 });
 
-test("explore: a function without ones cannot go past the map", () => {
+test("explore: «Ripristina» restores the function of the note, also after a random one", () => {
+  const spec = { variables: abcd, table: "1110110001110101", task: "explore" as const };
+  let seed = 7;
+  const random = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  let state = reduce(initialState(spec), { type: "random", random });
+  state = reduce(state, { type: "toggle", cell: 5 });
+  state = reduce(state, { type: "reset" });
+  assert.deepEqual(state.fn, initialState(spec).fn);
+});
+
+test("explore: a function without ones has no primes and f = 0", () => {
   // Cell 0 goes 1 -> x -> 0: the student has cleared the only 1.
   let state = initialState({ variables: ["a", "b"], table: "1000", task: "explore" });
   state = reduce(reduce(state, { type: "toggle", cell: 0 }), { type: "toggle", cell: 0 });
-  const next = reduce(state, { type: "next" });
-  assert.equal(next.step, 0);
-  assert.equal(next.feedback?.tone, "error");
+  const view = renderKmapWidget(state);
+  assert.match(view, /Nessun 1 da coprire/);
+  assert.match(view, /<var>f<\/var> = 0</);
 });
 
 test("widget specs are validated", () => {
