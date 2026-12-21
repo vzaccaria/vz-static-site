@@ -2082,7 +2082,7 @@ f(a,b) = \text{ON}_{\text{set}}(1,2)
 </tr>
 </tbody>
 </table>
-<p><img src="assets/fig-kmap-la-mappa-di-karnaugh.0cecb350.svg"
+<p><img src="assets/kmap-la-mappa-di-karnaugh-karnaugh-map.c0a5ba13.svg"
 id="fig-kmap-la-mappa-di-karnaugh" loading="lazy" /></p>
 <p>Quando il numero di variabili è maggiore di due bisogna raggruppare
 le variabili in due insiemi e considerare le possibili combinazioni
@@ -2157,8 +2157,8 @@ class="math inline">c</span> e <span class="math inline">b</span>
 insieme (i cui valori saranno rappresentati sulle colonne) mentre i
 valori di <span class="math inline">a</span> saranno rappresentati sulle
 righe:</p>
-<p><img src="assets/fig-kmap-esempio.232bfc48.svg" id="fig-kmap-esempio"
-loading="lazy" /></p>
+<p><img src="assets/kmap-esempio-karnaugh-map.e42c74d2.svg"
+id="fig-kmap-esempio" loading="lazy" /></p>
 <p>L’ordinamento delle coordinate raggruppate sulle stesse colonne
 (righe) mantiene la distanza di Hamming unitaria e non coincide con la
 numerazione consecutiva. In particolare, muovendosi lungo le righe o le
@@ -2169,12 +2169,14 @@ variabili <span class="math inline">f(a,b,c,d)</span> raggrupperemo
 <span class="math inline">ab</span> e <span
 class="math inline">cd</span>; e la posizione di ciascun mintermine
 nella griglia sarà la seguente:</p>
-<p><img src="assets/fig-kmap-posizione-dei-mintermini.4ceb148f.svg"
+<p><img
+src="assets/kmap-posizione-dei-mintermini-karnaugh-map.ed614217.svg"
 id="fig-kmap-posizione-dei-mintermini" loading="lazy" /></p>
 <p>Ad esempio, per la funzione <span
 class="math inline">f=\text{ON}_{\text{set}}(0,1,2,4,5,9,10,11,13,15)</span>
 avremo</p>
-<p><img src="assets/fig-kmap-posizione-mintermini-esempio.2fe032b5.svg"
+<p><img
+src="assets/kmap-posizione-mintermini-esempio-karnaugh-map.2a5f2d49.svg"
 id="fig-kmap-posizione-mintermini-esempio" loading="lazy" /></p>
 <aside class="book-callout book-callout-remark"><div class="book-callout-title">remark</div><div class="book-callout-body">
 <p>Muovendosi lungo le righe o le colonne le configurazioni cambiano di
@@ -2208,7 +2210,7 @@ almeno uno dei due è vero. In termini di mappa di Karnaugh, a ciascun
 implicante è associabile un <em>raggruppamento rettangolare</em> che
 evidenzia i mintermini coperti dall’implicante stesso. In questo
 caso:</p>
-<p><img src="assets/fig-kmap-implicante.1beda58e.svg"
+<p><img src="assets/kmap-implicante-karnaugh-map.81ee5234.svg"
 id="fig-kmap-implicante" loading="lazy" /></p>
 <p>Un raggruppamento rettangolare valido non contiene alcuno 0 e ha
 dimensioni <span class="math inline">r \times s</span>, dove <span
@@ -2227,7 +2229,7 @@ class="math inline">a</span>) se il valore che essa assume è 1 o in modo
 complementato (esempio: <span class="math inline">\bar{a}</span>) se il
 valore da essa assunto è 0.</p>
 <p>Ad esempio, consideriamo il seguente raggruppamento:</p>
-<p><img src="assets/fig-kmap-esempio-2.9b68e9c3.svg"
+<p><img src="assets/kmap-esempio-2-karnaugh-map.9a97033b.svg"
 id="fig-kmap-esempio-2" loading="lazy" /></p>
 <p>Siccome le variabili che non cambiano valore sono <span
 class="math inline">a=0</span> e <span class="math inline">c=0</span>,
@@ -2247,13 +2249,13 @@ non coperto da nessun altro implicante primo).</p>
 <p>Consideriamo la seguente mappa di Karnaugh e individuiamo gli
 implicanti primi ed essenziali:</p>
 <p><img
-src="assets/fig-kmap-esempio-implicanti-primi-ed-essenziali.049cb32e.svg"
+src="assets/kmap-esempio-implicanti-primi-ed-essenziali-karnaugh-map.9f0d838a.svg"
 id="fig-kmap-esempio-implicanti-primi-ed-essenziali"
 loading="lazy" /></p>
 <p>Possiamo dire che questi raggruppamenti sono gli unici implicanti
 primi essenziali</p>
 <p><img
-src="assets/fig-kmap-esempio-implicanti-primi-essenziali.0567bfe2.svg"
+src="assets/kmap-esempio-implicanti-primi-essenziali-karnaugh-map.1abc00e9.svg"
 id="fig-kmap-esempio-implicanti-primi-essenziali" loading="lazy" /></p>
 <p>mentre gli altri raggruppamenti sono solamente primi.</p>
 <h3 data-number="2.4.4" id="sec-1_rl_fc-20"><span
@@ -2304,10 +2306,10 @@ f(a,b,c,d) = \text{ON}_{\text{set}}(0,1,2,4,5,9,10,11,13,15)
 </span></p>
 <p>Al passo 1, creiamo la mappa per <span
 class="math inline">f</span></p>
-<p><img src="assets/fig-kmap-esempio-passo-1.03621a2d.svg"
+<p><img src="assets/kmap-esempio-passo-1-karnaugh-map.fc6aed90.svg"
 id="fig-kmap-esempio-passo-1" loading="lazy" /></p>
 <p>Al passo 2, individuiamo gli implicanti primi</p>
-<p><img src="assets/fig-kmap-esempio-passo-2.a395a07b.svg"
+<p><img src="assets/kmap-esempio-passo-2-karnaugh-map.92b69aad.svg"
 id="fig-kmap-esempio-passo-2" loading="lazy" /></p>
 <p>Dove la seguente tabella indica l’insieme degli implicanti <span
 class="math inline">G</span> e la loro essenzialità:</p>
@@ -2378,7 +2380,7 @@ non coperti dagli essenziali (mintermini 2 e 10), con i tre implicanti
 primi che li contengono: <span
 class="math inline">\bar{b}c\bar{d}</span> (verde) è l’unico che li
 copre entrambi.</p>
-<p><img src="assets/fig-kmap-esempio-passo-3.f1a5112e.svg"
+<p><img src="assets/kmap-esempio-passo-3-karnaugh-map.265dc9d6.svg"
 id="fig-kmap-esempio-passo-3" loading="lazy" /></p>
 <p>Guardiamo ora un esempio in cui la copertura minima non è unica, in
 cui marchiamo direttamente gli 8 implicanti primi:</p>
@@ -2386,7 +2388,7 @@ cui marchiamo direttamente gli 8 implicanti primi:</p>
 f(a,b,c,d) = \text{ON}_{\text{set}}(0,2,4,5,10,11,13,15)
 </span></p>
 <p><img
-src="assets/fig-kmap-definizione-del-metodo-di-karnaugh.f2990e4a.svg"
+src="assets/kmap-definizione-del-metodo-di-karnaugh-karnaugh-map.94bec00f.svg"
 id="fig-kmap-definizione-del-metodo-di-karnaugh" loading="lazy" /></p>
 <p>Che corrispondono alle seguenti espressioni:</p>
 <p><span class="math display">
@@ -2401,7 +2403,7 @@ f(a,b,c,d) = \bar{a}\bar{c}\bar{d} + b\bar{c}d + acd+ \bar{b}c\bar{d}
 </span></p>
 <p>corrispondente a:</p>
 <p><img
-src="assets/fig-kmap-definizione-del-metodo-di-karnaugh-2.f1f4fc7a.svg"
+src="assets/kmap-definizione-del-metodo-di-karnaugh-2-karnaugh-map.f8ce18e7.svg"
 id="fig-kmap-definizione-del-metodo-di-karnaugh-2" loading="lazy" /></p>
 <p>mentre la seconda è:</p>
 <p><span class="math display">
@@ -2409,8 +2411,12 @@ f(a,b,c,d) = \bar{a}\bar{b}\bar{d} + \bar{a}b\bar{c} + abd + a\bar{b}c
 </span></p>
 <p>corrispondente a:</p>
 <p><img
-src="assets/fig-kmap-definizione-del-metodo-di-karnaugh-3.bf4db00a.svg"
+src="assets/kmap-definizione-del-metodo-di-karnaugh-3-karnaugh-map.ed95267a.svg"
 id="fig-kmap-definizione-del-metodo-di-karnaugh-3" loading="lazy" /></p>
+<pre class="book-widget"><code>widget: kmap
+variables: [a, b, c, d]
+table: &#39;1110011111100010&#39;
+task: primes</code></pre>
 <h3 data-number="2.4.5" id="sec-1_rl_fc-21"><span
 class="book-secnum">2.4.5 </span>Condizioni di indifferenza</h3>
 <p>La specifica di un progetto (la descrizione di quello che si vuole
@@ -2442,7 +2448,7 @@ esistenti.</li>
 </ol>
 <p>Supponiamo di avere una mappa di questo tipo:</p>
 <p><img
-src="assets/fig-kmap-esempio-condizioni-di-indifferenza.0350ffce.svg"
+src="assets/kmap-esempio-condizioni-di-indifferenza-karnaugh-map.bf61f181.svg"
 id="fig-kmap-esempio-condizioni-di-indifferenza" loading="lazy" /></p>
 <p>Possiamo individuare questi implicanti, dove indichiamo con
 ‘non-implicante’ primo tutti quegli implicanti che sono formati solo da
@@ -2521,7 +2527,7 @@ vengono a crearsi altre condizioni di essenzialità. Noteremo che
 rimangono quattro implicanti per coprire tre mintermini, ma non c’è
 nessun implicante essenziale.</p>
 <p><img
-src="assets/fig-kmap-condizioni-di-indifferenza-esempio.d9a3f974.svg"
+src="assets/kmap-condizioni-di-indifferenza-esempio-karnaugh-map.ad110af2.svg"
 id="fig-kmap-condizioni-di-indifferenza-esempio" loading="lazy" /></p>
 <p>Il problema è il seguente: quale sottoinsieme di <span
 class="math inline">\{p_1, p_4, p_5, p_6\}</span> prendiamo per coprire
@@ -2710,7 +2716,8 @@ può assumere.</p>
 <p>da cui segue la mappa di Karnaugh in cui si può notare un unico
 implicante primo essenziale che sfrutta le condizioni di
 indifferenza:</p>
-<p><img src="assets/fig-kmap-condizioni-di-indifferenza.a9c12b19.svg"
+<p><img
+src="assets/kmap-condizioni-di-indifferenza-karnaugh-map.cdd4af85.svg"
 id="fig-kmap-condizioni-di-indifferenza" loading="lazy" /></p>
 <p>il quale corrisponde all’espressione <span
 class="math inline">\bar{b}</span>. Si provi a risolvere questo esempio
@@ -2825,7 +2832,8 @@ class="math inline">z</span></p></li>
 </table>
 <p>E la seguente mappa di Karnaugh (dove evidenziamo gli unici due
 implicanti primi)</p>
-<p><img src="assets/fig-kmap-condizioni-di-indifferenza-2.5369343f.svg"
+<p><img
+src="assets/kmap-condizioni-di-indifferenza-2-karnaugh-map.0f53fd7a.svg"
 id="fig-kmap-condizioni-di-indifferenza-2" loading="lazy" /></p>
 <p>La scelta dell’uno o dell’altro permette di coprire tutti i
 mintermini della funzione; questo significa che vi sono due forme
@@ -2843,7 +2851,8 @@ f(a,b,c,d) =
 <p>e si ricavi la forma minima utilizzando le mappe di Karnaugh.</p>
 <p>La mappa di Karnaugh con gli implicanti primi evidenziati è la
 seguente:</p>
-<p><img src="assets/fig-kmap-condizioni-di-indifferenza-3.17da270b.svg"
+<p><img
+src="assets/kmap-condizioni-di-indifferenza-3-karnaugh-map.a75ca390.svg"
 id="fig-kmap-condizioni-di-indifferenza-3" loading="lazy" /></p>
 <table>
 <tbody>
@@ -2896,6 +2905,10 @@ motivo la forma minima è:</p>
 f(a,b,c,d) = ab + \bar{b}d
 </span></p>
 </div></aside>
+<pre class="book-widget"><code>widget: kmap
+variables: [a, b, c, d]
+table: &#39;x1x10x0100010001&#39;
+task: cover</code></pre>
 <h2 data-number="2.5" id="sec-1_rl_fc-22"><span class="book-secnum">2.5
 </span>Funzioni di uso comune</h2>
 <p>Come vedremo, un processore programmabile è un circuito logico molto
