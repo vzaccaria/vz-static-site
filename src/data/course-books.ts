@@ -2,6 +2,8 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import katex from "katex";
 import { createHighlighter } from "shiki";
+import { parse as parseYaml } from "yaml";
+import { parseKmapSpec, renderKmapHost } from "./kmap-widget";
 import type { CourseManifestRecord } from "./course-manifests";
 import { withBasePath } from "./site";
 
@@ -43,6 +45,8 @@ const ENTITY_RE = /&(amp|lt|gt|quot|#39);/g;
 const CODE_LANGUAGES: Record<string, string> = { asm: "riscv", c: "c", cpp: "cpp" };
 const CODE_RE = /<pre\s+class="([\w-]+)"><code>([\s\S]*?)<\/code><\/pre>/g;
 const highlighter = createHighlighter({ themes: ["github-light"], langs: [...new Set(Object.values(CODE_LANGUAGES))] });
+// Interactive exercises: ```book-widget blocks (YAML naming the widget), absent from the PDF.
+const WIDGET_RE = /<pre\s+class="book-widget"><code>([\s\S]*?)<\/code><\/pre>/g;
 
 // Pandoc wraps long lines, also between a tag name and its attributes.
 const MATH_RE = /<span\s+class="math (inline|display)">([\s\S]*?)<\/span>/g;
@@ -52,8 +56,8 @@ const SECTION_NUMBER_RE = /<span\s+class="book-secnum">[^<]*<\/span>|\s*\(§<a\s
 const CHAPTER_LINK_RE = /<a\s+href="([^"#/]+)\.html(#[^"]*)?"([^>]*)>([\s\S]*?)<\/a>/g;
 
 /**
- * Site HTML of a chapter fragment: section numbers removed, math rendered with KaTeX
- * and code highlighted with Shiki at build time, links to published chapters
+ * Site HTML of a chapter fragment: section numbers removed, widgets rendered, math
+ * rendered with KaTeX and code highlighted with Shiki at build time, links to published chapters
  * pointing to their pages, links to unpublished chapters (exercises) reduced to
  * their text, figures under the book assets.
  */
@@ -64,6 +68,7 @@ export async function renderCourseBookHtml(fragment: string, record: CourseManif
   const decode = (text: string) => text.replace(ENTITY_RE, (_e, name: string) => ENTITIES[name]);
   return fragment
     .replace(SECTION_NUMBER_RE, "")
+    .replace(WIDGET_RE, (_m, body: string) => renderKmapHost(parseKmapSpec(parseYaml(decode(body)))))
     .replace(CODE_RE, (whole, lang: string, code: string) =>
       CODE_LANGUAGES[lang] ? shiki.codeToHtml(decode(code), { lang: CODE_LANGUAGES[lang], theme: "github-light" }) : whole)
     .replace(MATH_RE, (_m, mode, tex) =>
@@ -83,5 +88,9 @@ export async function loadCourseBookPage(
     readFile(path.join(dir, `${chapter}.html`), "utf8"),
     readFile(path.join(dir, `${chapter}.json`), "utf8"),
   ]);
-  return { headings: JSON.parse(toc).headings, html: await renderCourseBookHtml(fragment, record, book) };
+  try {
+    return { headings: JSON.parse(toc).headings, html: await renderCourseBookHtml(fragment, record, book) };
+  } catch (error) {
+    throw new Error(`${record.courseSlug}/${record.academicYear} ${chapter}: ${(error as Error).message}`);
+  }
 }

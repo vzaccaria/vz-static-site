@@ -2833,6 +2833,242 @@ dd {
 .book-callout-solution { border-left-color: var(--ds-colors-fg3); }
 .book-callout-theorem { border-left-color: var(--ds-colors-accent_deep); }
 
+/* Karnaugh-map practice widget (src/data/kmap-widget.ts). */
+.kmap-widget {
+  margin: 1.6rem 0;
+  border: var(--ds-border_width-bw1) solid var(--ds-colors-border_soft);
+  border-top: 3px solid var(--ds-colors-accent);
+  padding: 0.8rem 1rem 1rem;
+}
+
+.kmap-widget__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+}
+
+.kmap-widget__eyebrow,
+.kmap-widget__tabs button,
+.kmap-widget__actions button,
+.kmap-widget__progress {
+  font-family: var(--ds-fonts-mono), ui-monospace, monospace;
+  font-size: var(--ds-sizes-print-xs);
+  letter-spacing: var(--ds-tracking-label);
+  text-transform: uppercase;
+}
+
+.kmap-widget__eyebrow {
+  margin: 0;
+  font-weight: var(--ds-weight-bold);
+  color: var(--ds-colors-accent);
+}
+
+.kmap-widget__tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+
+.kmap-widget button {
+  border: var(--ds-border_width-bw1) solid var(--ds-colors-border_soft);
+  background: var(--ds-colors-bg);
+  color: var(--ds-colors-fg);
+  padding: 0.3rem 0.55rem;
+  cursor: pointer;
+}
+
+.kmap-widget button:hover:not(:disabled) {
+  border-color: var(--ds-colors-accent);
+  color: var(--ds-colors-accent);
+}
+
+.kmap-widget button:disabled {
+  color: var(--ds-colors-fg3);
+  cursor: default;
+}
+
+.kmap-widget__tabs [aria-selected="true"],
+.kmap-widget button.is-primary {
+  border-color: var(--ds-colors-accent);
+  background: var(--ds-colors-accent);
+  color: var(--ds-colors-fg_inverse);
+}
+
+.kmap-widget__tabs [aria-selected="true"]:hover,
+.kmap-widget button.is-primary:hover:not(:disabled) {
+  color: var(--ds-colors-fg_inverse);
+}
+
+.kmap-widget__function {
+  margin: 0.8rem 0 0.2rem;
+  font-family: var(--ds-fonts-serif), serif;
+}
+
+.kmap-widget__goal {
+  margin: 0 0 0.6rem;
+  color: var(--ds-colors-fg2);
+}
+
+.kmap-widget var {
+  font-family: var(--ds-fonts-serif), serif;
+  font-style: italic;
+}
+
+/* A bar per literal: adjacent bars must not read as the complement of the product. */
+.kmap-widget__neg {
+  margin: 0 0.07em;
+  text-decoration: overline;
+}
+
+.kmap-widget__board {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0.5rem 1.5rem;
+}
+
+.kmap-widget__map {
+  flex: 0 1 auto;
+  max-width: 100%;
+  height: auto;
+  user-select: none;
+  touch-action: manipulation;
+}
+
+.kmap-widget__axis {
+  font-family: var(--ds-fonts-serif), serif;
+  font-size: 16px;
+  font-style: italic;
+  fill: var(--ds-colors-fg);
+}
+
+.kmap-widget__code {
+  font-family: var(--ds-fonts-mono), monospace;
+  font-size: 12px;
+  fill: var(--ds-colors-fg2);
+}
+
+.kmap-widget__cell {
+  cursor: pointer;
+  outline: none;
+}
+
+.kmap-widget__cell rect {
+  fill: var(--ds-colors-bg);
+  stroke: var(--ds-colors-border_soft);
+}
+
+.kmap-widget__cell:hover rect {
+  fill: var(--ds-colors-bg_sunken);
+}
+
+.kmap-widget__cell:focus-visible rect {
+  stroke: var(--ds-colors-accent);
+  stroke-width: 2;
+}
+
+.kmap-widget__cell.is-selected rect {
+  fill: var(--ds-colors-accent_soft);
+  stroke: var(--ds-colors-accent);
+  stroke-width: 2;
+}
+
+.kmap-widget__value {
+  font-family: var(--ds-fonts-serif), serif;
+  font-size: 17px;
+  fill: var(--ds-colors-fg);
+}
+
+.kmap-widget__index {
+  font-family: var(--ds-fonts-mono), monospace;
+  font-size: 9px;
+  fill: var(--ds-colors-fg3);
+}
+
+.kmap-widget__group {
+  fill: var(--group);
+  fill-opacity: 0.18;
+  stroke: var(--group);
+  stroke-width: 2;
+}
+
+.kmap-widget__group.is-solution {
+  stroke-dasharray: 5 3;
+}
+
+.kmap-widget__side {
+  flex: 1 1 12rem;
+  min-width: 0;
+}
+
+.kmap-widget__progress {
+  margin: 0.4rem 0;
+  color: var(--ds-colors-fg2);
+}
+
+.kmap-widget__groups {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.kmap-widget__groups li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.15rem 0;
+}
+
+.kmap-widget__swatch {
+  width: 0.8rem;
+  height: 0.8rem;
+  border: 2px solid var(--group);
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--group) 18%, transparent);
+}
+
+.kmap-widget__groups button {
+  margin-left: auto;
+  padding: 0 0.4rem;
+  line-height: 1.4;
+}
+
+.kmap-widget__sum {
+  margin: 0.5rem 0 0;
+}
+
+.kmap-widget__feedback {
+  min-height: 1.6em;
+  margin: 0.6rem 0;
+}
+
+.kmap-widget__feedback.is-ok { color: var(--ds-colors-success); }
+.kmap-widget__feedback.is-error { color: var(--ds-colors-danger); }
+.kmap-widget__feedback.is-done {
+  border-left: 3px solid var(--ds-colors-success);
+  background: var(--ds-colors-bg_sunken);
+  padding: 0.3rem 0.6rem;
+  font-weight: var(--ds-weight-bold);
+}
+
+.kmap-widget__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.kmap-widget__actions label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  margin-left: 0.3rem;
+  font-size: 0.85rem;
+  color: var(--ds-colors-fg2);
+}
+
 .course-book__pager {
   display: flex;
   justify-content: space-between;
