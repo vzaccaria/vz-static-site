@@ -3,6 +3,7 @@ import path from "node:path";
 import katex from "katex";
 import { createHighlighter } from "shiki";
 import { parse as parseYaml } from "yaml";
+import { parseBspiceSpec, renderBspiceHost } from "./bspice-widget";
 import { parseKmapSpec, renderKmapHost } from "./kmap-widget";
 import type { CourseManifestRecord } from "./course-manifests";
 import { withBasePath } from "./site";
@@ -48,6 +49,11 @@ const highlighter = createHighlighter({ themes: ["github-light"], langs: [...new
 // Interactive exercises: ```book-widget blocks (YAML naming the widget), absent from the PDF.
 const WIDGET_RE = /<pre\s+class="book-widget"><code>([\s\S]*?)<\/code><\/pre>/g;
 
+function renderWidget(spec: Record<string, unknown>) {
+  if (spec?.widget === "bspice") return renderBspiceHost(parseBspiceSpec(spec));
+  return renderKmapHost(parseKmapSpec(spec));
+}
+
 // Pandoc wraps long lines, also between a tag name and its attributes.
 const MATH_RE = /<span\s+class="math (inline|display)">([\s\S]*?)<\/span>/g;
 // Online pages carry no section numbers: heading prefixes and the "(§2.2.3)" after section links.
@@ -68,7 +74,7 @@ export async function renderCourseBookHtml(fragment: string, record: CourseManif
   const decode = (text: string) => text.replace(ENTITY_RE, (_e, name: string) => ENTITIES[name]);
   return fragment
     .replace(SECTION_NUMBER_RE, "")
-    .replace(WIDGET_RE, (_m, body: string) => renderKmapHost(parseKmapSpec(parseYaml(decode(body)))))
+    .replace(WIDGET_RE, (_m, body: string) => renderWidget(parseYaml(decode(body))))
     .replace(CODE_RE, (whole, lang: string, code: string) =>
       CODE_LANGUAGES[lang] ? shiki.codeToHtml(decode(code), { lang: CODE_LANGUAGES[lang], theme: "github-light" }) : whole)
     .replace(MATH_RE, (_m, mode, tex) =>
