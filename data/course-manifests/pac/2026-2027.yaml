@@ -536,8 +536,8 @@ schedule:
       kind: laboratory
       status: scheduled
       location: Da definire
-      topic: Esercizi sullo scheduling
-      people: [andrea-motta]
+      topic: Esercizi sullo scheduling (docente da confermare)
+      people: [andrea-motta, vittorio-zaccaria]
       artifacts: [slides-arch-os-exe]
       external_links: []
 
@@ -559,8 +559,8 @@ schedule:
       kind: laboratory
       status: scheduled
       location: Da definire
-      topic: Esercizi riassuntivi da temi d'esame
-      people: [andrea-motta]
+      topic: Esercizi riassuntivi da temi d'esame (docente da confermare)
+      people: [andrea-motta, vittorio-zaccaria]
       artifacts: []
       external_links: []
 
@@ -570,8 +570,8 @@ schedule:
       kind: laboratory
       status: scheduled
       location: Da definire
-      topic: Esercizi riassuntivi da temi d'esame
-      people: [andrea-motta]
+      topic: Esercizi riassuntivi da temi d'esame (docente da confermare)
+      people: [andrea-motta, vittorio-zaccaria]
       artifacts: []
       external_links: []
 
