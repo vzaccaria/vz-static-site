@@ -3019,7 +3019,12 @@ dd {
   color: var(--ds-colors-success);
 }
 
-.kmap-widget__tag.is-cover {
+.kmap-widget__heading {
+  margin: 0.75rem 0 0.25rem;
+  font-family: var(--ds-fonts-mono, monospace);
+  font-size: 0.7rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
   color: var(--ds-colors-fg2);
 }
 

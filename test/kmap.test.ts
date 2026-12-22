@@ -145,6 +145,10 @@ test("explore: every edit shows the primes, essentials and minimum form of the n
   const view = renderKmapWidget(state);
   assert.doesNotMatch(view, /role="tablist"/);
   assert.match(view, /6 implicanti primi, 2 essenziali · forma minima: 3 termini, 7 letterali/);
+  // The 3 primes of the cover sit under their own heading, the other 3 under a second one.
+  const [cover, others] = view.split("Altri implicanti primi");
+  assert.equal(cover.split("Primi della forma minima")[1].match(/kmap-widget__swatch/g)?.length, 3);
+  assert.equal(others.match(/kmap-widget__swatch/g)?.length, 3);
   // Cell 3 cycles 0 -> 1 -> x -> 0.
   state = reduce(state, { type: "toggle", cell: 3 });
   assert.equal(state.fn.values[3], 1);

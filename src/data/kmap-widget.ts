@@ -398,26 +398,28 @@ function summaryHtml(state: KmapState) {
   );
 }
 
-function tagHtml({ essential, inCover }: ShownGroup) {
-  if (essential) return `<span class="kmap-widget__tag">essenziale</span>`;
-  return inCover ? `<span class="kmap-widget__tag is-cover">forma minima</span>` : "";
-}
-
 function sideHtml(state: KmapState) {
   const { fn } = state;
   const explore = state.task === "explore";
   const shown = shownGroups(state);
-  const items = shown
-    .map(
-      (g) =>
-        `<li${g.faded ? ` class="is-faded"` : ""}><span class="kmap-widget__swatch" style="--group: ${g.color}"></span>` +
-        `<span class="kmap-widget__term">${termHtml(g.cube, fn.variables)}</span>` +
-        (explore
-          ? tagHtml(g)
-          : `<button type="button" data-action="remove" data-cube="${g.cube}" aria-label="Rimuovi ${termText(g.cube, fn.variables)}">×</button>`) +
-        `</li>`,
-    )
-    .join("");
+  const itemHtml = (g: ShownGroup) =>
+    `<li${g.faded ? ` class="is-faded"` : ""}><span class="kmap-widget__swatch" style="--group: ${g.color}"></span>` +
+    `<span class="kmap-widget__term">${termHtml(g.cube, fn.variables)}</span>` +
+    (explore
+      ? g.essential
+        ? `<span class="kmap-widget__tag">essenziale</span>`
+        : ""
+      : `<button type="button" data-action="remove" data-cube="${g.cube}" aria-label="Rimuovi ${termText(g.cube, fn.variables)}">×</button>`) +
+    `</li>`;
+  // Explore splits the primes under two headings, so no row reads as the minimum form by itself.
+  const listHtml = (groups: ShownGroup[], heading = "") =>
+    groups.length
+      ? `${heading ? `<p class="kmap-widget__heading">${heading}</p>` : ""}<ol class="kmap-widget__groups">${groups.map(itemHtml).join("")}</ol>`
+      : "";
+  const items = explore
+    ? listHtml(shown.filter((g) => g.inCover), "Primi della forma minima") +
+      listHtml(shown.filter((g) => !g.inCover), "Altri implicanti primi")
+    : listHtml(shown);
   const sumOf = (cubes: string[]) => (cubes.length ? cubes.map((c) => termHtml(c, fn.variables)).join(" + ") : "0");
   const progress = explore ? summaryHtml(state) : progressHtml(state);
   let sum = shown.length ? `<p class="kmap-widget__sum"><var>f</var> = ${sumOf(shown.map((g) => g.cube))}</p>` : "";
@@ -434,7 +436,7 @@ function sideHtml(state: KmapState) {
             .join("")}</ol>`
         : `<p class="kmap-widget__sum"><var>f</var> = ${sumOf(covers[0] ?? [])}</p>`;
   }
-  return `<div class="kmap-widget__side"><p class="kmap-widget__progress">${progress}</p><ol class="kmap-widget__groups">${items}</ol>${sum}</div>`;
+  return `<div class="kmap-widget__side"><p class="kmap-widget__progress">${progress}</p>${items}${sum}</div>`;
 }
 
 function actionsHtml(state: KmapState) {
