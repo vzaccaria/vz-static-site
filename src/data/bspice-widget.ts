@@ -1,35 +1,28 @@
 // BetterSPICE circuit of the online notes. A ```book-widget block with `widget: bspice`
 // reaches the site with `url:` already set by `vz mdbook` (the viewer with the circuit
-// in its #c= fragment), so the page only embeds the viewer: nothing runs at build time.
+// in its #c= fragment): the page shows a link that opens the viewer in its own tab.
 
-const VIEWER = "https://bspicesim.com/view/?embed#c=";
+const VIEWER = "https://bspicesim.com/view/#c=";
 const CODE_RE = /^[A-Za-z0-9_-]+$/;
 
-export type BspiceSpec = { url: string; caption: string; height: number };
+export type BspiceSpec = { url: string; caption: string };
 
 const escapeHtml = (text: string) =>
   text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 export function parseBspiceSpec(raw: unknown): BspiceSpec {
-  const spec = (raw ?? {}) as Record<string, unknown>;
-  const { url, caption, height = 640 } = spec;
+  const { url, caption } = (raw ?? {}) as Record<string, unknown>;
   if (typeof url !== "string" || !url.startsWith(VIEWER) || !CODE_RE.test(url.slice(VIEWER.length))) {
     throw new Error(`bspice widget: url must be a BetterSPICE viewer link (${VIEWER}…), got ${String(url)}`);
   }
   if (typeof caption !== "string" || !caption.trim()) throw new Error("bspice widget: caption is required");
-  if (typeof height !== "number" || height < 300 || height > 1200) {
-    throw new Error(`bspice widget: height must be a number of pixels between 300 and 1200, got ${String(height)}`);
-  }
-  return { url, caption, height };
+  return { url, caption };
 }
 
-/** Page markup: the viewer in an iframe, with a link that opens it in its own tab. */
-export function renderBspiceHost({ url, caption, height }: BspiceSpec) {
-  const full = url.replace("?embed#", "#");
+/** Page markup: the caption as a link to the viewer, opened in a new tab. */
+export function renderBspiceHost({ url, caption }: BspiceSpec) {
   return (
-    `<figure class="bspice-widget">` +
-    `<iframe src="${escapeHtml(url)}" title="${escapeHtml(caption)}" height="${height}" loading="lazy" allow="fullscreen"></iframe>` +
-    `<figcaption>${escapeHtml(caption)} · <a href="${escapeHtml(full)}" target="_blank" rel="noopener">apri a tutto schermo</a> · simulatore <a href="https://bspicesim.com/" target="_blank" rel="noopener">BetterSPICE</a></figcaption>` +
-    `</figure>`
+    `<p class="bspice-link"><a href="${escapeHtml(url)}" target="_blank" rel="noopener">${escapeHtml(caption)}</a>` +
+    ` <span>(simulatore <a href="https://bspicesim.com/" target="_blank" rel="noopener">BetterSPICE</a>, si apre in una nuova scheda)</span></p>`
   );
 }
