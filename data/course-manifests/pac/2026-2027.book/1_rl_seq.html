@@ -300,8 +300,9 @@ class="book-secnum">2.7.3 </span>Bistabile di tipo D</h3>
 usare differenti componenti che pur fornendo un bit di memoria hanno
 diversi segnali in ingresso. Iniziamo col bistabile di tipo <span
 class="math inline">D</span> di tipo sincronizzato:</p>
-<p><img src="assets/fig-tikz-il-bistabile-d-sincronizzato.01c6bde5.svg"
-id="fig-tikz-il-bistabile-d-sincronizzato" loading="lazy" /></p>
+<p><img
+src="assets/b665aee40d5a3d2fc78b7f43d333393d04c612d9ac3d43cb14739d9a44b6773d.c31b028f.svg"
+loading="lazy" /></p>
 <p>Nel bistabile D sincronizzato:</p>
 <ul>
 <li><p>Se il clock vale 0, l’ingresso D non ha alcun effetto (latch D
@@ -368,7 +369,8 @@ creare circuiti in cui <span class="math inline">Q</span> viene
 utilizzato in retroazione per preparare il prossimo ingresso <span
 class="math inline">D</span>. Supponiamo di avere questo circuito che,
 idealmente, dovrebbe invertire Q ad ogni colpo di clock:</p>
-<p><img src="assets/fig-transparency.b9c80b53.svg" id="fig-transparency"
+<p><img
+src="assets/f8bb1290477fa0194a1ea6311a6135b9d3a9195f128262dd705ff8e8ca0357ea.06ca1ffc.svg"
 loading="lazy" /></p>
 <p>Ebbene, ipotizzando di partire da uno stato Q=0, quello che si
 avrebbe è una oscillazione di Q durante l’intero periodo in cui il clock
@@ -389,7 +391,8 @@ class="math inline">D</span> produca un effetto su <span
 class="math inline">Q</span> solo quando il clock è tornato a zero. Un
 flip-flop è realizzato con la seguente configurazione di due latch
 (chiamata master slave, il cui simbolo è mostrato sulla destra):</p>
-<p><img src="assets/fig-ffms.3edf0e82.svg" id="fig-ffms"
+<p><img
+src="assets/dad0047b430c9c915eba1551add3b1a85014313332f1d0f6d588986e62705526.d7f46a2f.svg"
 loading="lazy" /></p>
 <p>La fase crescente del clock determina l’arrivo di nuovi dati al
 master, mentre lo slave mantiene i dati precedenti. La fase discendente
@@ -510,7 +513,8 @@ class="book-secnum">2.8.0.1 </span>Registro parallelo</h4>
 composizione di diversi flip-flop in grado di memorizzare <span
 class="math inline">n</span> bit contemporaneamente. Ecco un esempio con
 4 bit:</p>
-<p><img src="assets/fig-parallel-reg.fed9c34a.svg" id="fig-parallel-reg"
+<p><img
+src="assets/496b945673f1dad3fdd6442022b24df6724209b687aa8f1e4d121f30c0a169af.0006c819.svg"
 loading="lazy" /></p>
 <p>Il diagramma temporale di un registro di questo tipo (sincronizzato
 sul fronte negativo del clock) è fatto in questo modo:</p>
@@ -543,8 +547,9 @@ opportunamente <span class="math inline">sel</span>, caricare il
 registro un bit alla volta tramite <span
 class="math inline">S_{in}</span> oppure tutto in una volta tramite i
 <span class="math inline">D_n</span>:</p>
-<p><img src="assets/fig-serial-parallel.d29a1ec0.svg"
-id="fig-serial-parallel" loading="lazy" /></p>
+<p><img
+src="assets/5e774f07ed007dc49f06d07d7133b036f7712f8a18d60d1c0de04412846755d1.2145cfc0.svg"
+loading="lazy" /></p>
 <p>Un uso pratico di questi shift register è quello per la conversione
 tra interfacce seriale/parallelo come ad esempio in una interfaccia UART
 (che vedremo successivamente).</p>
@@ -567,8 +572,9 @@ class="math inline">W</span></li>
 del registro selezionato; per implementarlo decodifichiamo l’indirizzo
 del registro per selezionarlo nel banco (scrittura) oppure usiamo
 l’indirizzo per pilotare il multiplexer in uscita:</p>
-<p><img src="assets/fig-register-file.71efeef1.svg"
-id="fig-register-file" loading="lazy" /></p>
+<p><img
+src="assets/f0e8336673d851d2cc10d08d39995612f425bbeafc72eceefd9d97f74c5a6722.53227721.svg"
+loading="lazy" /></p>
 <p><img src="assets/wave-regfile.f7495bcd.svg" id="fig-wave-regfile"
 style="width: min(100%, 80%);" loading="lazy" /></p>
 <h4 data-number="2.8.0.4" id="sec-1_rl_seq-12"><span
@@ -576,7 +582,8 @@ class="book-secnum">2.8.0.4 </span>Contatore</h4>
 <p>Un contatore è un registro che incrementa il proprio valore (in
 codifica binaria) ad ogni colpo di clock. La struttura è la
 seguente:</p>
-<p><img src="assets/fig-counter.f1255ebe.svg" id="fig-counter"
+<p><img
+src="assets/e3f9539e7f6b02e8334508661ef91ecf98145699ef12d6af0720bcb19fb16c10.cb96d463.svg"
 loading="lazy" /></p>
 <p>Per un contatore a due bit avremmo:</p>
 <p><img src="assets/wave-counter.3f8b7280.svg" id="fig-wave-counter"
