@@ -1333,21 +1333,37 @@ tipicamente dipende dalle caratteristiche elettriche dei componenti
 utilizzati ovvero dalla presenza di capacità e resistenze (RC) presenti
 nel circuito. Il fenomeno è dovuto sia alla presenza di fili non ideali
 che collegano le porte, sia alle non-idealità dei transistor utilizzati
-per l’implementazione delle porte stesse. Si suggerisce di visitare i
-seguenti link per una simulazione circuitale intuitiva di una porta
-<span class="math inline">\text{NOT}</span> in tecnologia CMOS:</p>
+per l’implementazione delle porte stesse.</p>
+<p>La simulazione seguente mostra da dove nasce il ritardo di una
+singola porta. Si tratta di una porta <span
+class="math inline">\text{NOT}</span> in tecnologia CMOS, fatta di un
+transistor PMOS (QP) e di uno NMOS (QN), pilotata da un’onda quadra
+attraverso una resistenza <span class="math inline">R_S</span>. Ogni
+transistor ha una capacità di gate, che chi pilota la porta deve
+caricare; il condensatore <span class="math inline">C_L</span> in uscita
+rappresenta il filo e l’ingresso della porta successiva (20 pF
+corrispondono a una porta uguale). L’oscilloscopio in basso mostra
+l’ingresso, il gate e l’uscita.</p>
+<p>Selezionando un componente, l’Inspector a destra ne mostra i
+parametri, ciascuno con uno slider:</p>
 <ul>
-<li><a
-href="https://www.falstad.com/circuit/circuitjs.html?ctz=CQAgjCDMCmC0aRAJgHSQOxIBxIKxbAE4kkAGXMXANhFyVttNrjDACgAzZTcAFl6iQaYfuHApcIUilJJO3ekl5NIQ5MqnjJ02WwDug4VRVqi9UvsPhiVkgIsGkPEQKf0zUy2+uKeSphYAslYeykweTKi4bABKIdhWWAGaGtqa0tEA5rbUtlhY6V7ONmQFEWwAxsikZSU1yLnhMqQtrW1tYCwQ0mBYkFi4hIQ4hJCU6LzoUs3s2aUNNPPYBQFsAE7Vte6iEeAtbAAyfAIehMI2yRwAhgA2AM7QDBYA9nsgVPYgysNPMnia7hUbFeNA+KVIP20KAgMLYQA">Esempio
-1</a> - La lunghezza del filo in ingresso all’invertitore determina una
-resistenza e capacità che influenzano il transitorio in uscita (porta
-ideale).</li>
-<li><a
-href="https://www.falstad.com/circuit/circuitjs.html?ctz=CQAgjOCmC0YEzgHQGY4BZ4AY6bATjAFYA2QuBQzEQkZADmpjDACgAzEctcNbuOhmF7gkNTImztO6TgHYE-BnHkgqYRGIlwWAd04DwxKos6YGmFgFl9Ss7TKnznDbpvh+bvMVUsAxtO4vT281CUxwiMjIsCYIaDREPCTklOTZbnFw1n8THCUZPNUkKJLo2JAE1Lx+QlkhTFrVMNY9Lh4+ArsLVs78vhVut0Lckh8cg1RjGUmi9VL5mNg4uYE4egxsWWIhZEImTSzXXIMTGYsAJWC3NCcqNCoxIvFCFgAZAMdDYy6itgBDAA2AGdINQfABzNwzU7EW4sABOHyCbSEGWoCI+ygU0xwRReAHtwMgQMQ0fc8IIqJkIngtiQ4I8EGBicgWITiaSiuTKU0IHyWEA">Esempio
-2</a> - La non-idealità degli interruttori è modellata con alcune
-resistenze e capacità che influenzano il transitorio dell’uscita della
-porta.</li>
+<li>aumentando <span class="math inline">C_L</span> (un filo più lungo o
+più porte a valle) l’uscita commuta più lentamente: è il ritardo dovuto
+al carico;</li>
+<li>aumentando la <em>Transconductance</em> (<span
+class="math inline">k_p</span>) di QN o di QP, cioè usando transistor
+più larghi, il fronte d’uscita diventa più ripido: QN governa la discesa
+dell’uscita, QP la salita. Con valori molto bassi l’uscita non fa in
+tempo a raggiungere 0 V o 5 V prima del fronte successivo;</li>
+<li>riducendo la tensione di alimentazione <span
+class="math inline">V_{DD}</span> la porta rallenta.</li>
 </ul>
+<p>Anche il gate non commuta istantaneamente: la sua salita è il ritardo
+che questa porta, con le sue capacità d’ingresso, impone a chi la
+pilota.</p>
+<pre class="book-widget"><code>widget: bspice
+url: &quot;https://bspicesim.com/view/#c=EYtKObVVwW7jNhD9FYKXTQDGkBSn9QroKUGLAGnS2tu9pD4wElcmLFMERam7G_hf9thf6Dk_1jekFMtpggIFerApku_NvBkOOY_8oS14ngpu5E7xnC-1l65sWKlZZySzjfOS3d59YJc_36244KVqC6et140B-jfDtOmV89o3TgXMjN1VRjPvpGl1i2W2kcFUIa0stH_6RrYr6RU7KaqW_cDShNkfTwUrNootV6xUvQLYafxUznQdwdI53Uu4Yy5KnLFrw7oWJiW7vGFOWutUqwym4HzSdcMUq99pU2G5RUSqrseA2q4osAiDwYEbgwbk3WCyAKuAkMaQdVIEtux25MAAu7Xs5AMFCUTZFVgs1CksTENHTLp5-nOaDKuf_mK1dNVGC9bgi3mFvcYoSousdXDwlRZmSHerdzx_5KXHGamzNMGKVaoMs-8F75fSVDi2C6wjBKA4ZPtI7GrkjdhwbHk-D4yd_Lzyyg7m9nvBLXgtz-8fuYZd_vH6FnT_xVI19LarW4W51YYw93ORzteChsV6jWUy36c8h7A-CzqQQ_mF55k6WwjuNNjk6r3gn2Rdj99_6NJvAgiSrHK6KaNACBp0LFcHGYhpomERNaQZjaMIB9NJkhz4v_5y4NtdMzWQQX4GC1kq0oTGuZhE4xuen-FCbDFNZrCZCY5CjRlLkbC21qVyLYG3gbLTZoAmFyHDcQZe3VQ8965T-4mwSX7NP4V9NwhbRGFZcqzsfxR2eXMQhss60XWeRF0YJ3qKcIAvPRfPjklWNrgdqu3Z18erq0mVlcXU2VzQ8Z4fHQpK69hN_-xmdHExMf_T7VV6sF-Z8riE36_XU2j2FpTynx5jz9_CUm5eYOdvYueCJKzpIlBtDxdLLA63SwSZQ5Uj63EnjGGWDDPyepjFvcUwW4ixkCinIouJzYbvYX0hghoRbwVtpAMqDbBYkMFwTMe4dz5oCqM4KhERk_G8dz7c1Fo-qDq-NUO7aTp6rCQervuIoqRY1zyoCAsM4MZXHOCtNpTffuRFwRzvMGU6oQMYWdQ4XmEM2XyVEl__V0hR3oSE7wpNZ6OLKHUgePXZH6RlRAlLOf_PfTH0QrQk6cFGt0UzW65mv5vLmzz2uXJsWor9S7tjJ4eu3lWdrBXr6S8LvmDzZUtjJ1t7CjeN-yrJ5iSAGVupWlGrokDQKXcWXcsgAMV2XdNrBmnxyjJDnfXaoHkVxOT79f5v&quot;
+caption: &quot;Simulazione interattiva: ritardo di una porta NOT CMOS&quot;</code></pre>
 <p>Il ritardo di propagazione dei segnali in un circuito combinatorio è
 una misura dei transitori e può essere scomposto in ritardi dei fili e
 ritardi intrinseci delle porte.</p>
